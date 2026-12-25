@@ -24,6 +24,7 @@
 | 作品网格、图片/视频浏览、灯箱 | `workbench/web/app.js`、gallery 模块 | 源码已继承；交互验收 UNKNOWN |
 | 灯箱人工介入四键 | 主线作品审核 UI/API | 源码已继承；必须继续验收复制提示词、合格、不合格、删除 |
 | 项目/批次/作品管理 | `workbench/core/*`、`workbench/web/*` | 源码已继承 |
+| 一图一提示词一完整复现链 | `gallery.py` metadata + creative asset schema | 新增稳定 prompt/model/workflow/script/execution refs 与关系类型校验；UI 编辑入口和批量迁移仍待验收 |
 | 作品网格 12/9 响应式优化 | 主线 WebUI | 源码已继承；实机布局 UNKNOWN |
 | 框架/Logo 对齐与功能键注册表 | 主线 UI 优化 | 源码已继承 |
 | 工作区布局 DIY | `workspace_layouts.py`、`workspace-layouts.js` | 已继承局部布局 DIY（显隐/排序/网格/密度）；新建完整 Workspace/Action Binding 契约和 Schema 校验器，但 UI 配置持久化与任意动作绑定尚未实现 |
@@ -58,7 +59,7 @@
 - `docs/GPU-MATRIX-AND-RANKING-CONTRACT-v1.md`：Q1–Q5、计算精度、实测/公开采集、质量优先和榜单治理。
 - `src/contract/creative-asset.schema.json`：创作资产记录 Schema，已接入通用包加载器。
 - `src/contract/agent-conformance-report.schema.json`：Agent 自检报告 Schema。
-- DSH 只读工具新增矩阵查询、方法论、配方、工作流和排行榜状态读取。
+- DSH 只读工具新增项目树、图库作品/提示词元数据、经验检索、已签名能力包读取、矩阵查询、方法论、配方、用户/公开工作流、备份状态、复利状态和排行榜状态读取。
 
 ## 5. 数据边界
 
