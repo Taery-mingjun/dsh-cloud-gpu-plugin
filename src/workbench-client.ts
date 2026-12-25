@@ -26,11 +26,14 @@ export class WorkbenchClient {
     this.baseUrl = parsed.toString().replace(/\\/$/, '')
   }
   async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
-    if (!READ_PATHS.has(path) && path !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(path)) throw new Error('Workbench endpoint is not in the read-only allowlist')
+    const target = new URL(path, this.baseUrl)
+    const base = new URL(this.baseUrl)
+    if (target.origin !== base.origin) throw new Error('Workbench request escaped the configured origin')
+    if (!READ_PATHS.has(target.pathname) && target.pathname !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(target.pathname)) throw new Error('Workbench endpoint is not in the read-only allowlist')
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), this.timeoutMs)
     try {
-      const response = await fetch(`${this.baseUrl}${path}`, { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
+      const response = await fetch(target.toString(), { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
       if (!response.ok) throw new Error(`Workbench returned HTTP ${response.status} for ${path}`)
       const body: unknown = await response.json()
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(`Invalid JSON object from ${path}`)
@@ -67,7 +70,8 @@ export class WorkbenchClient {
   async queryMatrix(filters: { gpu_id?: string; precision_tier?: string; task_type?: string; quality_tier?: string }): Promise<Record<string, unknown>> {
     const params = new URLSearchParams()
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
-    return this.getJson('/api/matrix/query' + (params.size ? '?' + params.toString() : ''))
+    const query = params.toString()
+    return this.getJson('/api/matrix/query' + (query ? '?' + query : ''))
   }
   async listRecipes(): Promise<Record<string, unknown>> {
     return this.getJson('/api/recipes')
