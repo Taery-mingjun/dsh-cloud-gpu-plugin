@@ -145,6 +145,7 @@ class LocalFileMatrixProvider:
                 "precision_tier": row["precision_tier"],
                 "display_name": row.get("display_name", row["gpu_id"]),
                 "quality_tier": row.get("quality_tier", "UNKNOWN"),
+                "task_types": sorted(row.get("task_types", [])),
             } for row in rows],
             "error": "" if rows else (error or "no public recommendation for this GPU/precision pair"),
         }
@@ -239,7 +240,7 @@ def query(gpu_id=None, precision_tier=None, task_type=None, quality_tier=None):
     safe.setdefault("status", "READY" if safe.get("ok") else "UNKNOWN")
     rows = safe.get("items", safe.get("data", []))
     if isinstance(rows, list):
-        public_fields = ("gpu_id", "precision_tier", "display_name", "quality_tier", "evidence_grade")
+        public_fields = ("gpu_id", "precision_tier", "display_name", "quality_tier", "task_types", "evidence_grade")
         safe["items"] = [
             {key: row[key] for key in public_fields if key in row}
             for row in rows if isinstance(row, dict)
