@@ -74,6 +74,7 @@ ROUTES = [
     ("GET",    r"^/api/production/batch$",       "h_production_batch_get"),
     ("POST",   r"^/api/production/batch$",       "h_production_batch"),
     ("GET",    r"^/api/experience$",             "h_experience"),
+    ("GET",    r"^/api/methodology$",             "h_methodology"),
     ("GET",    r"^/api/experience/search$",      "h_experience_search"),
     ("GET",    r"^/api/recipes$",                "h_recipes"),
     ("GET",    r"^/api/workflows$",              "h_workflows"),
@@ -816,6 +817,11 @@ def h_config_post(ctx):
         return 400, {"error": "body must be object"}
     ok, updated = store.save_config_partial(body)
     return 200, {"ok": ok, "updated": updated}
+
+
+def h_methodology(ctx):
+    from core import methodology
+    return 200, methodology.list_methods()
 
 
 def h_matrix_status(ctx):
