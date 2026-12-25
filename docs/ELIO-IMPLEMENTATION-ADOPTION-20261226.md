@@ -81,3 +81,22 @@
 - 本文档：已写入独立工作分支。
 - 构建、测试、运行时集成：未执行（UNKNOWN）。
 - GitHub Actions：未触发。
+
+
+## 实施回写（2026-12-26）
+
+以下为本轮已落入 `feat/dsh-host-adapter-mvp` 的实现，不代表端到端验收：
+
+| 项目 | 当前实现状态 | 证据/限制 |
+|---|---|---|
+| 插件子进程 + JSON-RPC | 已写入工作分支 | `src/plugin-runtime.ts`；审批存储由宿主注入；不是 OS 沙箱；尚未做真实宿主集成测试 |
+| SSH 固定探测 | 已写入工作分支 | `workbench/core/remote.py`；仅固定命令；逐次 WebUI 人工确认；Agent/MCP/CLI 默认不能执行 |
+| SFTP 单文件 | 已写入工作分支 | 本地下载临时文件 + SHA-256 + 原子不覆盖发布；上传临时名 + 标准 SFTP rename；服务器行为待实测 |
+| 远程路径/审计 | 已加固 | 拒绝路径穿越、换行、通配符、本地符号链接；审计追加使用跨进程锁 |
+| 回归测试 | 已增加，未执行 | `workbench/tests/test_remote_connector.py`；执行状态 UNKNOWN |
+| OS 原生凭据 Vault | 未完成 | SSH Agent 可由用户现有系统管理；尚无统一 keyring/Keychain/Credential Manager 封装 |
+| 多设备 E2E 同步 | 未完成 | 没有同步服务端和端侧密钥恢复/冲突协议 |
+| 传输队列/断点续传 | 未完成 | 当前仍是同步单文件 SFTP，不是后台队列 |
+| 账号/项目资产命名空间隔离 | 未完成 | 当前目标元数据有 account_id/project_id，但路径级强制隔离尚未实现 |
+
+**验收纪律：**源码落地不等于测试通过。Python 测试、TypeScript 构建/类型检查、真实 SSH/SFTP、Windows/Linux 实机和 DSH 生命周期均保持 UNKNOWN；未触发 GitHub Actions。
