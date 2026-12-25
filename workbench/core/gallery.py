@@ -240,12 +240,13 @@ def ensure_example_work():
     return result
 
 
-def list_assets(kind=None, query=None, limit=1000):
+def list_assets(kind=None, query=None, limit=1000, seed_examples=True):
     if kind not in (None, "image", "video"):
         raise GalleryError("kind must be image or video")
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 5000:
         raise GalleryError("limit must be an integer from 1 to 5000")
-    ensure_example_work()
+    if seed_examples:
+        ensure_example_work()
     needle = str(query or "").strip().casefold()
     items = _payload()["items"]
     state = _load_library_state()
