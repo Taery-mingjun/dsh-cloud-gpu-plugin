@@ -15,19 +15,19 @@ function canonicalJson(value) {
   return JSON.stringify(value)
 }
 
-function signedEnvelope() {
+function signedEnvelope(packageType = 'capability', payload = { capabilities: [{ id: 'test.skill', title: 'Test skill' }] }) {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
   const bytes = Buffer.from('sanitized capability payload')
   const manifest = {
     contract_version: '0.1',
     package_id: 'test.capability',
-    package_type: 'capability',
+    package_type: packageType,
     version: '1.0.0',
     compatibility: { contract_api: '1' },
     publisher: { id: 'test-publisher' },
     permissions: [],
     integrity: { algorithm: 'sha256', files: { 'payload/content.txt': createHash('sha256').update(bytes).digest('hex') } },
-    payload: { capabilities: [{ id: 'test.skill', title: 'Test skill' }] },
+    payload,
   }
   manifest.signature = {
     algorithm: 'Ed25519',
@@ -80,6 +80,45 @@ test('rejects unsigned packages by default', async () => {
     await assert.rejects(
       importPackage(envelope, { root, trustedPublishers: {} }),
       /signature is required/,
+    )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('validates creative asset records against the shared asset schema', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cgw-creative-asset-'))
+  try {
+    const { envelope, publicPem } = signedEnvelope('creative_asset', {
+      assets: [{
+        asset_id: 'work.image.001',
+        kind: 'image',
+        uri: 'package://payload/content.txt',
+        version: '1.0.0',
+        visibility: 'private',
+        provenance: { source_type: 'generated', evidence_status: 'UNKNOWN' },
+        relations: [{ relation_type: 'produced_by_workflow', asset_id: 'workflow.example', version: '1.0.0' }],
+        reproduction_status: 'PARTIAL',
+        reproduction_gaps: ['prompt asset not linked'],
+      }],
+    })
+    const imported = await importPackage(envelope, { root, trustedPublishers: { 'test-key': publicPem } })
+    assert.equal(imported.package_type, 'creative_asset')
+    assert.equal(imported.signature_verified, true)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('rejects creative assets missing stable identity fields', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cgw-creative-asset-invalid-'))
+  try {
+    const { envelope, publicPem } = signedEnvelope('creative_asset', {
+      assets: [{ asset_id: 'broken.asset', uri: 'package://payload/content.txt' }],
+    })
+    await assert.rejects(
+      importPackage(envelope, { root, trustedPublishers: { 'test-key': publicPem } }),
+      /schema rejected/,
     )
   } finally {
     await rm(root, { recursive: true, force: true })
