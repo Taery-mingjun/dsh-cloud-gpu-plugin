@@ -39,12 +39,13 @@ def _audit(event):
 def _targets_path():
     return _root() / "targets.json"
 
-def list_targets():
+def list_targets(include_connection_details=False):
     try:
         values = json.loads(_targets_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
-    allowed = {"id", "label", "host", "port", "user", "project_id", "account_id", "approved", "commands"}
+    allowed = ({"id", "label", "host", "port", "user", "project_id", "account_id", "approved", "commands"}
+               if include_connection_details else {"id", "label", "approved", "commands"})
     return [{key: value for key, value in item.items() if key in allowed}
             for item in values if isinstance(item, dict)] if isinstance(values, list) else []
 
