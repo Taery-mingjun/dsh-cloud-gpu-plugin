@@ -4,3 +4,5 @@
       config:
         workbenchUrl: http://127.0.0.1:8199
         requestTimeoutMs: 8000
+        autoStartWorkbench: true
+        pythonExecutable: ''
