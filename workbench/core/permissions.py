@@ -141,6 +141,9 @@ COMMAND_PERMISSIONS = {
     "remote.target.register": "human_review",
     "remote.command.execute": "human_review",
     "remote.sftp.transfer": "human_review",
+    "remote.credential.status": "read_only",
+    "remote.credential.store": "human_review",
+    "remote.credential.delete": "human_review",
 }
 
 # Derived views (kept for existing callers/tests; registry above is the source).
