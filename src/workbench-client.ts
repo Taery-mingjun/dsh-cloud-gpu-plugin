@@ -10,6 +10,9 @@ const READ_PATHS = new Set([
   '/api/experience',
   '/api/recipes',
   '/api/workflows',
+  '/api/matrix',
+  '/api/matrix/query',
+  '/api/leaderboard',
 ])
 
 export class WorkbenchClient {
@@ -22,7 +25,7 @@ export class WorkbenchClient {
     this.baseUrl = parsed.toString().replace(/\\/$/, '')
   }
   async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
-    if (!READ_PATHS.has(path) && path !== '/api/agent_spec') throw new Error('Workbench endpoint is not in the read-only allowlist')
+    if (!READ_PATHS.has(path) && path !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(path)) throw new Error('Workbench endpoint is not in the read-only allowlist')
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), this.timeoutMs)
     try {
@@ -56,5 +59,29 @@ export class WorkbenchClient {
   }
   async listBatches(): Promise<Record<string, unknown>> {
     return this.getJson('/api/batches')
+  }
+  async getMatrix(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/matrix')
+  }
+  async queryMatrix(filters: { gpu_id?: string; precision_tier?: string; task_type?: string; quality_tier?: string }): Promise<Record<string, unknown>> {
+    const params = new URLSearchParams()
+    for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
+    return this.getJson('/api/matrix/query' + (params.size ? '?' + params.toString() : ''))
+  }
+  async listWorkflows(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/workflows')
+  }
+  async getWorkflow(id: string): Promise<Record<string, unknown>> {
+    if (!/^[A-Za-z0-9._-]{1,128}$/.test(id)) throw new Error('Invalid workflow id')
+    return this.getJson('/api/workflow/' + encodeURIComponent(id))
+  }
+  async getLeaderboardStatus(): Promise<Record<string, unknown>> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs)
+    try {
+      const response = await fetch(this.baseUrl + '/api/leaderboard', { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
+      const body: unknown = await response.json()
+      return { http_status: response.status, status: response.ok ? 'READY' : 'UNKNOWN', data: body }
+    } finally { clearTimeout(timer) }
   }
 }
