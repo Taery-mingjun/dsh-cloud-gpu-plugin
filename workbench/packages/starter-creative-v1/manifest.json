@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "package_id": "cloud-gpu-workbench.creative-starter",
+  "package_version": "1.0.0",
+  "package_type": "creative_workflow",
+  "title": "通用 AI 创作入门能力包",
+  "publisher": "Cloud GPU Workbench",
+  "license": "UNLICENSED_PENDING_OWNER_DECISION",
+  "visibility": "public",
+  "content_file": "capability.json",
+  "content_sha256": "05f6e9982f6d3a04070bb4a3429bd6bddcfd9a48d9d214e389641ec1699efe75",
+  "min_workbench_version": "0.1.0",
+  "signature_status": "UNSIGNED_DEVELOPMENT_FIXTURE",
+  "notes": "首发开发包；正式发布前必须由权利人确认许可，并由受信任发布密钥签名、通过可信公钥校验。"
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "package_id": "cloud-gpu-workbench.creative-starter",
+  "package_version": "1.0.0",
+  "title": "通用 AI 创作入门能力包",
+  "locale": "zh-CN",
+  "description": "面向新用户的通用创作流程、参数变量模板、质量验收与返工规程；不包含特定用户提示词、工作流正文、平台凭据或 GPU 实测矩阵。",
+  "workflow": [
+    {
+      "id": "brief",
+      "name": "明确创作目标",
+      "purpose": "把用户想法转成可执行且可验收的创作任务。",
+      "inputs": [
+        "作品类型",
+        "主题与主体",
+        "使用场景",
+        "画面比例或时长",
+        "风格偏好",
+        "禁止事项"
+      ],
+      "outputs": [
+        "创作任务卡"
+      ],
+      "gate": [
+        "目标和主体明确",
+        "输出形式明确",
+        "约束与禁止事项明确"
+      ]
+    },
+    {
+      "id": "plan",
+      "name": "准备素材与生产方案",
+      "purpose": "确定需要的参考素材、生产步骤和可用工具，不绑定具体平台或模型。",
+      "inputs": [
+        "创作任务卡",
+        "用户授权的参考素材",
+        "可用生成工具能力"
+      ],
+      "outputs": [
+        "素材清单",
+        "生产步骤清单"
+      ],
+      "gate": [
+        "素材来源和使用权限明确",
+        "工具能力与目标匹配",
+        "缺失条件明确标记为 UNKNOWN"
+      ]
+    },
+    {
+      "id": "produce",
+      "name": "生成候选作品",
+      "purpose": "由用户授权的 AI 助手调用用户可用的创作工具生成候选作品。",
+      "inputs": [
+        "生产步骤清单",
+        "参数模板",
+        "用户授权的工具"
+      ],
+      "outputs": [
+        "候选作品",
+        "生产记录"
+      ],
+      "gate": [
+        "产物文件可读取",
+        "记录工具、关键参数、时间和产物引用",
+        "失败不伪装成成功"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "审核作品",
+      "purpose": "先自动检查可机器验证的项目，再由用户作最终质量判断。",
+      "inputs": [
+        "候选作品",
+        "创作任务卡",
+        "质量验收表"
+      ],
+      "outputs": [
+        "审核结果",
+        "问题清单"
+      ],
+      "gate": [
+        "文件完整可读",
+        "技术质量检查完成",
+        "用户最终确认合格或不合格"
+      ]
+    },
+    {
+      "id": "revise",
+      "name": "返工与定稿",
+      "purpose": "只针对已识别的问题调整，保留版本关系和审核记录。",
+      "inputs": [
+        "审核结果",
+        "问题清单",
+        "原始生产记录"
+      ],
+      "outputs": [
+        "新版本作品",
+        "版本差异",
+        "最终验收记录"
+      ],
+      "gate": [
+        "每次返工有明确问题和调整理由",
+        "新旧版本可追溯",
+        "最终结果由用户确认"
+      ]
+    }
+  ],
+  "parameter_template": {
+    "shared": {
+      "task_description": {
+        "type": "string",
+        "required": true,
+        "default": "",
+        "description": "本次创作任务的简明描述"
+      },
+      "subject": {
+        "type": "string",
+        "required": true,
+        "default": "",
+        "description": "主要主体或对象"
+      },
+      "style": {
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "用户指定的视觉或表达风格"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "required": false,
+        "default": "1:1",
+        "allowed": [
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16"
+        ]
+      },
+      "quality_priority": {
+        "type": "string",
+        "required": true,
+        "default": "balanced",
+        "allowed": [
+          "speed",
+          "balanced",
+          "quality"
+        ]
+      },
+      "negative_constraints": {
+        "type": "array",
+        "required": false,
+        "default": [],
+        "description": "用户明确禁止或必须避免的内容"
+      }
+    },
+    "image": {
+      "width": {
+        "type": "integer",
+        "required": false,
+        "default": 1024,
+        "min": 256,
+        "max": 4096
+      },
+      "height": {
+        "type": "integer",
+        "required": false,
+        "default": 1024,
+        "min": 256,
+        "max": 4096
+      },
+      "candidate_count": {
+        "type": "integer",
+        "required": false,
+        "default": 4,
+        "min": 1,
+        "max": 20
+      },
+      "seed": {
+        "type": "integer",
+        "required": false,
+        "default": null,
+        "description": "工具支持时记录随机种子"
+      }
+    },
+    "video": {
+      "duration_seconds": {
+        "type": "number",
+        "required": false,
+        "default": 5,
+        "min": 1,
+        "max": 60
+      },
+      "fps": {
+        "type": "integer",
+        "required": false,
+        "default": 24,
+        "min": 8,
+        "max": 60
+      },
+      "resolution_preset": {
+        "type": "string",
+        "required": false,
+        "default": "720p",
+        "allowed": [
+          "480p",
+          "720p",
+          "1080p"
+        ]
+      }
+    }
+  },
+  "quality_acceptance": [
+    {
+      "id": "Q-01",
+      "name": "文件完整性",
+      "check": "产物存在、可读取、格式与声明一致",
+      "machine_checkable": true,
+      "required": true
+    },
+    {
+      "id": "Q-02",
+      "name": "任务符合度",
+      "check": "主体、场景和核心要求符合创作任务卡",
+      "machine_checkable": false,
+      "required": true
+    },
+    {
+      "id": "Q-03",
+      "name": "构图与主体可辨识",
+      "check": "主体清楚，构图无明显遮挡或严重畸变",
+      "machine_checkable": false,
+      "required": true
+    },
+    {
+      "id": "Q-04",
+      "name": "技术质量",
+      "check": "无明显破损、异常噪点、严重闪烁或无法播放",
+      "machine_checkable": true,
+      "required": true
+    },
+    {
+      "id": "Q-05",
+      "name": "约束遵守",
+      "check": "不包含用户明确禁止的元素，素材使用符合授权",
+      "machine_checkable": false,
+      "required": true
+    },
+    {
+      "id": "Q-06",
+      "name": "版本与记录",
+      "check": "保留产物引用、关键参数、工具信息和审核记录",
+      "machine_checkable": true,
+      "required": true
+    }
+  ],
+  "revision_policy": {
+    "max_automatic_retries": 2,
+    "rule": "自动重试仅限可逆且已授权的步骤；每次重试必须记录失败原因和参数差异。",
+    "human_decision_required": [
+      "最终合格/不合格",
+      "删除作品",
+      "发布或对外共享",
+      "涉及付费或授权的操作"
+    ]
+  },
+  "privacy": {
+    "contains_private_prompts": false,
+    "contains_user_workflow_bodies": false,
+    "contains_credentials": false,
+    "contains_gpu_measurements": false,
+    "external_platform_operations": false
+  }
+}
