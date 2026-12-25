@@ -17,7 +17,7 @@
 
 ## Agent 接入能力
 
-DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩阵状态/查询、方法论、配方、工作流目录/详情、公开默认工作流模板、用户经验检索、能力包发现、复利状态、Agent 对齐协议和排行榜服务状态。所有请求限制为 loopback GET allowlist，不透传任意 `/api/op`，不向浏览器暴露写 Token。
+DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩阵状态/查询、方法论、配方、工作流目录/详情、公开默认工作流模板、用户经验检索、能力包发现、复利状态、备份状态、数据更新状态、Agent 对齐协议和排行榜服务状态。所有请求限制为 loopback GET allowlist，不透传任意 `/api/op`，不向浏览器暴露写 Token。
 
 用户的 AI 助手按 `docs/AGENT-CONFORMANCE-PROTOCOL-v1.md`：
 1. 读取 Agent manifest、包/资产契约和权限范围；
