@@ -12,6 +12,8 @@ _SPEC = {
         "GET /api/projects",
         "GET /api/workflows",
         "GET /api/recipes",
+        "GET /api/public-defaults/workflows",
+        "GET /api/public-defaults/workflow?recipe_id=<recipe-id>",
         "GET /api/methodology",
         "GET /api/matrix",
     ],
