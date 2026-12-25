@@ -14,7 +14,7 @@ _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _HOST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$")
 _LOCK = threading.RLock()
 _COMMANDS = {
-    "gpu.status": ("nvidia-smi",),
+    "gpu.status": ("sh", "-lc", "if command -v rocm-smi >/dev/null 2>&1; then rocm-smi; elif command -v nvidia-smi >/dev/null 2>&1; then nvidia-smi; else echo GPU management CLI unavailable; exit 127; fi"),
     "disk.usage": ("df", "-h"),
     "comfy.health": ("python", "-c", "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8188/system_stats', timeout=5).status)"),
 }
