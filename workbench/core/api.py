@@ -60,6 +60,9 @@ ROUTES = [
     ("GET",    r"^/api/health$",                 "h_health"),
     ("GET",    r"^/api/home/status$",           "h_home_status"),
     ("GET",    r"^/api/projects$",               "h_projects_get"),
+    ("GET",    r"^/api/portfolio/tree$",          "h_portfolio_tree"),
+    ("GET",    r"^/api/gallery/assets$",          "h_gallery_assets"),
+    ("GET",    r"^/api/gallery/asset$",           "h_gallery_asset"),
     ("POST",   r"^/api/projects$",               "h_projects_post"),
     ("GET",    r"^/api/batches$",                "h_batches"),
     ("GET",    r"^/api/backup/status$",           "h_backup_status"),
@@ -204,6 +207,40 @@ def h_home_status(ctx):
             "reason": "" if points_result.get("ok") else str(points_result.get("error", "积分信息暂不可读取")),
         },
     }
+
+def h_portfolio_tree(ctx):
+    from core import portfolio_tree
+    return 200, portfolio_tree.dispatch("portfolio.tree.get", {})
+
+
+def h_gallery_assets(ctx):
+    from core import gallery
+    query = ctx.get("query") or {}
+    def one(name, default=None):
+        value = query.get(name) if isinstance(query, dict) else None
+        if isinstance(value, list):
+            return value[0] if value else default
+        return default if value is None else value
+    kind = one("kind")
+    search = one("q")
+    try:
+        limit = int(one("limit", 1000))
+        return 200, gallery.list_assets(kind=kind, query=search, limit=limit, seed_examples=False)
+    except (ValueError, gallery.GalleryError) as exc:
+        return 400, {"ok": False, "status": "REJECTED", "error": str(exc)}
+
+
+def h_gallery_asset(ctx):
+    from core import gallery
+    query = ctx.get("query") or {}
+    asset_id = query.get("asset_id") if isinstance(query, dict) else None
+    if isinstance(asset_id, list):
+        asset_id = asset_id[0] if asset_id else None
+    try:
+        return 200, {"ok": True, "item": gallery.get_asset(asset_id)}
+    except gallery.GalleryError as exc:
+        return 404, {"ok": False, "status": "NOT_FOUND", "error": str(exc)}
+
 
 def h_projects_get(ctx):
     """GET /api/projects → {items:[{id,name,status,created_at}]}"""
