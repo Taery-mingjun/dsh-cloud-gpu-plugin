@@ -1,5 +1,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { Schema } from '@deepseek-ai/schemastery'
 import { WorkbenchClient, type WorkbenchManifest } from './workbench-client.js'
 export { importPackage, listPackages } from './package-loader.js'
 import { ensureWorkbench } from './runtime-manager.js'
@@ -7,12 +8,12 @@ import { ensureWorkbench } from './runtime-manager.js'
 export const name = 'dsh-cloud-gpu-plugin'
 export const inject = ['tools']
 export interface Config { workbenchUrl: string; requestTimeoutMs: number; autoStartWorkbench?: boolean; pythonExecutable?: string }
-export const Config = {
-  workbenchUrl: 'http://127.0.0.1:8199',
-  requestTimeoutMs: 8000,
-  autoStartWorkbench: true,
-  pythonExecutable: '',
-}
+export const Config = Schema.object({
+  workbenchUrl: Schema.string().default('http://127.0.0.1:8199'),
+  requestTimeoutMs: Schema.number().default(8000),
+  autoStartWorkbench: Schema.boolean().default(true),
+  pythonExecutable: Schema.string().default(''),
+})
 
 export function apply(ctx: Context, config: Config): void {
   const client = new WorkbenchClient(config.workbenchUrl, config.requestTimeoutMs)
