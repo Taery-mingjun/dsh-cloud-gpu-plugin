@@ -1,0 +1,6 @@
+- insert:
+    - id: dsh-cloud-gpu-plugin
+      name: dsh-cloud-gpu-plugin
+      config:
+        workbenchUrl: http://127.0.0.1:8199
+        requestTimeoutMs: 8000
