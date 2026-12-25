@@ -224,53 +224,106 @@
         "properties": {
           "payload": {
             "type": "object",
-            "required": [
-              "capabilities"
+            "anyOf": [
+              {
+                "required": [
+                  "capabilities"
+                ],
+                "properties": {
+                  "capabilities": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "inputs": {
+                          "type": "array"
+                        },
+                        "outputs": {
+                          "type": "array"
+                        },
+                        "workflow": {
+                          "type": "array"
+                        },
+                        "acceptance": {
+                          "type": "array"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              },
+              {
+                "required": [
+                  "schema_version",
+                  "workflow",
+                  "parameter_template",
+                  "quality_acceptance",
+                  "privacy"
+                ],
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "workflow": {
+                    "type": "array",
+                    "minItems": 1
+                  },
+                  "parameter_template": {
+                    "type": "object",
+                    "minProperties": 1
+                  },
+                  "quality_acceptance": {
+                    "type": "array",
+                    "minItems": 1
+                  },
+                  "privacy": {
+                    "type": "object"
+                  }
+                }
+              }
             ],
             "properties": {
               "capabilities": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "id",
-                    "title"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    },
-                    "inputs": {
-                      "type": "array"
-                    },
-                    "outputs": {
-                      "type": "array"
-                    },
-                    "workflow": {
-                      "type": "array"
-                    },
-                    "acceptance": {
-                      "type": "array"
-                    }
-                  },
-                  "additionalProperties": true
-                }
+                "type": "array"
               },
               "templates": {
                 "type": "array"
               },
               "constraints": {
                 "type": "array"
+              },
+              "schema_version": {
+                "type": "integer"
+              },
+              "workflow": {
+                "type": "array"
+              },
+              "parameter_template": {
+                "type": "object"
+              },
+              "quality_acceptance": {
+                "type": "array"
+              },
+              "privacy": {
+                "type": "object"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": true
           }
         }
       }
@@ -377,36 +430,95 @@
         "properties": {
           "payload": {
             "type": "object",
-            "required": [
-              "dataset_id",
-              "schema_version",
-              "records"
-            ],
-            "properties": {
-              "dataset_id": {
-                "type": "string"
+            "oneOf": [
+              {
+                "required": [
+                  "dataset_id",
+                  "schema_version",
+                  "records"
+                ],
+                "properties": {
+                  "dataset_id": {
+                    "type": "string"
+                  },
+                  "schema_version": {
+                    "type": "string"
+                  },
+                  "source_status": {
+                    "enum": [
+                      "measured",
+                      "public_collected",
+                      "mixed",
+                      "unknown"
+                    ]
+                  },
+                  "records": {
+                    "type": "array"
+                  },
+                  "source": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "array"
+                  }
+                }
               },
-              "schema_version": {
-                "type": "string"
+              {
+                "required": [
+                  "measurement"
+                ],
+                "properties": {
+                  "measurement": {
+                    "type": "object"
+                  }
+                }
               },
-              "source_status": {
-                "enum": [
-                  "measured",
-                  "public_collected",
-                  "mixed",
-                  "unknown"
-                ]
+              {
+                "required": [
+                  "measurements"
+                ],
+                "properties": {
+                  "measurements": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
               },
-              "records": {
-                "type": "array"
-              },
-              "source": {
-                "type": "object"
-              },
-              "provenance": {
-                "type": "array"
+              {
+                "required": [
+                  "file",
+                  "encryption",
+                  "nonce",
+                  "ciphertext_sha256",
+                  "wrapped_key_b64",
+                  "plaintext_schema"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string"
+                  },
+                  "encryption": {
+                    "const": "AES-256-GCM"
+                  },
+                  "nonce": {
+                    "type": "string"
+                  },
+                  "ciphertext_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "wrapped_key_b64": {
+                    "type": "string"
+                  },
+                  "plaintext_schema": {
+                    "type": "string"
+                  }
+                }
               }
-            },
+            ],
             "additionalProperties": true
           }
         }
