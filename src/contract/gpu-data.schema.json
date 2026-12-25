@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloud-gpu-workbench.invalid/contracts/gpu-data-package.schema.v1.json",
+  "title": "Existing Cloud GPU Workbench GPU Data Package Envelope",
+  "description": "Compatibility schema for the existing device-bound encrypted GPU specialty-card/model-matrix package implementation. Verification and decryption remain in the existing Workbench capability_packages module.",
+  "type": "object",
+  "required": [
+    "manifest",
+    "payload_b64"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "required": [
+        "package_id",
+        "package_version",
+        "package_type",
+        "license",
+        "key_id",
+        "publisher",
+        "created_at",
+        "payload",
+        "signature"
+      ],
+      "properties": {
+        "package_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+        },
+        "package_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+        },
+        "package_type": {
+          "enum": [
+            "gpu_specialty_card",
+            "gpu_model_matrix",
+            "efficiency_dataset"
+          ]
+        },
+        "license": {
+          "type": "object",
+          "required": [
+            "device_key_id",
+            "not_before"
+          ],
+          "properties": {
+            "device_key_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "not_before": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": true
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "file",
+            "encryption",
+            "nonce",
+            "ciphertext_sha256",
+            "wrapped_key_b64",
+            "plaintext_schema"
+          ],
+          "properties": {
+            "file": {
+              "const": "payload.enc"
+            },
+            "encryption": {
+              "const": "AES-256-GCM"
+            },
+            "nonce": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "ciphertext_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "wrapped_key_b64": {
+              "type": "string",
+              "minLength": 1
+            },
+            "plaintext_schema": {
+              "const": "gpu-measurement-payload.v1"
+            }
+          },
+          "additionalProperties": false
+        },
+        "signature": {
+          "type": "object",
+          "required": [
+            "algorithm",
+            "value"
+          ],
+          "properties": {
+            "algorithm": {
+              "const": "Ed25519"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "payload_b64": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "minLength": 1
+    }
+  }
+}
