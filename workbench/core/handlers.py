@@ -75,6 +75,7 @@ CMDS = (
     "portfolio.node.soft_delete", "portfolio.node.restore",
     # ---- DIY 布局 3 op（ADR-004，data/workspace_layout.json） ----
     "settings.layout.get", "settings.layout.set", "settings.layout.reset",
+    "remote.target.list", "remote.target.register", "remote.command.execute", "remote.sftp.transfer",
 )
 
 
@@ -611,6 +612,30 @@ def dispatch(cmd, args=None, _caller="agent", caller=None):
                 return result if result is not None else _err("addon op not installed: %s" % addon_op)
             except Exception as e:
                 return _err("addon.call failed (%s)" % type(e).__name__)
+
+        # ---- Elio-inspired SSH/SFTP connector; identity and mutations require WebUI approval ----
+        if cmd.startswith("remote."):
+            try:
+                from core import remote as R
+                if cmd == "remote.target.list":
+                    return _ok(R.list_targets())
+                if cmd == "remote.target.register":
+                    return _ok(R.register_target(args.get("target"), human_approved=(trusted_caller == "webui")))
+                if cmd == "remote.command.execute":
+                    return _ok(R.execute_readonly(args.get("target_id"), args.get("command_id"),
+                                                   agent_call=(trusted_caller != "webui"),
+                                                   human_confirmed=(trusted_caller == "webui"),
+                                                   timeout=args.get("timeout", 20)))
+                if cmd == "remote.sftp.transfer":
+                    return _ok(R.sftp_transfer(args.get("target_id"), args.get("direction"),
+                                               args.get("remote_path"), args.get("local_path"),
+                                               human_confirmed=(trusted_caller == "webui"),
+                                               timeout=args.get("timeout", 120)))
+                return _err("unknown remote operation")
+            except (TypeError, ValueError, PermissionError) as exc:
+                return _err("remote operation rejected: %s" % str(exc))
+            except Exception as exc:
+                return _err("remote operation failed (%s)" % type(exc).__name__)
 
         # ---- 用户态扩展：同一 dispatch 入口，支持私有扩展热插拔 ----
         try:
