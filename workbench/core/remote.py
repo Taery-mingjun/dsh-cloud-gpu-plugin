@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Default-deny SSH/SFTP adapter. Uses system OpenSSH; secrets remain in the OS SSH agent."""
+"""Default-deny SSH/SFTP connector with audited, collision-safe file transfers."""
+import hashlib
 import json
 import os
 import re
@@ -7,8 +8,10 @@ import shlex
 import subprocess
 import threading
 import time
-from pathlib import Path
+import uuid
+from pathlib import Path, PurePosixPath
 from core import paths
+from core import atomic
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _HOST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$")
@@ -30,9 +33,8 @@ def _root():
 def _audit(event):
     row = dict(event)
     row["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    with _LOCK:
-        with (_root() / "audit.jsonl").open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    atomic.append_text_locked(str(_root() / "audit.jsonl"),
+                              json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
 def _targets_path():
     return _root() / "targets.json"
@@ -65,53 +67,53 @@ def register_target(target, human_approved=False):
     if not known_hosts.is_file():
         raise RemoteError("known_hosts must exist; verify host key before registration")
     commands = target.get("commands", ["gpu.status", "disk.usage", "comfy.health"])
-    if not isinstance(commands, list) or any(command not in _COMMANDS for command in commands):
+    if not isinstance(commands, list) or any(not isinstance(c, str) or c not in _COMMANDS for c in commands):
         raise RemoteError("unsupported remote command")
-    clean = {
-        "id": target_id, "label": str(target.get("label", target_id))[:80],
-        "host": host, "port": port, "user": user,
-        "project_id": str(target.get("project_id", ""))[:128],
-        "account_id": str(target.get("account_id", ""))[:128],
-        "known_hosts": str(known_hosts), "approved": True,
-        "commands": sorted(set(commands)),
-    }
-    with _LOCK:
+    clean = {"id": target_id, "label": str(target.get("label", target_id))[:80],
+             "host": host, "port": port, "user": user,
+             "project_id": str(target.get("project_id", ""))[:128],
+             "account_id": str(target.get("account_id", ""))[:128],
+             "known_hosts": str(known_hosts), "approved": True,
+             "commands": sorted(set(commands))}
+    def load():
         try:
-            current = json.loads(_targets_path().read_text(encoding="utf-8"))
+            value = json.loads(_targets_path().read_text(encoding="utf-8"))
+            return value if isinstance(value, list) else []
         except (OSError, ValueError):
-            current = []
-        current = [item for item in current if not isinstance(item, dict) or item.get("id") != target_id]
+            return []
+    def mutate(current):
+        current[:] = [item for item in current if not isinstance(item, dict) or item.get("id") != target_id]
         current.append(clean)
-        temp = _targets_path().with_suffix(".tmp")
-        temp.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        os.replace(temp, _targets_path())
+    atomic.atomic_write_json_locked(str(_targets_path()), load, mutate, default=[])
     _audit({"event": "target.registered", "target_id": target_id,
             "project_id": clean["project_id"], "account_id": clean["account_id"]})
     return {key: value for key, value in clean.items() if key != "known_hosts"}
 
 def _get_target(target_id):
+    if not isinstance(target_id, str) or not _ID.fullmatch(target_id):
+        raise RemoteError("invalid target id")
     try:
         items = json.loads(_targets_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         items = []
     for item in items if isinstance(items, list) else []:
         if isinstance(item, dict) and item.get("id") == target_id and item.get("approved") is True:
+            known_hosts = Path(item.get("known_hosts", "")).expanduser()
+            if not known_hosts.is_file():
+                raise RemoteError("known_hosts is missing; remote access blocked")
             return item
     raise RemoteError("unknown or unapproved remote target")
 
 def _ssh_base(target):
-    return [
-        "ssh", "-p", str(target["port"]), "-o", "BatchMode=yes",
-        "-o", "StrictHostKeyChecking=yes",
-        "-o", "UserKnownHostsFile=" + target["known_hosts"],
-        "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15",
-        "-o", "ServerAliveCountMax=2", target["user"] + "@" + target["host"],
-    ]
+    return ["ssh", "-p", str(target["port"]), "-o", "BatchMode=yes",
+            "-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + target["known_hosts"],
+            "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15",
+            "-o", "ServerAliveCountMax=2", target["user"] + "@" + target["host"]]
 
 def execute_readonly(target_id, command_id, *, agent_call=False, human_confirmed=False, timeout=20):
     target = _get_target(target_id)
-    if agent_call and human_confirmed is not True:
-        raise PermissionError("Agent remote operations require per-operation human approval")
+    if human_confirmed is not True:
+        raise PermissionError("Remote probes require an explicit per-operation approval")
     if command_id not in target.get("commands", []) or command_id not in _COMMANDS:
         raise PermissionError("remote command is not approved for this target")
     started = time.monotonic()
@@ -132,29 +134,92 @@ def execute_readonly(target_id, command_id, *, agent_call=False, human_confirmed
             "status": result["status"], "exit_code": result.get("exit_code")})
     return result
 
+def _safe_remote_path(value):
+    if not isinstance(value, str) or not value.startswith("/") or len(value) > 2048:
+        raise RemoteError("remote path must be an absolute POSIX path")
+    if any(ch in value for ch in ("\x00", "\r", "\n", "\\", "*", "?", "[", "]")):
+        raise RemoteError("remote path contains unsupported characters")
+    parts = PurePosixPath(value).parts
+    if any(part in (".", "..") for part in parts):
+        raise RemoteError("remote path traversal rejected")
+    return value
+
+def _sftp(target, batch, timeout):
+    return subprocess.run(
+        ["sftp", "-P", str(target["port"]), "-o", "BatchMode=yes",
+         "-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + target["known_hosts"],
+         "-o", "ConnectTimeout=10", "-b", "-", target["user"] + "@" + target["host"]],
+        input=batch + "\n", capture_output=True, text=True,
+        timeout=min(max(int(timeout), 5), 300), check=False)
+
+def _sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 def sftp_transfer(target_id, direction, remote_path, local_path, *, human_confirmed=False, timeout=120):
     if human_confirmed is not True:
         raise PermissionError("SFTP transfers require explicit human confirmation")
     if direction not in ("download", "upload"):
         raise RemoteError("invalid transfer direction")
-    if not isinstance(remote_path, str) or not remote_path.startswith("/") or "\x00" in remote_path or ".." in Path(remote_path).parts:
-        raise RemoteError("unsafe remote path")
-    local = Path(local_path).expanduser().resolve()
-    if direction == "upload" and (not local.is_file() or local.is_symlink()):
-        raise RemoteError("upload source must be a regular file")
-    if direction == "download" and local.exists():
-        raise RemoteError("destination exists; refusing to overwrite")
+    remote_path = _safe_remote_path(remote_path)
+    raw_local = Path(local_path).expanduser()
+    if raw_local.is_symlink():
+        raise RemoteError("symbolic-link local paths are not allowed")
+    local = raw_local.absolute()
+    if not local.name or local.name in (".", ".."):
+        raise RemoteError("invalid local file path")
+    if direction == "upload":
+        if not local.is_file():
+            raise RemoteError("upload source must be a regular file")
+        if local.stat().st_size > 10 * 1024 * 1024 * 1024:
+            raise RemoteError("file exceeds 10 GiB transfer limit")
+    else:
+        if local.exists() or not local.parent.is_dir():
+            raise RemoteError("download destination must be a new file in an existing directory")
     target = _get_target(target_id)
-    batch = ("get " + shlex.quote(remote_path) + " " + shlex.quote(str(local))) if direction == "download" else ("put " + shlex.quote(str(local)) + " " + shlex.quote(remote_path))
-    completed = subprocess.run(
-        ["sftp", "-P", str(target["port"]), "-o", "BatchMode=yes",
-         "-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + target["known_hosts"],
-         "-b", "-", target["user"] + "@" + target["host"]],
-        input=batch + "\n", capture_output=True, text=True,
-        timeout=min(max(int(timeout), 5), 300), check=False,
-    )
-    _audit({"event": "remote.sftp", "target_id": target_id, "direction": direction,
-            "status": "READY" if completed.returncode == 0 else "ERROR"})
-    return {"status": "READY" if completed.returncode == 0 else "ERROR",
-            "exit_code": completed.returncode, "output": completed.stdout[-4000:],
-            "error": completed.stderr[-4000:]}
+    transfer_id = uuid.uuid4().hex
+    staging_remote = remote_path + ".cgw-part-" + transfer_id
+    staging_local = local.with_name("." + local.name + ".cgw-part-" + transfer_id)
+    started = time.monotonic()
+    status, digest, size = "ERROR", "", 0
+    try:
+        if direction == "download":
+            batch = "get " + shlex.quote(remote_path) + " " + shlex.quote(str(staging_local))
+            completed = _sftp(target, batch, timeout)
+            if completed.returncode != 0 or not staging_local.is_file():
+                raise RemoteError((completed.stderr or completed.stdout or "SFTP download failed")[-1000:])
+            size, digest = staging_local.stat().st_size, _sha256(staging_local)
+            # Atomic no-overwrite publication on the local filesystem.
+            try:
+                os.link(staging_local, local)
+            except FileExistsError:
+                raise RemoteError("download destination appeared during transfer; refusing overwrite")
+            staging_local.unlink()
+        else:
+            digest, size = _sha256(local), local.stat().st_size
+            # Upload to a unique temporary name, then use SFTP rename. Standard
+            # SFTP rename refuses an existing destination; no POSIX overwrite extension is requested.
+            put = _sftp(target, "put " + shlex.quote(str(local)) + " " + shlex.quote(staging_remote), timeout)
+            if put.returncode != 0:
+                raise RemoteError((put.stderr or put.stdout or "SFTP upload failed")[-1000:])
+            rename = _sftp(target, "rename " + shlex.quote(staging_remote) + " " + shlex.quote(remote_path), timeout)
+            if rename.returncode != 0:
+                _sftp(target, "rm " + shlex.quote(staging_remote), timeout)
+                raise RemoteError((rename.stderr or rename.stdout or "remote rename failed; target not replaced")[-1000:])
+        status = "READY"
+        return {"status": status, "transfer_id": transfer_id, "direction": direction,
+                "size_bytes": size, "sha256": digest, "duration_ms": int((time.monotonic()-started)*1000)}
+    except subprocess.TimeoutExpired:
+        status = "TIMEOUT"
+        raise RemoteError("SFTP transfer timed out; any staging file is not published")
+    finally:
+        if staging_local.exists():
+            try:
+                staging_local.unlink()
+            except OSError:
+                pass
+        _audit({"event": "remote.sftp", "transfer_id": transfer_id, "target_id": target_id,
+                "direction": direction, "status": status, "size_bytes": size, "sha256": digest})
