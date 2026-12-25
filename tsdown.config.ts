@@ -14,7 +14,8 @@ export default [
   {
     entry: ['src/index.ts'],
     outDir: 'lib',
-    format: ['esm'],
+    format: 'esm',
+    platform: 'node',
     dts: true,
     clean: true,
   },
@@ -22,7 +23,7 @@ export default [
     name: 'dsh-cloud-gpu-plugin/client',
     entry: { client: 'src/client/index.ts' },
     outDir: 'lib',
-    format: ['cjs'],
+    format: 'cjs',
     platform: 'browser',
     dts: false,
     sourcemap: true,
@@ -43,12 +44,16 @@ export default [
       resolveId(source: string) {
         if (!source.startsWith('@deepseek-ai/')) return null
         if (CLIENT_EXTERNALS.includes(source as (typeof CLIENT_EXTERNALS)[number])) return null
-        throw new Error(`client bundle purity: "${source}" is not an approved DSH platform module`)
+        throw new Error(
+          `client bundle purity: "${source}" is not an approved DSH platform module`,
+        )
       },
     }],
     outputOptions: {
-      banner: 'window.__ModuleLoader__.load({ id: "dsh-cloud-gpu-plugin", factory: (require) => { const module = { exports: {} }; const exports = module.exports;',
+      entryFileNames: 'client.js',
+      banner: 'window.__ModuleLoader__.load({ id: "dsh-cloud-gpu-plugin", factory: (require) => {',
       footer: 'return module.exports; } });',
+      intro: 'var module = { exports: {} }; var exports = module.exports;',
     },
   },
 ] satisfies UserConfig[]
