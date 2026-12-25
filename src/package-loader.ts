@@ -1,5 +1,5 @@
 import { createHash, randomUUID, verify as verifySignature } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020.js'
 import schema from './contract/package.schema.json' with { type: 'json' }
@@ -38,6 +38,11 @@ function canonicalJson(value: unknown): string {
     return '{' + entries.map(([key, item]) => JSON.stringify(key) + ':' + canonicalJson(item)).join(',') + '}'
   }
   return JSON.stringify(value)
+}
+
+function isInside(root: string, target: string): boolean {
+  const rel = relative(root, target)
+  return rel !== '' && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel)
 }
 
 function safeRelativePath(input: string): string {
@@ -91,9 +96,10 @@ export async function importPackage(envelope: PackageEnvelope, options: ImportOp
   const verification = verifyEnvelope(envelope, options)
   const manifest = envelope.manifest
   const root = resolve(options.root)
-  const target = resolve(root, manifest.package_id, manifest.version)
-  if (!target.startsWith(root + sep)) throw new Error('Package target escaped registry root')
   await mkdir(root, { recursive: true })
+  const rootReal = await realpath(root)
+  const target = resolve(rootReal, manifest.package_id, manifest.version)
+  if (!isInside(rootReal, target)) throw new Error('Package target escaped registry root')
   const staging = resolve(root, '.staging-' + randomUUID())
   await mkdir(staging, { recursive: false })
   try {
@@ -106,8 +112,11 @@ export async function importPackage(envelope: PackageEnvelope, options: ImportOp
     }
     await writeFile(resolve(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' })
     await mkdir(dirname(target), { recursive: true })
+    const parentReal = await realpath(dirname(target))
+    if (!isInside(rootReal, parentReal)) throw new Error('Package registry parent escaped registry root')
     try {
-      await readFile(resolve(target, 'manifest.json'))
+      const existing = await lstat(target)
+      if (existing.isSymbolicLink() || !existing.isDirectory()) throw new Error('Package target is not a safe directory')
       throw new Error('Package version already exists')
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
@@ -134,25 +143,36 @@ export async function listPackages(options: ImportOptions) {
   const items: Array<Record<string, unknown>> = []
   const rejected: Array<{ package_id: string; version: string; reason: string }> = []
   let packageIds: string[]
-  try { packageIds = await (await import('node:fs/promises')).readdir(root) }
+  try { packageIds = await readdir(root) }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { status: 'EMPTY', items, rejected }
     throw error
   }
+  const rootReal = await realpath(root)
   for (const packageId of packageIds.sort()) {
     if (!/^[a-z0-9][a-z0-9._-]{2,127}$/.test(packageId)) continue
+    const packageDir = resolve(rootReal, packageId)
+    try {
+      const info = await lstat(packageDir)
+      if (info.isSymbolicLink() || !info.isDirectory() || !isInside(rootReal, await realpath(packageDir))) continue
+    } catch { continue }
     let versions: string[]
-    try { versions = await (await import('node:fs/promises')).readdir(resolve(root, packageId)) }
+    try { versions = await readdir(packageDir) }
     catch { continue }
     for (const version of versions.sort()) {
       if (!/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) continue
       try {
-        const folder = resolve(root, packageId, version)
+        const folder = resolve(packageDir, version)
+        const folderInfo = await lstat(folder)
+        if (folderInfo.isSymbolicLink() || !folderInfo.isDirectory() || !isInside(rootReal, await realpath(folder))) throw new Error('Unsafe package version directory')
         const manifest = JSON.parse(await readFile(resolve(folder, 'manifest.json'), 'utf8')) as PackageManifest
         const files: Record<string, string> = {}
         for (const fileName of Object.keys(manifest.integrity.files)) {
           const safeName = safeRelativePath(fileName)
-          files[fileName] = (await readFile(resolve(folder, safeName))).toString('base64')
+          const filePath = resolve(folder, safeName)
+          const fileInfo = await lstat(filePath)
+          if (fileInfo.isSymbolicLink() || !fileInfo.isFile() || !isInside(await realpath(folder), await realpath(filePath))) throw new Error('Unsafe package file path: ' + fileName)
+          files[fileName] = (await readFile(filePath)).toString('base64')
         }
         const envelope = { manifest, files }
         const verification = verifyEnvelope(envelope, options)
