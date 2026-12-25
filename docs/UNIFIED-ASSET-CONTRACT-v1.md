@@ -38,7 +38,7 @@
 
 ## 4. 一图一提示词一完整复现生产脚本
 
-作品可通过关系图关联：
+作品可通过关系图关联；主线图库元数据扩展了 `prompt_ref`、`model_ref`、`workflow_ref`、`production_script_ref`、`execution_record_ref` 和 `relations` 字段，可将一张作品与完整复现链绑定：
 - 作品版本；
 - 提示词及提示词版本；
 - 模型及模型版本；
