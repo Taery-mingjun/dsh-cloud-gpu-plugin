@@ -18,7 +18,8 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "check": "node scripts/check-contract.mjs"
+    "check": "node scripts/check-contract.mjs",
+    "test": "npm run build && node --test"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
