@@ -281,7 +281,10 @@ def stats():
 _LIBRARY_SCHEMA = 1
 _FILE_LOCK = threading.RLock()
 _METADATA_FIELDS = {"title", "description", "notes", "source", "license", "rating",
-                    "prompt", "review_status", "example"}
+                    "prompt", "prompt_ref", "model_ref", "workflow_ref", "production_script_ref",
+                    "execution_record_ref", "relations", "reproduction_status", "reproduction_gaps",
+                    "quality_tier", "compute_precision", "task_type", "evidence_status",
+                    "review_status", "example"}
 
 
 def _asset_id_for_rel(relative):
@@ -508,13 +511,50 @@ def update_metadata(asset_id, updates=None):
     if unknown:
         raise GalleryError("unsupported metadata fields: %s" % ", ".join(sorted(unknown)))
     clean = {}
+    ref_fields = {"prompt_ref", "model_ref", "workflow_ref", "production_script_ref", "execution_record_ref"}
     for key, value in updates.items():
         if key == "rating":
             if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 5:
                 raise GalleryError("rating must be an integer from 0 to 5")
+        elif key in ref_fields:
+            if (not isinstance(value, dict) or not isinstance(value.get("asset_id"), str)
+                    or not value.get("asset_id") or not isinstance(value.get("version"), str)
+                    or not value.get("version")):
+                raise GalleryError("%s must contain asset_id and version" % key)
+        elif key == "relations":
+            if not isinstance(value, list) or len(value) > 64:
+                raise GalleryError("relations must be a list with at most 64 entries")
+            for relation in value:
+                if (not isinstance(relation, dict) or not isinstance(relation.get("relation_type"), str)
+                        or not isinstance(relation.get("asset_id"), str) or not relation.get("asset_id")):
+                    raise GalleryError("each relation requires relation_type and asset_id")
+        elif key == "reproduction_gaps":
+            if not isinstance(value, list) or len(value) > 64 or any(not isinstance(x, str) or len(x) > 300 for x in value):
+                raise GalleryError("reproduction_gaps must be a list of short text values")
+        elif key == "reproduction_status":
+            if value not in ("COMPLETE", "PARTIAL", "UNKNOWN"):
+                raise GalleryError("reproduction_status is invalid")
+        elif key == "quality_tier":
+            if value not in ("Q1", "Q2", "Q3", "Q4", "Q5"):
+                raise GalleryError("quality_tier is invalid")
+        elif key == "compute_precision":
+            if value not in ("FP32", "FP16", "BF16", "FP8", "INT8", "INT4", "OTHER"):
+                raise GalleryError("compute_precision is invalid")
+        elif key == "task_type":
+            if value not in ("image", "video", "audio", "3d", "other"):
+                raise GalleryError("task_type is invalid")
+        elif key == "evidence_status":
+            if value not in ("MEASURED", "PUBLIC_COLLECTED", "UNVERIFIED", "UNKNOWN"):
+                raise GalleryError("evidence_status is invalid")
         elif not isinstance(value, str) or len(value) > 2000:
             raise GalleryError("%s must be text up to 2000 characters" % key)
-        clean[key] = value
+        try:
+            encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        except (TypeError, ValueError):
+            raise GalleryError("%s must be JSON-compatible" % key)
+        if len(encoded) > 20000:
+            raise GalleryError("%s metadata is too large" % key)
+        clean[key] = copy.deepcopy(value)
     def change(state):
         metadata = state.setdefault("metadata", {}).setdefault(asset_id, {})
         metadata.update(clean)
