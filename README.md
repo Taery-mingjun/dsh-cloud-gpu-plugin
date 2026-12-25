@@ -41,7 +41,7 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 - `src/contract/gpu-ranking-entry.schema.json`：审核后 GPU 榜单条目 Schema。
 - `src/contract/workspace-config.schema.json` 与 `action-binding.schema.json`：用户工作区和按键动作绑定 Schema。
 
-现有 GPU 专项卡/设备绑定加密包继续使用专用 Schema 与母版导入逻辑，不被通用包加载器取代。
+现有 GPU 专项卡/设备绑定加密包继续使用专用 Schema 与母版导入逻辑，不被通用包加载器取代。当前通用加载器已完成校验和隔离存储；各类包后续 Provider/资产索引/能力注册仍需逐项实现。
 
 ## 重要状态边界
 
