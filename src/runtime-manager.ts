@@ -20,7 +20,7 @@ export function resolveUserDataRoot(platform = process.platform, env: NodeJS.Pro
     return resolve(root, 'CloudGPUWorkbench')
   }
   if (platform === 'darwin') return join(home, 'Library', 'Application Support', 'CloudGPUWorkbench')
-  return join(env.XDG_DATA_HOME || join(home, '.local', 'share'), 'CloudGPUWorkbench')
+  return resolve(env.XDG_DATA_HOME || join(home, '.local', 'share'), 'CloudGPUWorkbench')
 }
 
 async function isPortOccupied(baseUrl: string): Promise<boolean> {
@@ -89,8 +89,8 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
       windowsHide: true,
       env: {
         ...process.env,
-        FORGE_USER_DIR: resolveUserDataRoot(),
-        FORGE_DATA_DIR: join(resolveUserDataRoot(), 'data'),
+        FORGE_USER_DIR: process.env.FORGE_USER_DIR?.trim() || resolveUserDataRoot(),
+        FORGE_DATA_DIR: process.env.FORGE_DATA_DIR?.trim() || join(resolveUserDataRoot(), 'data'),
       },
     })
     child.once('error', error => options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + error.message))
