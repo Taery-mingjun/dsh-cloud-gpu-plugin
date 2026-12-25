@@ -130,11 +130,13 @@ class LocalFileMatrixProvider:
             "templates": {},
         }
 
-    def query(self, gpu_id=None, precision_tier=None):
+    def query(self, gpu_id=None, precision_tier=None, task_type=None, quality_tier=None):
         entries, version, error = self._snapshot()
         rows = [row for row in entries
                 if (not gpu_id or row["gpu_id"] == gpu_id)
-                and (not precision_tier or row["precision_tier"] == precision_tier)]
+                and (not precision_tier or row["precision_tier"] == precision_tier)
+                and (not task_type or task_type in row.get("task_types", []))
+                and (not quality_tier or row.get("quality_tier") == quality_tier)]
         return {
             "ok": bool(rows), "status": "READY" if rows else "UNKNOWN",
             "provider_id": self.provider_id if rows else "unconfigured", "matrix_version": version,
@@ -217,12 +219,17 @@ def snapshot():
     return safe
 
 
-def query(gpu_id=None, precision_tier=None):
+def query(gpu_id=None, precision_tier=None, task_type=None, quality_tier=None):
     provider = _provider()
     if provider is None:
         return _unknown()
     try:
-        result = provider.query(gpu_id=gpu_id, precision_tier=precision_tier)
+        kwargs = {"gpu_id": gpu_id, "precision_tier": precision_tier}
+        if task_type:
+            kwargs["task_type"] = task_type
+        if quality_tier:
+            kwargs["quality_tier"] = quality_tier
+        result = provider.query(**kwargs)
     except Exception as exc:
         return _unknown("matrix provider query failed (%s)" % type(exc).__name__)
     if not isinstance(result, dict):
