@@ -12,7 +12,7 @@
 - [x] 增加声明式 Workspace Profile/Action Binding Schema 与静态校验器；不执行任意脚本。
 - [x] 增加 creative_asset Schema 校验、Agent conformance report Schema、GPU 矩阵 v2 Schema 和 GPU 排名条目 Schema。
 - [x] 新增机器可读 Agent 对齐协议接口及 DSH 查询工具。
-- [x] 用户 Agent 可通过只读接口读取项目、工作流、公开模板、经验库、已安装能力包、方法论、模型矩阵与能力声明，按协议生成查缺补漏报告。
+- [x] 用户 Agent 可通过只读接口读取项目树、作品/提示词元数据、工作流、公开模板、经验库、已安装能力包、方法论、模型矩阵与能力声明，按协议生成查缺补漏报告。
 - [x] 默认排除私人经验、私有提示词/工作流、信任密钥、凭据、运行态数据和个人 referral。
 
 ## 已识别但不能冒充完成
