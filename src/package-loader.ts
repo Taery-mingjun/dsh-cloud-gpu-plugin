@@ -165,7 +165,10 @@ export async function listPackages(options: ImportOptions) {
         const folder = resolve(packageDir, version)
         const folderInfo = await lstat(folder)
         if (folderInfo.isSymbolicLink() || !folderInfo.isDirectory() || !isInside(rootReal, await realpath(folder))) throw new Error('Unsafe package version directory')
-        const manifest = JSON.parse(await readFile(resolve(folder, 'manifest.json'), 'utf8')) as PackageManifest
+        const manifestPath = resolve(folder, 'manifest.json')
+        const manifestInfo = await lstat(manifestPath)
+        if (manifestInfo.isSymbolicLink() || !manifestInfo.isFile()) throw new Error('Unsafe package manifest file')
+        const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as PackageManifest
         const files: Record<string, string> = {}
         for (const fileName of Object.keys(manifest.integrity.files)) {
           const safeName = safeRelativePath(fileName)
