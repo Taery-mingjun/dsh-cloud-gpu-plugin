@@ -10,6 +10,8 @@ const READ_PATHS = new Set([
   '/api/experience',
   '/api/recipes',
   '/api/workflows',
+  '/api/public-defaults/workflows',
+  '/api/public-defaults/workflow',
   '/api/methodology',
   '/api/agent_conformance/spec',
   '/api/matrix',
@@ -82,6 +84,13 @@ export class WorkbenchClient {
   }
   async getConformanceSpec(): Promise<Record<string, unknown>> {
     return this.getJson('/api/agent_conformance/spec')
+  }
+  async listPublicWorkflowTemplates(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/public-defaults/workflows')
+  }
+  async getPublicWorkflowTemplate(recipeId: string): Promise<Record<string, unknown>> {
+    if (!/^[a-z0-9][a-z0-9._-]{2,127}$/.test(recipeId)) throw new Error('Invalid public recipe id')
+    return this.getJson('/api/public-defaults/workflow?recipe_id=' + encodeURIComponent(recipeId))
   }
   async listWorkflows(): Promise<Record<string, unknown>> {
     return this.getJson('/api/workflows')
