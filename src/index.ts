@@ -1,6 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { WorkbenchClient, type WorkbenchManifest } from './workbench-client.js'
+export { importPackage } from './package-loader.js'
 
 export const name = 'dsh-cloud-gpu-plugin'
 export const inject = ['tools']
