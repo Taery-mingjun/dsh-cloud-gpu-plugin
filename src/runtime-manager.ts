@@ -52,7 +52,7 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
-      env: { ...process.env, FORGE_USER_DIR: process.env.FORGE_USER_DIR },
+      env: { ...process.env },
     })
     child.once('error', error => options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + error.message))
     child.unref()
