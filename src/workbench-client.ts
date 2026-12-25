@@ -10,6 +10,7 @@ const READ_PATHS = new Set([
   '/api/experience',
   '/api/recipes',
   '/api/workflows',
+  '/api/methodology',
   '/api/matrix',
   '/api/matrix/query',
   '/api/leaderboard',
@@ -67,6 +68,12 @@ export class WorkbenchClient {
     const params = new URLSearchParams()
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
     return this.getJson('/api/matrix/query' + (params.size ? '?' + params.toString() : ''))
+  }
+  async listRecipes(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/recipes')
+  }
+  async getMethodology(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/methodology')
   }
   async listWorkflows(): Promise<Record<string, unknown>> {
     return this.getJson('/api/workflows')
