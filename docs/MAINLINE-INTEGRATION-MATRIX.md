@@ -20,13 +20,13 @@
 | 主线能力/优化 | 插件中的承载位置 | 当前判定 |
 |---|---|---|
 | 品牌、页面框架、亮暗主题与布局 | `workbench/web/*`、`workbench/assets/*.b64` | 源码已继承；实机显示 UNKNOWN |
-| 功能键注册表与导航显隐 | `workbench/web/function-keys.js` | 源码已继承；当前平台入口及部分高级入口仍按主线标记 disabled |
+| 功能键注册表与导航显隐 | `workbench/web/function-keys.js` | 源码已继承；目前是静态默认注册表，用户可编辑的完整动作绑定系统仍待实现；当前平台入口及部分高级入口仍按主线标记 disabled |
 | 作品网格、图片/视频浏览、灯箱 | `workbench/web/app.js`、gallery 模块 | 源码已继承；交互验收 UNKNOWN |
 | 灯箱人工介入四键 | 主线作品审核 UI/API | 源码已继承；必须继续验收复制提示词、合格、不合格、删除 |
 | 项目/批次/作品管理 | `workbench/core/*`、`workbench/web/*` | 源码已继承 |
 | 作品网格 12/9 响应式优化 | 主线 WebUI | 源码已继承；实机布局 UNKNOWN |
 | 框架/Logo 对齐与功能键注册表 | 主线 UI 优化 | 源码已继承 |
-| 工作区布局 DIY | `workspace_layouts.py`、`workspace-layouts.js` | 源码已继承；完整可视化 DIY 边界需验收 |
+| 工作区布局 DIY | `workspace_layouts.py`、`workspace-layouts.js` | 已继承局部布局 DIY（显隐/排序/网格/密度）；新建完整 Workspace/Action Binding 契约和 Schema 校验器，但 UI 配置持久化与任意动作绑定尚未实现 |
 | 导演画布/复现/作品集树 | 对应 core 与 web 模块 | 源码已继承；普通用户默认不暴露复杂生产面板 |
 | 本地备份、验证、恢复预览 | `core/backup.py`、API 与 UI | 源码已继承；真实备份/恢复实测 UNKNOWN |
 | GPU 专项卡、用户矩阵提交 | `gpu_specialty_cards.py`、`user_matrix.py`、相关 Schema | 源码已继承；数据仍按用户授权隔离 |
