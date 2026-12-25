@@ -13,11 +13,12 @@ The plugin embeds the existing Cloud GPU Workbench UI in DSH while preserving th
 
 ## Run
 
-1. Start the standalone Workbench service on `127.0.0.1:8199`.
-2. Install this package into a DSH web profile and apply `cordis.patch.yml`.
-3. Restart DSH Web. Open Settings → 云 GPU 工作台.
+1. Install this package into a DSH web profile and apply `cordis.patch.yml`.
+2. Ensure Python 3.10+ and the declared backend dependency are available.
+3. Start/restart DSH Web. The Host adapter starts the bundled Workbench service if it is not already running.
+4. Open Settings → 云 GPU 工作台.
 
-The iframe uses the existing Workbench UI; it does not duplicate project, asset or production logic in DSH.
+The package includes the extracted Python service, core modules, UI, sanitized product defaults and brand assets. The service remains independently runnable with `workbench/run.py`.
 
 ## Current boundaries
 
