@@ -53,5 +53,37 @@ export function apply(ctx: Context, config: Config): void {
     async execute() { return await client.listBatches() },
   }))
 
-  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, project and batch tools`)
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_matrix',
+    description: 'Read public GPU/model matrix status and catalog summary. Empty or unavailable data remains UNKNOWN.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.getMatrix() },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_query_matrix',
+    description: 'Query verified matrix entries by GPU, compute precision, task type and Q1-Q5 quality tier. Read-only.',
+    parameters: { type: 'object', properties: { gpu_id: { type: 'string' }, precision_tier: { type: 'string' }, task_type: { type: 'string' }, quality_tier: { type: 'string', enum: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5'] } }, additionalProperties: false },
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute(args: { gpu_id?: string; precision_tier?: string; task_type?: string; quality_tier?: string }) { return await client.queryMatrix(args) },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_list_workflows',
+    description: 'List local Workbench workflows for Agent alignment checks. Read-only.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.listWorkflows() },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_leaderboard_status',
+    description: 'Read leaderboard service status. SERVER_NOT_CONFIGURED is returned as UNKNOWN, not as a live ranking.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.getLeaderboardStatus() },
+  }))
+
+  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, workflows and leaderboard status tools`)
 }
