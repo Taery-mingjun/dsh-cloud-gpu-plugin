@@ -11,6 +11,7 @@ const READ_PATHS = new Set([
   '/api/recipes',
   '/api/workflows',
   '/api/methodology',
+  '/api/agent_conformance/spec',
   '/api/matrix',
   '/api/matrix/query',
   '/api/leaderboard',
@@ -78,6 +79,9 @@ export class WorkbenchClient {
   }
   async getMethodology(): Promise<Record<string, unknown>> {
     return this.getJson('/api/methodology')
+  }
+  async getConformanceSpec(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/agent_conformance/spec')
   }
   async listWorkflows(): Promise<Record<string, unknown>> {
     return this.getJson('/api/workflows')
