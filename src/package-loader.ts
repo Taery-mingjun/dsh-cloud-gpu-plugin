@@ -127,3 +127,47 @@ export async function importPackage(envelope: PackageEnvelope, options: ImportOp
     path: target,
   }
 }
+
+/** Re-verify packages from the local registry before presenting them as trusted. */
+export async function listPackages(options: ImportOptions) {
+  const root = resolve(options.root)
+  const items: Array<Record<string, unknown>> = []
+  const rejected: Array<{ package_id: string; version: string; reason: string }> = []
+  let packageIds: string[]
+  try { packageIds = await (await import('node:fs/promises')).readdir(root) }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { status: 'EMPTY', items, rejected }
+    throw error
+  }
+  for (const packageId of packageIds.sort()) {
+    if (!/^[a-z0-9][a-z0-9._-]{2,127}$/.test(packageId)) continue
+    let versions: string[]
+    try { versions = await (await import('node:fs/promises')).readdir(resolve(root, packageId)) }
+    catch { continue }
+    for (const version of versions.sort()) {
+      if (!/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) continue
+      try {
+        const folder = resolve(root, packageId, version)
+        const manifest = JSON.parse(await readFile(resolve(folder, 'manifest.json'), 'utf8')) as PackageManifest
+        const files: Record<string, string> = {}
+        for (const fileName of Object.keys(manifest.integrity.files)) {
+          const safeName = safeRelativePath(fileName)
+          files[fileName] = (await readFile(resolve(folder, safeName))).toString('base64')
+        }
+        const envelope = { manifest, files }
+        const verification = verifyEnvelope(envelope, options)
+        items.push({
+          package_id: manifest.package_id,
+          version: manifest.version,
+          package_type: manifest.package_type,
+          publisher: manifest.publisher.id,
+          signature_verified: verification.signatureVerified,
+          activation: manifest.package_type === 'plugin' ? 'QUARANTINED_MANUAL_REVIEW' : 'IMPORTED_AS_DATA',
+        })
+      } catch (error) {
+        rejected.push({ package_id: packageId, version, reason: error instanceof Error ? error.message : String(error) })
+      }
+    }
+  }
+  return { status: items.length ? 'READY' : rejected.length ? 'REJECTED' : 'EMPTY', items, rejected }
+}
