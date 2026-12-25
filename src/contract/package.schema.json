@@ -1,14 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cloud-gpu-workbench.invalid/contracts/package.schema.v0.1.json",
-  "title": "Cloud GPU Workbench Package Contract",
+  "title": "Cloud GPU Workbench Unified Package Contract",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "contract_version",
     "package_id",
     "package_type",
     "version",
     "compatibility",
+    "publisher",
+    "permissions",
+    "integrity",
     "payload"
   ],
   "properties": {
@@ -29,6 +33,14 @@
     },
     "version": {
       "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "license": {
+      "type": "string",
       "minLength": 1
     },
     "compatibility": {
@@ -38,7 +50,8 @@
       ],
       "properties": {
         "contract_api": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "workbench": {
           "type": "string"
@@ -47,16 +60,21 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         }
       },
       "additionalProperties": false
     },
     "publisher": {
       "type": "object",
+      "required": [
+        "id"
+      ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "display_name": {
           "type": "string"
@@ -66,22 +84,28 @@
     },
     "permissions": {
       "type": "array",
+      "uniqueItems": true,
       "items": {
-        "type": "string"
-      },
-      "uniqueItems": true
-    },
-    "payload": {
-      "type": "object"
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.:-]{1,127}$"
+      }
     },
     "integrity": {
       "type": "object",
+      "required": [
+        "algorithm",
+        "files"
+      ],
       "properties": {
         "algorithm": {
           "const": "sha256"
         },
         "files": {
           "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+          },
           "additionalProperties": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
@@ -94,8 +118,299 @@
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "required": [
+        "algorithm",
+        "key_id",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "payload": {
+      "type": "object"
     }
   },
-  "additionalProperties": false
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "plugin"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "entry",
+              "files"
+            ],
+            "properties": {
+              "runtime": {
+                "enum": [
+                  "node",
+                  "python",
+                  "wasm"
+                ]
+              },
+              "entry": {
+                "type": "string",
+                "minLength": 1
+              },
+              "files": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "package_id",
+                    "version"
+                  ],
+                  "properties": {
+                    "package_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "capability"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "capabilities"
+            ],
+            "properties": {
+              "capabilities": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "inputs": {
+                      "type": "array"
+                    },
+                    "outputs": {
+                      "type": "array"
+                    },
+                    "workflow": {
+                      "type": "array"
+                    },
+                    "acceptance": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "templates": {
+                "type": "array"
+              },
+              "constraints": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "creative_asset"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "assets"
+            ],
+            "properties": {
+              "assets": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "asset_id",
+                    "kind",
+                    "uri"
+                  ],
+                  "properties": {
+                    "asset_id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "image",
+                        "video",
+                        "prompt",
+                        "model_ref",
+                        "workflow",
+                        "script",
+                        "execution_record",
+                        "evidence",
+                        "other"
+                      ]
+                    },
+                    "uri": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "metadata": {
+                      "type": "object"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "project_ref": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "models": {
+                "type": "array"
+              },
+              "workflow": {
+                "type": "object"
+              },
+              "execution": {
+                "type": "object"
+              },
+              "evidence": {
+                "type": "array"
+              },
+              "authorization": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "data"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "dataset_id",
+              "schema_version",
+              "records"
+            ],
+            "properties": {
+              "dataset_id": {
+                "type": "string"
+              },
+              "schema_version": {
+                "type": "string"
+              },
+              "source_status": {
+                "enum": [
+                  "measured",
+                  "public_collected",
+                  "mixed",
+                  "unknown"
+                ]
+              },
+              "records": {
+                "type": "array"
+              },
+              "source": {
+                "type": "object"
+              },
+              "provenance": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  ]
 }
