@@ -1,0 +1,2 @@
+# Windows desktop shell; backend runtime dependencies are declared in pyproject.toml.
+pywebview>=5.4,<7

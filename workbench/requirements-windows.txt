@@ -1,0 +1,2 @@
+# Mandatory runtime dependency for signed data updates and Ed25519 verification.
+cryptography>=42.0,<47

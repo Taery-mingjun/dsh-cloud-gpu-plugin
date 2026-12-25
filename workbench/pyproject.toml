@@ -1,0 +1,21 @@
+# 云GPU开发工作台 项目元数据
+[project]
+name = "cloud-gpu-workbench"
+version = "0.0.1"
+description = "云GPU开发工作台：以 ComfyUI 工作台为核心的工作台软件骨架"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "PolyForm Noncommercial License 1.0.0; see LICENSE and https://polyformproject.org/licenses/noncommercial/1.0.0.txt" }
+dependencies = ["cryptography>=42.0,<47"]
+
+
+[tool.setuptools]
+py-modules = ["run", "app", "forge", "mcp_server"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["dist", "build", ".git", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E9", "F821"]

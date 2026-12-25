@@ -1,0 +1,2 @@
+# Linux desktop shell: pywebview GTK backend (WebKitGTK).
+pywebview>=5.4,<7
