@@ -1,25 +1,24 @@
 # 实施与验收计划
 
-## M0：Host 只读接入
-- 固定 DSH tag/commit 与依赖版本。
-- 编译插件并在临时 profile 加载。
-- 从 DSH tool registry 调用 manifest/capability 工具。
-- 验证工作台关闭、端口不可达、响应非 JSON、超时等失败路径。
+## 已提交到工作分支
 
-## M1：DSH 页面内连接面板
-- 实现独立 `dsh.client` 前端插件。
-- 显示连接状态、网关版本、能力列表。
-- 不持有写 token，不提供写操作。
+- [x] 保留 DSH Host 插件入口。
+- [x] 将插件定位纠正为工作台产品本体，DSH 为宿主。
+- [x] 增加浏览器 Client 插件入口与 `dsh.client` package metadata。
+- [x] 使用 DSH `settings.section` 增量 Slot，不覆盖 root/sidebar/conversation。
+- [x] 将 Host 只读能力扩展为总览、manifest、项目和批次查询。
+- [x] 网关 URL 固定 loopback，GET 路径使用 allowlist。
+- [x] 统一私包契约草案保留四类包，并保留 GPU 专项卡作为 data 子 Schema。
 
-## M2：统一私包加载器
-- Schema、哈希、签名、依赖和兼容检查。
-- plugin/capability/creative_asset/data 四类分派。
-- 执行型插件默认不自动加载，权限批准后才启用。
+## 当前仍需验证/补齐
 
-## M3：写操作与复利事件链
-- 逐项映射工作台现有 op，不做任意透传。
-- 遵守风险、权限和人工闸。
-- 回执、证据、资产关系、版本和授权状态可追溯。
-- 验证创作→审核→沉淀→复用→改进闭环。
+- [ ] TypeScript/tsdown 构建与 client bundle purity 检查（未执行，UNKNOWN）。
+- [ ] 对照目标 DSH checkout 冷启动加载、Slot 渲染和卸载（UNKNOWN）。
+- [ ] 确认工作台 WebUI 在 DSH iframe 中的登录、主题、媒体访问与下载行为（UNKNOWN）。
+- [ ] 将母版/主项目必要的 Python 服务、静态资源、配置和运行时依赖提炼进可安装发行包；清除个人路径、凭据和私有数据后再纳入。
+- [ ] 完整四类私包的按类型校验、导入/索引/权限审批与审计。
+- [ ] 逐项映射需要的写操作，保留工作台现有 token、权限与人工审批，不做任意透传。
+- [ ] 跨 Agent 适配器与包生命周期/回滚。
+- [ ] 本地自动化测试和实机验收。
 
-当前运行验收均为 UNKNOWN，不能将源码提交视为 DSH 实机验收。
+CI 不触发。PR 保持 Draft，不合并。
