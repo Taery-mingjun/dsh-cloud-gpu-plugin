@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloud-gpu-workbench.local/schemas/gpu-efficiency-measurement.schema.json",
+  "title": "GPU Efficiency Measurement (strict contract)",
+  "$ref": "gpu-measurement-payload.schema.json"
+}
