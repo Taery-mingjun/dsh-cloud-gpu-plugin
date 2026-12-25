@@ -5,6 +5,9 @@ const READ_PATHS = new Set([
   '/api/health',
   '/api/home/status',
   '/api/projects',
+  '/api/portfolio/tree',
+  '/api/gallery/assets',
+  '/api/gallery/asset',
   '/api/batches',
   '/api/backup/status',
   '/api/experience',
@@ -79,6 +82,21 @@ export class WorkbenchClient {
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
     const query = params.toString()
     return this.getJson('/api/matrix/query' + (query ? '?' + query : ''))
+  }
+  async getPortfolioTree(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/portfolio/tree')
+  }
+  async listGalleryAssets(filters: { kind?: 'image' | 'video'; q?: string; limit?: number } = {}): Promise<Record<string, unknown>> {
+    const params = new URLSearchParams()
+    if (filters.kind) params.set('kind', filters.kind)
+    if (filters.q) params.set('q', filters.q)
+    if (filters.limit) params.set('limit', String(filters.limit))
+    const query = params.toString()
+    return this.getJson('/api/gallery/assets' + (query ? '?' + query : ''))
+  }
+  async getGalleryAsset(assetId: string): Promise<Record<string, unknown>> {
+    if (!/^lib-[0-9a-f]{24}$/.test(assetId)) throw new Error('Invalid gallery asset id')
+    return this.getJson('/api/gallery/asset?asset_id=' + encodeURIComponent(assetId))
   }
   async listExperience(): Promise<Record<string, unknown>> {
     return this.getJson('/api/experience')
