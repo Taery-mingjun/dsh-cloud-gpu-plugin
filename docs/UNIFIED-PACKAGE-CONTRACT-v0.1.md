@@ -30,7 +30,7 @@
 
 发现 → manifest 解析 → Schema 校验 → 完整性校验 → 来源/签名检查 → 权限审批 → 按包类型分派加载器 → 注册能力/索引资产 → 回执与审计 → 停用/卸载/回滚。
 
-现有 GPU 专项卡契约保留为 `data` 类型下的兼容 payload 子 Schema，不扩大其字段范围，也不视为全能私包格式。
+现有 GPU 专项卡契约保留为独立子 Schema：`src/contract/gpu-data.schema.json`。其设备绑定加密、签名、许可证与解密继续走母版 `core/capability_packages.py`，不被通用导入器替代；不扩大 GPU 专项卡字段范围，也不把它视为全能私包格式。
 
 ## 待定
 
