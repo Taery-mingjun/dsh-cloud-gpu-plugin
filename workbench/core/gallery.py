@@ -524,10 +524,14 @@ def update_metadata(asset_id, updates=None):
         elif key == "relations":
             if not isinstance(value, list) or len(value) > 64:
                 raise GalleryError("relations must be a list with at most 64 entries")
+            allowed_relations = {"uses_prompt", "uses_model", "produced_by_workflow", "produced_by_script",
+                                 "uses_input", "executed_on", "verified_by", "derived_from",
+                                 "belongs_to_project", "has_execution"}
             for relation in value:
-                if (not isinstance(relation, dict) or not isinstance(relation.get("relation_type"), str)
-                        or not isinstance(relation.get("asset_id"), str) or not relation.get("asset_id")):
-                    raise GalleryError("each relation requires relation_type and asset_id")
+                if (not isinstance(relation, dict) or relation.get("relation_type") not in allowed_relations
+                        or not isinstance(relation.get("asset_id"), str) or not relation.get("asset_id")
+                        or ("version" in relation and not isinstance(relation["version"], str))):
+                    raise GalleryError("each relation requires a supported relation_type and asset_id")
         elif key == "reproduction_gaps":
             if not isinstance(value, list) or len(value) > 64 or any(not isinstance(x, str) or len(x) > 300 for x in value):
                 raise GalleryError("reproduction_gaps must be a list of short text values")
