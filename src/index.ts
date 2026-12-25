@@ -87,6 +87,14 @@ export function apply(ctx: Context, config: Config): void {
   }))
 
   ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_conformance_spec',
+    description: 'Read the machine-readable protocol that tells the Agent how to map its existing workflows, identify gaps, run preflight and return evidence. Read-only.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.getConformanceSpec() },
+  }))
+
+  ctx.tools.register(defineTool({
     name: 'cloud_gpu_workbench_get_methodology',
     description: 'Read product-owned general methodology. User-private prompts and private experience records are not returned.',
     parameters: {},
@@ -110,5 +118,5 @@ export function apply(ctx: Context, config: Config): void {
     async execute(args: { workflow_id: string }) { return await client.getWorkflow(args.workflow_id) },
   }))
 
-  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, methodology, recipes, workflows and leaderboard status tools`)
+  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, methodology, recipes, workflows, conformance and leaderboard status tools`)
 }
