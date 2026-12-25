@@ -85,6 +85,13 @@ class LocalFileMatrixProvider:
                     raise ValueError("matrix template has invalid operational fields")
                 if not isinstance(gpu_id, str) or not gpu_id or not isinstance(precision, str) or not precision:
                     raise ValueError("matrix row key is invalid")
+                quality_tier = row.get("quality_tier", "UNKNOWN")
+                if quality_tier not in ("Q1", "Q2", "Q3", "Q4", "Q5", "UNKNOWN"):
+                    raise ValueError("matrix quality tier is invalid")
+                task_types = row.get("task_types", [])
+                if (not isinstance(task_types, list)
+                        or any(item not in ("image", "video", "audio", "3d", "other") for item in task_types)):
+                    raise ValueError("matrix task_types is invalid")
                 if not isinstance(template, dict) or row.get("template_hash") != template_hash(template):
                     raise ValueError("matrix template hash mismatch")
                 key = (gpu_id, precision)
