@@ -567,6 +567,29 @@ def _build_ops():
             _params({"layout_version": {"type": "integer"}}, ["layout_version"]),
             "版本匹配后恢复默认组件与网格并递增版本", "回填默认布局与新layout_version",
             False, None, ["settings.layout.get"], _IDEM, "implemented"),
+
+        # ---------- Elio-inspired remote connection operations ----------
+        _op("remote.target.list", "列出已人工登记的远程GPU实例", [],
+            _params(), "仅返回脱敏连接元数据，不返回密钥或known_hosts路径",
+            "回填用户已登记的目标列表", False, None, ["remote.target.register"], _IDEM, "implemented"),
+        _op("remote.target.register", "登记并信任SSH远程GPU实例", [],
+            _params({"target": {"type": "object"}}, ["target"]),
+            "必须由已认证WebUI会话人工确认；要求严格主机密钥校验",
+            "回填目标标识与已授权命令列表", True, "用户核验主机指纹、账号和项目后确认",
+            ["remote.target.list"], _IDEM, "implemented"),
+        _op("remote.command.execute", "执行目标白名单内的只读远程探测", ["remote.target.list done"],
+            _params({"target_id": {"type": "string"}, "command_id": {"type": "string"},
+                     "timeout": {"type": "integer"}}, ["target_id", "command_id"]),
+            "仅执行登记时明确授权的固定探测命令；无任意Shell入口",
+            "回填状态、限长输出、耗时与审计记录", False, None,
+            ["remote.target.list"], _IDEM, "implemented"),
+        _op("remote.sftp.transfer", "人工确认后传输单个远程文件", ["remote.target.list done"],
+            _params({"target_id": {"type": "string"}, "direction": {"type": "string"},
+                     "remote_path": {"type": "string"}, "local_path": {"type": "string"}},
+                    ["target_id", "direction", "remote_path", "local_path"]),
+            "每次传输均须已认证WebUI会话确认；不接收凭据",
+            "回填传输状态与审计记录", True, "用户确认目标、方向和完整路径后执行",
+            ["remote.target.list"], _IDEM, "implemented"),
     ])
     return ops
 
