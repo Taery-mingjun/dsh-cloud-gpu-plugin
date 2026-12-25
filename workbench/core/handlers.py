@@ -619,7 +619,7 @@ def dispatch(cmd, args=None, _caller="agent", caller=None):
             try:
                 from core import remote as R
                 if cmd == "remote.target.list":
-                    return _ok(R.list_targets())
+                    return _ok(R.list_targets(include_connection_details=(trusted_caller == "webui")))
                 if cmd == "remote.target.register":
                     return _ok(R.register_target(args.get("target"), human_approved=(trusted_caller == "webui")))
                 if cmd == "remote.command.execute":
