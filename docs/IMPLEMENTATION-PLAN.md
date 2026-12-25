@@ -15,7 +15,7 @@
 ## 尚未验收
 
 - [ ] TypeScript/tsdown 构建与 DSH bundle purity 检查（UNKNOWN）。
-- [ ] Python 运行依赖安装和后端测试（UNKNOWN）。
+- [ ] Python 运行依赖安装和后端测试（UNKNOWN；依赖清单已随包提供）。
 - [ ] DSH 冷启动、自动启动 Python、iframe 加载和登录会话（UNKNOWN）。
 - [ ] 作品灯箱、审核、下载、备份等完整 UI 交互验收（UNKNOWN）。
 - [ ] 私包加载器单元测试、目录权限/符号链接边界复查（UNKNOWN）。
