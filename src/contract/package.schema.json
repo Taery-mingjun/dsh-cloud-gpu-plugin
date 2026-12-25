@@ -351,41 +351,7 @@
                 "type": "array",
                 "minItems": 1,
                 "items": {
-                  "type": "object",
-                  "required": [
-                    "asset_id",
-                    "kind",
-                    "uri"
-                  ],
-                  "properties": {
-                    "asset_id": {
-                      "type": "string"
-                    },
-                    "kind": {
-                      "enum": [
-                        "image",
-                        "video",
-                        "prompt",
-                        "model_ref",
-                        "workflow",
-                        "script",
-                        "execution_record",
-                        "evidence",
-                        "other"
-                      ]
-                    },
-                    "uri": {
-                      "type": "string"
-                    },
-                    "sha256": {
-                      "type": "string",
-                      "pattern": "^[a-f0-9]{64}$"
-                    },
-                    "metadata": {
-                      "type": "object"
-                    }
-                  },
-                  "additionalProperties": true
+                  "$ref": "https://cloud-gpu-workbench.invalid/contracts/creative-asset.schema.v1.json"
                 }
               },
               "project_ref": {
