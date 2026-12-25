@@ -32,12 +32,14 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 ## 统一契约
 
 - `docs/PACKAGE-LOADING-PROTOCOL-v1.md`：plugin / capability / creative_asset / data 四类包加载规则。
+- `docs/WORKSPACE-CUSTOMIZATION-CONTRACT-v1.md`：用户自定义界面、功能键和稳定动作绑定规则。
 - `docs/UNIFIED-ASSET-CONTRACT-v1.md`：作品、提示词、模型、工作流、脚本、矩阵、执行记录、证据与授权关系。
 - `docs/GPU-MATRIX-AND-RANKING-CONTRACT-v1.md`：Q1–Q5 质量目标与计算精度分离，实测/公开采集分离。
 - `src/contract/creative-asset.schema.json`：创作资产记录 Schema。
 - `src/contract/agent-conformance-report.schema.json`：Agent 工作流对齐报告 Schema。
 - `src/contract/model-matrix.schema.json`：GPU × 任务 × Q1–Q5 矩阵 v2 Schema。
 - `src/contract/gpu-ranking-entry.schema.json`：审核后 GPU 榜单条目 Schema。
+- `src/contract/workspace-config.schema.json` 与 `action-binding.schema.json`：用户工作区和按键动作绑定 Schema。
 
 现有 GPU 专项卡/设备绑定加密包继续使用专用 Schema 与母版导入逻辑，不被通用包加载器取代。
 
