@@ -90,7 +90,7 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
       env: {
         ...process.env,
         FORGE_USER_DIR: process.env.FORGE_USER_DIR?.trim() || resolveUserDataRoot(),
-        FORGE_DATA_DIR: process.env.FORGE_DATA_DIR?.trim() || join(resolveUserDataRoot(), 'data'),
+        FORGE_DATA_DIR: process.env.FORGE_DATA_DIR?.trim() ? resolve(process.env.FORGE_DATA_DIR) : join(resolveUserDataRoot(), 'data'),
       },
     })
     child.once('error', error => options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + error.message))
