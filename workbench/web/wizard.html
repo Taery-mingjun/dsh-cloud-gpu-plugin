@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>云GPU开发工作台 · 全流程向导</title>
+  <meta name="description" content="云GPU开发工作台九步全流程向导：逐步检查并完成云端 GPU 工具部署。">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <!-- 令牌唯一真源 brand.css, style.css, 页面专属结构样式 -->
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="icons.js"></script>
+  <style>
+  /* 向导专用布局：颜色/间距/圆角/字号/动效全部引用 brand.css 令牌；这里只放组件结构。 */
+  .ico { width: 20px; height: 20px; display: inline-block; vertical-align: -4px; flex: 0 0 auto; }
+  .wz-back,.ui-toggle,.wz-lb-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); }
+  .wz-app { max-width: 980px; margin: 0 auto; padding: var(--sp-3); }
+  .wz-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; padding: var(--sp-1) 0 var(--sp-3); border-bottom: 1px solid var(--line); }
+  .wz-back { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .wz-back:hover { background: var(--accent-soft); }
+  .wz-head h1 { font-size: var(--fs-h2); margin: 0; }
+  .wz-ver { font-size: var(--fs-aux); color: var(--text-2); }
+  .wz-head-spacer { flex: 1; }
+  .wz-layout { display: flex; gap: var(--sp-3); margin-top: var(--sp-3); align-items: flex-start; }
+  /* 进度条跟随滚动 */
+  .wz-steps { flex: 0 0 300px; display: flex; flex-direction: column; gap: var(--sp-1); position: sticky; top: var(--sp-3); }
+  .wz-detail { flex: 1; min-width: 0; }
+  .wz-step { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px var(--sp-2); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); text-align: left; color: var(--text-1); }
+  .wz-step:hover { background: var(--panel-hover); }
+  .wz-step.is-active { border-color: var(--accent); box-shadow: inset 2px 0 0 var(--accent); background: var(--accent-soft); color: var(--text-0); }
+  .wz-step.is-done { border-color: var(--ok); color: var(--text-0); }
+  .wz-step.is-blocked { border-color: var(--err); }
+  .wz-step-n { width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--bg-3); color: var(--text-1); font-size: var(--fs-aux); font-weight: 700; }
+  .wz-step.is-active .wz-step-n { background: var(--accent); color: var(--accent-ink); }
+  .wz-step.is-done .wz-step-n { background: var(--ok); color: var(--accent-ink); }
+  .wz-step.is-blocked .wz-step-n { background: var(--err); color: var(--accent-ink); }
+  .wz-step-name { flex: 1; font-size: var(--fs-body); }
+  .wz-lock { font-size: var(--fs-aux); color: var(--warn); }
+  .wz-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-4); }
+  .wz-card h2 { margin: 0 0 var(--sp-1); font-size: var(--fs-card); }
+  .wz-row { margin: var(--sp-3) 0; }
+  .wz-label { display: block; color: var(--text-2); font-size: var(--fs-aux); margin-bottom: var(--sp-1); }
+  .wz-val { font-size: var(--fs-body); line-height: var(--lh-body); white-space: pre-wrap; word-break: break-word; }
+  .wz-done-hint { margin: var(--sp-3) 0; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--ok); background: var(--ok-soft); border-radius: var(--radius-sm); color: var(--ok); font-size: var(--fs-aux); }
+  .wz-badge { display: inline-block; padding: 2px 10px; border-radius: var(--radius-sm); font-size: var(--fs-aux); background: var(--bg-3); color: var(--text-1); }
+  .wz-badge.is-active { background: var(--accent-soft); color: var(--accent); }
+  .wz-badge.is-done { background: var(--ok-soft); color: var(--ok); }
+  .wz-badge.is-blocked { background: var(--err-soft); color: var(--err); }
+  .wz-input { width: 100%; min-height: 44px; padding: 0 var(--sp-2); background: var(--bg-0); color: var(--text-0); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .wz-btn { min-height: 44px; min-width: 120px; padding: 0 var(--sp-3); background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); border-radius: var(--radius-sm); font-size: var(--fs-aux); font-weight: 600; }
+  .wz-btn-primary { min-height: 52px; min-width: 220px; font-size: var(--fs-body); font-weight: 700; }
+  .wz-btn:hover { background: var(--accent-hover); }
+  .wz-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .wz-btn-ghost { background: var(--bg-2); border-color: var(--line); color: var(--text-1); }
+  .wz-btn-ghost:hover { background: var(--panel-hover); }
+  .wz-hint { font-size: var(--fs-aux); color: var(--warn); margin: var(--sp-1) 0; }
+  .wz-error { color: var(--err); font-size: var(--fs-aux); margin: 10px 0; }
+  .wz-degrade { background: var(--err-soft); border: 1px solid var(--err); border-radius: var(--radius); padding: var(--sp-3); margin: var(--sp-2) 0; line-height: var(--lh-body); }
+  .wz-degrade code { background: var(--bg-0); padding: 2px var(--sp-1); border-radius: var(--radius-sm); color: var(--ok); word-break: break-all; }
+  .wz-advanced { margin: var(--sp-4) 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+  .wz-advanced > summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--sp-3); cursor: pointer; color: var(--text-2); font-size: var(--fs-aux); list-style: none; }
+  .wz-advanced > summary::-webkit-details-marker { display: none; }
+  .wz-advanced > summary::after { content: '+'; margin-left: auto; color: var(--accent); font-size: 18px; font-weight: 700; transition: transform var(--motion-fast); }
+  .wz-advanced[open] > summary::after { transform: rotate(45deg); }
+  .wz-adv-body { padding: 0 var(--sp-3) var(--sp-3); }
+  .retry-btn { min-height: 44px; }
+  .retry-btn-sm { min-width: 80px; margin-top: var(--sp-1); padding: 0 var(--sp-2); }
+  .skeleton { border-radius: var(--radius); margin-bottom: 10px; height: 62px; background: linear-gradient(90deg, var(--bg-2), var(--bg-3), var(--bg-2)); background-size: 200% 100%; animation: wzk 1.2s linear infinite; }
+  @keyframes wzk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  /* 流程图缩放灯箱：touch-action:none 与 JS 手势一致（wheel + touch 双通道） */
+  .wz-lb { position: fixed; inset: 0; z-index: 100; background: #060b14; display: flex; flex-direction: column; }
+  .wz-lb[hidden] { display: none; }
+  .wz-lb-bar { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 14px; background: var(--bg-1); border-bottom: 1px solid var(--line); }
+  .wz-lb-bar .wz-lb-title { flex: 1; font-weight: 600; }
+  .wz-lb-btn { min-width: 44px; min-height: 44px; background: var(--bg-2); color: var(--text-0); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 18px; }
+  .wz-lb-btn:hover { background: var(--panel-hover); }
+  .wz-lb-stage { flex: 1; min-height: 0; overflow: hidden; display: grid; place-items: center; touch-action: none; cursor: grab; }
+  .wz-lb-stage.is-grabbing { cursor: grabbing; }
+  .wz-map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 720px; padding: 16px; transform-origin: center center; will-change: transform; user-select: none; -webkit-user-select: none; }
+  .wz-map-item { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; min-height: 76px; }
+  .wz-map-item b { color: var(--accent); }
+  .wz-map-item .wz-lock { display: block; margin-top: 4px; }
+  @media (max-width: 860px) { .wz-layout { flex-direction: column; } .wz-steps { flex: 1 1 auto; width: 100%; } .wz-map { width: 540px; } }
+  @media (max-width: 600px) { .wz-app { padding: 10px; } .wz-map { width: 480px; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <!-- 可配置变量：向导 API 基址与口令未就绪时可在此覆盖；不假装后端成功 -->
+  <script>
+    window.FORGE_API_BASE = window.FORGE_API_BASE || '';
+    window.FORGE_TOKEN = window.FORGE_TOKEN || '';
+    window.FORGE_WIZARD_API_BASE = window.FORGE_WIZARD_API_BASE || window.FORGE_API_BASE;
+  </script>
+
+  <div class="wz-app" id="main" tabindex="-1">
+    <header class="wz-head">
+      <a class="wz-back" href="index.html" aria-label="返回工作台首页"><span data-icon="chevron-left" aria-hidden="true"></span>返回工作台</a>
+      <h1>全流程向导</h1>
+      <span class="wz-ver">v0.0.1</span>
+      <div class="wz-head-spacer"></div>
+      <button type="button" class="wz-btn" id="wzZoomOpen" aria-label="查看九步流程总览图">查看流程图</button>
+    </header>
+
+    <div class="wz-layout">
+      <nav class="wz-steps" id="wzSteps" aria-label="九步流程条"></nav>
+      <section class="wz-detail" id="wzDetail" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <!-- 流程总览图：可缩放，wheel + touch(pinch/pan) 双通道 -->
+  <div class="wz-lb" id="wzLightbox" hidden role="dialog" aria-modal="true" aria-label="九步流程总览">
+    <div class="wz-lb-bar">
+      <span class="wz-lb-title">九步流程总览 · 滚轮缩放 / 双指捏合 / 单指拖动</span>
+      <button type="button" class="wz-lb-btn" id="wzZoomOut" aria-label="缩小">-</button>
+      <button type="button" class="wz-lb-btn" id="wzZoomIn" aria-label="放大">+</button>
+      <button type="button" class="wz-lb-btn" id="wzZoomReset" data-icon="refresh" aria-label="重置缩放" title="重置缩放"></button>
+      <button type="button" class="wz-lb-btn" id="wzZoomClose" data-icon="close" aria-label="关闭流程图" title="关闭流程图"></button>
+    </div>
+    <div class="wz-lb-stage" id="wzStage">
+      <div class="wz-map" id="wzMap"></div>
+    </div>
+  </div>
+
+  <script src="wizard.js"></script>
+</body>
+</html>
