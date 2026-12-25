@@ -6,12 +6,12 @@
 
 - Host：`src/index.ts` 注册只读工具。
 - Client：`src/client/index.ts` 通过增量 `settings.section` Slot 嵌入完整工作台 WebUI。
-- Runtime：`src/runtime-manager.ts` 检查/启动包内 Python 服务。
+- Runtime：`src/runtime-manager.ts` 检查/启动包内 Python 服务；配置、项目和备份写入各操作系统的用户数据目录，端口冲突时拒绝静默漂移。
 - Gateway：`src/workbench-client.ts` 固定 loopback GET allowlist。
 
 ## DSH Agent 工具
 
-总览、manifest、项目、批次、GPU 矩阵状态/查询、方法论、配方、工作流列表/详情、排行榜服务状态。写操作仍由工作台原权限闸和用户确认处理，不由本 Host 适配器绕过。
+总览、manifest、项目、批次、GPU 矩阵状态/查询、方法论、配方、用户工作流列表/详情、公开默认工作流模板、Agent 对齐协议和排行榜服务状态。写操作仍由工作台原权限闸和用户确认处理，不由本 Host 适配器绕过。
 
 ## 主线优化继承
 
@@ -19,7 +19,7 @@ UI、功能键、灯箱、响应式网格、工作区布局、备份、GPU 矩�
 
 ## Agent 对齐
 
-用户自己的 Agent 按 `docs/AGENT-CONFORMANCE-PROTOCOL-v1.md` 先读取 manifest、项目、工作流、方法论和矩阵，再映射现有流程、报告缺口、检查权限与证据。缺工具/数据/权限时返回 UNKNOWN，不得重建或擅改用户已有工作流。
+用户自己的 Agent 按 `docs/AGENT-CONFORMANCE-PROTOCOL-v1.md` 先读取 manifest、项目、私有工作流目录、公开默认模板、方法论和矩阵，再映射现有流程、报告缺口、检查权限与证据。缺工具/数据/权限时返回 UNKNOWN，不得重建或擅改用户已有工作流。
 
 ## 关键限制
 
