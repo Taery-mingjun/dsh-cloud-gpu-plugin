@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloud-gpu-workbench.invalid/contracts/agent-conformance-report.schema.v1.json",
+  "title": "Agent Workflow Conformance Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "agent",
+    "target",
+    "overall_status",
+    "workflow_map",
+    "gaps",
+    "evidence"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "1.0"
+    },
+    "agent": {
+      "type": "object",
+      "required": [
+        "agent_id",
+        "version"
+      ],
+      "properties": {
+        "agent_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "available_tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "permission_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "workflow_id",
+        "workflow_version"
+      ],
+      "properties": {
+        "task_type": {
+          "type": "string"
+        },
+        "workflow_id": {
+          "type": "string"
+        },
+        "workflow_version": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "quality_tier": {
+          "enum": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4",
+            "Q5"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "overall_status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN",
+        "PARTIAL"
+      ]
+    },
+    "workflow_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "step_id",
+          "alignment_status"
+        ],
+        "properties": {
+          "step_id": {
+            "type": "string"
+          },
+          "source_step_id": {
+            "type": "string"
+          },
+          "workbench_capability": {
+            "type": "string"
+          },
+          "required_inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected_outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permission_required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "alignment_status": {
+            "enum": [
+              "ALIGNED",
+              "PARTIAL",
+              "MISSING",
+              "INCOMPATIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "gap_id",
+          "category",
+          "description",
+          "blocking"
+        ],
+        "properties": {
+          "gap_id": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "CAPABILITY_MISSING",
+              "DATA_MISSING",
+              "CONTRACT_MISMATCH",
+              "PERMISSION_MISSING",
+              "ENVIRONMENT_MISSING",
+              "EVIDENCE_MISSING",
+              "HUMAN_DECISION_REQUIRED"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "minimum_remediation": {
+            "type": "string"
+          },
+          "user_decision_required": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check",
+          "status"
+        ],
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "preflight_approved": {
+      "type": "boolean"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
