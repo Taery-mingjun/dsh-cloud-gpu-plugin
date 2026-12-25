@@ -76,6 +76,8 @@ ROUTES = [
     ("GET",    r"^/api/experience$",             "h_experience"),
     ("GET",    r"^/api/methodology$",             "h_methodology"),
     ("GET",    r"^/api/experience/search$",      "h_experience_search"),
+    ("GET",    r"^/api/capability-packages$",      "h_capability_packages"),
+    ("GET",    r"^/api/capability-package$",       "h_capability_package"),
     ("GET",    r"^/api/recipes$",                "h_recipes"),
     ("GET",    r"^/api/workflows$",              "h_workflows"),
     ("GET",    r"^/api/public-defaults/workflows$", "h_public_workflow_templates"),
@@ -771,6 +773,26 @@ def h_experience_search(ctx):
     query = ctx.get("query") or {}
     q = query.get("q", [""])[0] if isinstance(query.get("q"), list) else query.get("q", "")
     return 200, {"items": store.search_experience(q)}
+
+
+def h_capability_packages(ctx):
+    from core import creative_capability_packages as packages
+    return 200, packages.list_packages()
+
+
+def h_capability_package(ctx):
+    from core import creative_capability_packages as packages
+    query = ctx.get("query") or {}
+    def one(name):
+        value = query.get(name) if isinstance(query, dict) else None
+        return value[0] if isinstance(value, list) and value else (None if isinstance(value, list) else value)
+    package_id, version = one("package_id"), one("version")
+    try:
+        return 200, packages.get_package(package_id, version)
+    except (ValueError, FileNotFoundError):
+        return 404, {"ok": False, "status": "NOT_FOUND", "error": "capability package not found"}
+    except Exception as exc:
+        return 503, {"ok": False, "status": "UNKNOWN", "error": "capability package verification unavailable", "detail": type(exc).__name__}
 
 
 def h_recipes(ctx):
