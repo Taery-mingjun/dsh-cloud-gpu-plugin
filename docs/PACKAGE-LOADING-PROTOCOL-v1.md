@@ -39,3 +39,15 @@
 ## 7. 用户控制
 
 默认无权限、默认私有、默认不执行。共享、外发、公开、执行、删除和覆盖分别授权。备份许可不等于公开贡献许可。包扩展名暂不固定；当前传输 Envelope 为 `{ manifest, files }`。
+
+## 8. 当前代码实现边界
+
+当前通用 `package-loader.ts` 已实现外层 Schema 校验、文件清单精确匹配、SHA-256、Ed25519 签名验证、路径/符号链接防护、原子暂存导入和本地列表复验。plugin 类型返回 `QUARANTINED_MANUAL_REVIEW`；其他类型当前返回 `IMPORTED_AS_DATA`。
+
+因此，当前代码尚未完成所有类型的后续分派：
+- capability → Agent 能力注册/发现；
+- creative_asset → 资产目录、关系图和预览索引；
+- data/model-matrix → v2 Provider 激活、推荐查询和版本切换；
+- data/ranking → 审核、分组、排名发布。
+
+母版已有的 GPU 专项卡与创作能力包导入器继续独立工作。通用加载器不绕过其设备绑定、许可证、加密和人工审核逻辑。上述未完成的分派/激活必须标记 UNKNOWN，不得因导入成功就称为已可用。
