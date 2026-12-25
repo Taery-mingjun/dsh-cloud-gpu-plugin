@@ -237,7 +237,12 @@ def h_gallery_asset(ctx):
     if isinstance(asset_id, list):
         asset_id = asset_id[0] if asset_id else None
     try:
-        return 200, {"ok": True, "item": gallery.get_asset(asset_id)}
+        item = gallery.get_asset(asset_id)
+        media = gallery.media_file(asset_id)
+        item["sha256"] = gallery._file_sha256(media["path"])
+        item["size_bytes"] = media["size"]
+        item["media_type"] = media["content_type"]
+        return 200, {"ok": True, "item": item}
     except gallery.GalleryError as exc:
         return 404, {"ok": False, "status": "NOT_FOUND", "error": str(exc)}
 
