@@ -237,6 +237,96 @@
         "UNVERIFIED",
         "UNKNOWN"
       ]
+    },
+    "prompt_ref": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "model_ref": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "workflow_ref": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "production_script_ref": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution_record_ref": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     }
   }
 }
