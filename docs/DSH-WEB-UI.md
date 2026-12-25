@@ -1,39 +1,29 @@
-# DSH 页面内工作台
+# DSH 页面内工作台与 Agent 接入
 
-状态：DSH Client 页面入口和本地 Python/WebUI 产品运行时已提交到工作分支；TypeScript 构建与 DSH 实机加载仍为 UNKNOWN。
+## 产品结构
 
-## 产品定位
+插件本身就是《云 GPU 工作台》产品。DSH 只是宿主入口；Python 服务和原 WebUI 保持独立运行，其他 Agent 可走同一 harness-agnostic manifest/API。
 
-此插件就是云 GPU 工作台产品。DSH 是可选宿主；工作台可独立运行，也可通过现有 harness-agnostic API 接入其他 Agent。
+- Host：`src/index.ts` 注册只读工具。
+- Client：`src/client/index.ts` 通过增量 `settings.section` Slot 嵌入完整工作台 WebUI。
+- Runtime：`src/runtime-manager.ts` 检查/启动包内 Python 服务。
+- Gateway：`src/workbench-client.ts` 固定 loopback GET allowlist。
 
-## 产品组成
+## DSH Agent 工具
 
-- Host：`src/index.ts` 注册只读总览、manifest、项目和批次工具。
-- Browser Client：`src/client/index.ts` 向 `settings.section` 增量注入“云 GPU 工作台”完整页面。
-- Runtime manager：`src/runtime-manager.ts` 检查本地服务；不可用时启动包内 Python 服务。
-- Embedded runtime：`workbench/app.py`、`workbench/core/`、`workbench/web/` 与精简后的 `workbench/data/`，来自主项目现有实现。
-- Gateway：仅 loopback、固定 GET allowlist；不开放任意 URL、写 token 或 `/api/op` 透传。
+总览、manifest、项目、批次、GPU 矩阵状态/查询、方法论、配方、工作流列表/详情、排行榜服务状态。写操作仍由工作台原权限闸和用户确认处理，不由本 Host 适配器绕过。
 
-## 母版提炼与脱敏
+## 主线优化继承
 
-源锚点：`cloud-gpu-workbench` main commit `edd7d550fdf59104b91f31326f3059ca93016747`。
+UI、功能键、灯箱、响应式网格、工作区布局、备份、GPU 矩阵、排行榜提交、能力包和复利代码均来自主线；逐项映射见 `docs/MAINLINE-INTEGRATION-MATRIX.md`。
 
-已提炼：现有 API、Agent manifest、权限、项目/作品/灯箱、备份、能力包、GPU 矩阵、数据更新、向导、复利和 WebUI 模块。
+## Agent 对齐
 
-已排除：用户经验记录、私有导演技能正文、私有 workflows/recipes、信任密钥库、账号凭据、运行数据、用户专属邀请 referral。产品通用方法论和 public-default 模板保留。母版的个人邀请 URL 已清除。
+用户自己的 Agent 按 `docs/AGENT-CONFORMANCE-PROTOCOL-v1.md` 先读取 manifest、项目、工作流、方法论和矩阵，再映射现有流程、报告缺口、检查权限与证据。缺工具/数据/权限时返回 UNKNOWN，不得重建或擅改用户已有工作流。
 
-## 安全与运行
+## 关键限制
 
-- 默认监听 `127.0.0.1:8199`。
-- DSH 启动只启动本地工作台服务，不启动 GPU 生产任务。
-- 需要 Python 3.10+；第三方后端依赖按 `workbench/pyproject.toml` 安装。
-- DSH 页面通过 iframe 复用工作台原 UI，不重写项目/作品/灯箱逻辑。
-- 不覆盖 DSH 的 root/sidebar/conversation 父槽位。
-
-## 验证状态
-
-GitHub 源码回读：PASS。
-源文件静态敏感项筛查：已对核心代码和运行入口筛查并移除个人 referral；完整文件集最终复查待做。
-TypeScript/tsdown 构建：UNKNOWN。
-Python 后端测试：UNKNOWN。
-DSH 冷启动、服务自动启动、页面显示及核心交互：UNKNOWN。
+- GPU 排行榜服务未配置；只读工具返回真实状态，不伪造排名。
+- 没有可用矩阵数据时返回 UNKNOWN；用户私有实测数据不进入默认包。
+- DSH 冷启动、Slot 渲染和 UI 实机验收仍 UNKNOWN。
+- 签名/哈希不等于沙箱；资产内脚本不自动执行。
