@@ -77,6 +77,8 @@ ROUTES = [
     ("GET",    r"^/api/experience/search$",      "h_experience_search"),
     ("GET",    r"^/api/recipes$",                "h_recipes"),
     ("GET",    r"^/api/workflows$",              "h_workflows"),
+    ("GET",    r"^/api/matrix$",                 "h_matrix_status"),
+    ("GET",    r"^/api/matrix/query$",           "h_matrix_query"),
     ("GET",    r"^/api/workflow/[^/]+$",         "h_workflow_get"),
     ("GET",    r"^/api/config$",                 "h_config_get"),
     ("GET",    r"^/api/data-updates/status$",       "h_data_update_status"),
@@ -814,6 +816,23 @@ def h_config_post(ctx):
         return 400, {"error": "body must be object"}
     ok, updated = store.save_config_partial(body)
     return 200, {"ok": ok, "updated": updated}
+
+
+def h_matrix_status(ctx):
+    from core import matrix_provider
+    return 200, matrix_provider.snapshot()
+
+
+def h_matrix_query(ctx):
+    from core import matrix_provider
+    query = ctx.get("query") or {}
+    def one(name):
+        value = query.get(name) if isinstance(query, dict) else None
+        return value[0] if isinstance(value, list) and value else (None if isinstance(value, list) else value)
+    return 200, matrix_provider.query(
+        gpu_id=one("gpu_id"), precision_tier=one("precision_tier"),
+        task_type=one("task_type"), quality_tier=one("quality_tier"),
+    )
 
 
 def h_leaderboard_list(ctx):
