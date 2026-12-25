@@ -10,6 +10,8 @@ _SPEC = {
         "GET /api/agent_spec",
         "GET /api/agent_conformance/spec",
         "GET /api/projects",
+        "GET /api/backup/status",
+        "GET /api/data-updates/status",
         "GET /api/portfolio/tree",
         "GET /api/gallery/assets",
         "GET /api/gallery/asset?asset_id=<asset-id>",
@@ -42,6 +44,7 @@ _SPEC = {
         "gpu_task_quality_and_precision_compatibility",
         "tool_and_permission_scope",
         "asset_return_and_backup_plan",
+        "current_backup_status_and_verification",
         "human_decisions_required",
     ],
     "postflight_required": [
