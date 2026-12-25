@@ -55,6 +55,9 @@ function verifyEnvelope(envelope: PackageEnvelope, options: ImportOptions): { si
     const detail = ajv.errorsText(validateManifest.errors, { separator: '; ' })
     throw new Error('Package manifest schema rejected: ' + detail)
   }
+  const declaredFiles = Object.keys(manifest.integrity.files).sort()
+  const suppliedFiles = Object.keys(envelope.files).sort()
+  if (declaredFiles.length !== suppliedFiles.length || declaredFiles.some((name, i) => name !== suppliedFiles[i])) throw new Error('Package files do not exactly match the signed integrity manifest')
   for (const [fileName, expected] of Object.entries(manifest.integrity.files)) {
     const safeName = safeRelativePath(fileName)
     const encoded = envelope.files[fileName]
@@ -90,6 +93,7 @@ export async function importPackage(envelope: PackageEnvelope, options: ImportOp
   const root = resolve(options.root)
   const target = resolve(root, manifest.package_id, manifest.version)
   if (!target.startsWith(root + sep)) throw new Error('Package target escaped registry root')
+  await mkdir(root, { recursive: true })
   const staging = resolve(root, '.staging-' + randomUUID())
   await mkdir(staging, { recursive: false })
   try {
