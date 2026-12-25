@@ -139,7 +139,7 @@ COMMAND_PERMISSIONS = {
     "settings.layout.reset": "write",
     "remote.target.list": "read_only",
     "remote.target.register": "human_review",
-    "remote.command.execute": "write",
+    "remote.command.execute": "human_review",
     "remote.sftp.transfer": "human_review",
 }
 
