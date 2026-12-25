@@ -76,6 +76,7 @@ CMDS = (
     # ---- DIY 布局 3 op（ADR-004，data/workspace_layout.json） ----
     "settings.layout.get", "settings.layout.set", "settings.layout.reset",
     "remote.target.list", "remote.target.register", "remote.command.execute", "remote.sftp.transfer",
+    "remote.credential.status", "remote.credential.store", "remote.credential.delete",
 )
 
 
@@ -631,6 +632,19 @@ def dispatch(cmd, args=None, _caller="agent", caller=None):
                                                args.get("remote_path"), args.get("local_path"),
                                                human_confirmed=(trusted_caller == "webui"),
                                                timeout=args.get("timeout", 120)))
+                if cmd == "remote.credential.status":
+                    from core import credential_vault as V
+                    return _ok(V.status())
+                if cmd == "remote.credential.store":
+                    from core import credential_vault as V
+                    return _ok(V.store(args.get("account_id"), args.get("project_id"),
+                                       args.get("target_id"), args.get("secret"),
+                                       human_confirmed=(trusted_caller == "webui")))
+                if cmd == "remote.credential.delete":
+                    from core import credential_vault as V
+                    return _ok(V.delete(args.get("account_id"), args.get("project_id"),
+                                        args.get("target_id"),
+                                        human_confirmed=(trusted_caller == "webui")))
                 return _err("unknown remote operation")
             except (TypeError, ValueError, PermissionError) as exc:
                 return _err("remote operation rejected: %s" % str(exc))
