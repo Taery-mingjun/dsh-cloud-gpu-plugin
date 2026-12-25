@@ -124,3 +124,20 @@ test('rejects creative assets missing stable identity fields', async () => {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('imports Q1-Q5 GPU model matrix as a data package', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cgw-matrix-package-'))
+  try {
+    const { envelope, publicPem } = signedEnvelope('data', {
+      schema_version: '2.0',
+      matrix_id: 'public.matrix.v2',
+      entries: [],
+    })
+    const imported = await importPackage(envelope, { root, trustedPublishers: { 'test-key': publicPem } })
+    assert.equal(imported.package_type, 'data')
+    assert.equal(imported.signature_verified, true)
+    assert.equal(imported.activation, 'IMPORTED_AS_DATA')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
