@@ -91,12 +91,12 @@ STATIC_MAP = {
     "/static/start.css": ("start.css", "text/css; charset=utf-8"),
     # 图标（assets/forge.ico|png 复制到 web/ 后对外提供）
     "/assets/background.webp": ("assets/background.webp.b64", "image/webp"),
-    "/brand/cloud-gpu-workbench-logo.png": ("../assets/cloud-gpu-workbench-logo.png.b64", "image/png"),
+    "/brand/cloud-gpu-workbench-logo.png": ("../assets/cloud-gpu-workbench-logo.png", "image/png"),
     "/assets/logo-dark.webp": ("assets/logo-dark.webp.b64", "image/webp"),
-    "/favicon.ico": ("../assets/forge.ico.b64", "image/x-icon"),
-    "/favicon.png": ("../assets/forge.png.b64", "image/png"),
-    "/static/favicon.ico": ("../assets/forge.ico.b64", "image/x-icon"),
-    "/static/favicon.png": ("../assets/forge.png.b64", "image/png"),
+    "/favicon.ico": ("../assets/forge.ico", "image/x-icon"),
+    "/favicon.png": ("../assets/forge.png", "image/png"),
+    "/static/favicon.ico": ("../assets/forge.ico", "image/x-icon"),
+    "/static/favicon.png": ("../assets/forge.png", "image/png"),
 }
 
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1", "")
