@@ -1,0 +1,76 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "__IMAGE__"
+    }
+  },
+  "2": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "__MODEL__"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__PROMPT__",
+      "clip": ["2", 1]
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__NEGATIVE__",
+      "clip": ["2", 1]
+    }
+  },
+  "5": {
+    "class_type": "WanImageToVideo",
+    "inputs": {
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "vae": ["2", 2],
+      "start_image": ["1", 0],
+      "width": "__WIDTH__",
+      "height": "__HEIGHT__",
+      "length": "__LENGTH__",
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": "__SEED__",
+      "steps": "__STEPS__",
+      "cfg": "__CFG__",
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["2", 0],
+      "positive": ["5", 0],
+      "negative": ["5", 1],
+      "latent_image": ["5", 2]
+    }
+  },
+  "7": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["6", 0],
+      "vae": ["2", 2]
+    }
+  },
+  "8": {
+    "class_type": "SaveWEBM",
+    "inputs": {
+      "images": ["7", 0],
+      "filename_prefix": "__PREFIX__",
+      "codec": "vp9",
+      "fps": "__FPS__",
+      "crf": 32.0
+    }
+  },
+  "_meta": {
+    "note": "节点类名按实例实际可用节点调整；ComfyUI /object_info 可列出。默认面向 W7900D 上 ComfyUI 的标准节点命名（LoadImage/WanImageToVideo/KSampler/VAEDecode/SaveWEBM，配套 CheckpointLoaderSimple/CLIPTextEncode），节点 id 与 core/comfy.py 的 VIDEO_NODE_IDS 一致。"
+  }
+}
