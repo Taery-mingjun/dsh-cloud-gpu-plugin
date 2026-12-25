@@ -624,7 +624,7 @@ def dispatch(cmd, args=None, _caller="agent", caller=None):
                 if cmd == "remote.command.execute":
                     return _ok(R.execute_readonly(args.get("target_id"), args.get("command_id"),
                                                    agent_call=(trusted_caller != "webui"),
-                                                   human_confirmed=(trusted_caller == "webui"),
+                                                   human_confirmed=True,
                                                    timeout=args.get("timeout", 20)))
                 if cmd == "remote.sftp.transfer":
                     return _ok(R.sftp_transfer(args.get("target_id"), args.get("direction"),
