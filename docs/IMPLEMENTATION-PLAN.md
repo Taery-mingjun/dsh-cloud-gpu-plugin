@@ -3,22 +3,23 @@
 ## 已提交到工作分支
 
 - [x] 保留 DSH Host 插件入口。
-- [x] 将插件定位纠正为工作台产品本体，DSH 为宿主。
-- [x] 增加浏览器 Client 插件入口与 `dsh.client` package metadata。
-- [x] 使用 DSH `settings.section` 增量 Slot，不覆盖 root/sidebar/conversation。
-- [x] 将 Host 只读能力扩展为总览、manifest、项目和批次查询。
-- [x] 网关 URL 固定 loopback，GET 路径使用 allowlist。
-- [x] 统一私包契约草案保留四类包，并保留 GPU 专项卡作为 data 子 Schema。
+- [x] 将插件定位为工作台产品本体，DSH 为可选宿主。
+- [x] 增加 DSH Browser Client，使用 additive `settings.section` Slot。
+- [x] 从主项目提炼 Python 服务、完整 `core/` 模块、WebUI、必要依赖和品牌资源。
+- [x] 保留现有 Agent Manifest、权限、项目/作品/灯箱、备份、能力包、矩阵、数据更新、向导和复利实现。
+- [x] 只保留 PRODUCT_DEFAULT 方法论与 public-default 模板；排除个人经验、私有提示词/工作流、信任密钥、账号数据和邀请 referral。
+- [x] DSH Host 自动检查并启动本地工作台服务；服务默认仅绑定 loopback。
+- [x] 固定只读 Agent 工具和网关 GET allowlist。
+- [x] 四类统一私包契约、Schema、Ed25519 校验、文件完整性检查、原子导入、插件隔离待审状态与本地列表接口。
 
-## 当前仍需验证/补齐
+## 尚未验收
 
-- [ ] TypeScript/tsdown 构建与 client bundle purity 检查（未执行，UNKNOWN）。
-- [ ] 对照目标 DSH checkout 冷启动加载、Slot 渲染和卸载（UNKNOWN）。
-- [ ] 确认工作台 WebUI 在 DSH iframe 中的登录、主题、媒体访问与下载行为（UNKNOWN）。
-- [ ] 将母版/主项目必要的 Python 服务、静态资源、配置和运行时依赖提炼进可安装发行包；清除个人路径、凭据和私有数据后再纳入。
-- [ ] 完整四类私包的按类型校验、导入/索引/权限审批与审计。
-- [ ] 逐项映射需要的写操作，保留工作台现有 token、权限与人工审批，不做任意透传。
-- [ ] 跨 Agent 适配器与包生命周期/回滚。
-- [ ] 本地自动化测试和实机验收。
+- [ ] TypeScript/tsdown 构建与 DSH bundle purity 检查（UNKNOWN）。
+- [ ] Python 运行依赖安装和后端测试（UNKNOWN）。
+- [ ] DSH 冷启动、自动启动 Python、iframe 加载和登录会话（UNKNOWN）。
+- [ ] 作品灯箱、审核、下载、备份等完整 UI 交互验收（UNKNOWN）。
+- [ ] 私包加载器单元测试、目录权限/符号链接边界复查（UNKNOWN）。
+- [ ] 跨 Agent 适配器和权限映射验证（UNKNOWN）。
+- [ ] Windows/Linux/macOS/Android 环境安装与卸载验证（UNKNOWN）。
 
-CI 不触发。PR 保持 Draft，不合并。
+CI 不触发。PR 保持 Draft，不合并、不公开。
