@@ -7,7 +7,8 @@
 - [x] 继承作品/项目/灯箱、四个主要人工审核动作、响应式网格、布局、导演画布和复现 UI。
 - [x] 继承 GPU 专项卡、矩阵 Provider、用户矩阵提交、数据热更新、备份、能力包和复利模块。
 - [x] 新增只读矩阵状态/查询、方法论、配方、工作流详情、排行榜状态 API 与 DSH 工具。
-- [x] 建立统一包加载、统一创作资产、GPU 矩阵/排行榜、Agent 工作流自检契约。
+- [x] 建立统一包加载、统一创作资产、GPU 矩阵/排行榜、Agent 工作流自检和 UI/功能键 DIY 契约。
+- [x] 增加声明式 Workspace Profile/Action Binding Schema 与静态校验器；不执行任意脚本。
 - [x] 增加 creative_asset Schema 校验、Agent conformance report Schema、GPU 矩阵 v2 Schema 和 GPU 排名条目 Schema。
 - [x] 新增机器可读 Agent 对齐协议接口及 DSH 查询工具。
 - [x] 用户 Agent 可通过只读接口读取项目、工作流、方法论、模型矩阵与能力声明，按协议生成查缺补漏报告。
