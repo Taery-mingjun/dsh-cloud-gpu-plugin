@@ -46,6 +46,13 @@
 
 因此本插件继承现有排行榜提交/质量闸代码，但不得宣称 GPU 排行榜已可用。GPU 矩阵推荐与公共排行榜展示要分别验收；公开榜单还需要审核、可比性分组、反作弊、来源审查和服务端发布能力。
 
-## 6. 用户贡献
+## 6. 结构化 Schema 与现有实现差距
+
+- `src/contract/model-matrix.schema.json` 定义 GPU × task × Q1–Q5 的矩阵 v2 记录。
+- `src/contract/gpu-ranking-entry.schema.json` 定义通过审核后才可进入排名的榜单条目。
+- 当前继承的 `core/matrix_provider.py` 是主线 v1 Provider，原始唯一键仍以 GPU × compute precision 为主；本插件已增加 task/Q 查询过滤，但完整 v2 数据迁移、组合唯一性检查和推荐选择器尚未完成。不得把 Schema 已有说成 Provider 已全面支持。
+- 当前 `core/leaderboard.py` 仍未实现服务端公开排名；新榜单 Schema 是契约准备，不是上线证据。
+
+## 7. 用户贡献
 
 GPU 测量贡献默认进入本地私有 inbox，未经明确反馈同意不得上传；提交记录初始为 UNVERIFIED、ranking_eligible=false。审核和授权通过后才可进入共享数据集。
