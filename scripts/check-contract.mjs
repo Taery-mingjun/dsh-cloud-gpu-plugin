@@ -40,7 +40,7 @@ assert.match(client, /127\.0\.0\.1:8199/)
 assert.match(gateway, /Only loopback Workbench URLs are allowed/)
 assert.match(gateway, /READ_PATHS/)
 assert.doesNotMatch(gateway, /POST|PUT|PATCH|DELETE|X-Forge-Token|api\/op/)
-for (const tool of ['cloud_gpu_workbench_overview', 'cloud_gpu_workbench_manifest', 'cloud_gpu_workbench_list_projects', 'cloud_gpu_workbench_list_batches', 'cloud_gpu_workbench_get_matrix', 'cloud_gpu_workbench_query_matrix', 'cloud_gpu_workbench_list_workflows', 'cloud_gpu_workbench_get_workflow', 'cloud_gpu_workbench_get_methodology', 'cloud_gpu_workbench_list_recipes', 'cloud_gpu_workbench_get_leaderboard_status', 'cloud_gpu_workbench_get_conformance_spec', 'cloud_gpu_workbench_list_public_workflow_templates', 'cloud_gpu_workbench_get_public_workflow_template']) {
+for (const tool of ['cloud_gpu_workbench_overview', 'cloud_gpu_workbench_manifest', 'cloud_gpu_workbench_list_projects', 'cloud_gpu_workbench_list_batches', 'cloud_gpu_workbench_get_matrix', 'cloud_gpu_workbench_query_matrix', 'cloud_gpu_workbench_list_workflows', 'cloud_gpu_workbench_get_workflow', 'cloud_gpu_workbench_get_methodology', 'cloud_gpu_workbench_list_recipes', 'cloud_gpu_workbench_get_leaderboard_status', 'cloud_gpu_workbench_get_conformance_spec', 'cloud_gpu_workbench_list_public_workflow_templates', 'cloud_gpu_workbench_get_public_workflow_template', 'cloud_gpu_workbench_list_experience', 'cloud_gpu_workbench_search_experience', 'cloud_gpu_workbench_get_flywheel_rates', 'cloud_gpu_workbench_list_capability_packages', 'cloud_gpu_workbench_get_capability_package']) {
   assert.ok(host.includes(tool), 'missing Host tool: ' + tool)
 }
 for (const type of ['plugin', 'capability', 'creative_asset', 'data']) {
@@ -58,6 +58,8 @@ assert.match(loader, /verifySignature/)
 assert.match(loader, /QUARANTINED_MANUAL_REVIEW/)
 assert.match(loader, /Package files do not exactly match/)
 assert.match(await read('tests/package-loader.test.mjs'), /imports Q1-Q5 GPU model matrix as a data package/)
+assert.match(matrixApi, /h_capability_packages/)
+assert.match(matrixApi, /h_experience_search/)
 assert.match(matrixApi, /h_agent_conformance_spec/)
 assert.match(conformance, /preflight_required/)
 assert.match(matrixTests, /test_query_filters_gpu_precision_task_and_quality/)
