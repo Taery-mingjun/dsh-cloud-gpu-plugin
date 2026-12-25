@@ -57,4 +57,4 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 3. 启动 DSH Web；Host 插件检测并启动本地 Workbench 服务。
 4. 打开设置中的“云 GPU 工作台”。
 
-本仓库仍为私有开发仓库，PR 保持 Draft。构建、Python 测试和 DSH 实机验收未执行前均为 UNKNOWN。
+本仓库仍为私有开发仓库，PR 保持 Draft。构建、Python 测试和 DSH 实机验收未执行前均为 UNKNOWN。完整本地测试入口为 `npm run test:all`（构建 + Node 测试 + Python unittest）；单独 Python 测试可运行 `npm run test:python`。
