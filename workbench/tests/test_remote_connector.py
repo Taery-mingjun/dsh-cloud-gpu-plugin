@@ -134,3 +134,22 @@ def test_agent_cannot_store_os_credentials():
         "target_id": "gpu-east", "secret": "secret-value"
     }, _caller="agent")
     assert result["ok"] is False
+
+
+def test_agent_target_listing_hides_connection_and_scope_details(monkeypatch, tmp_path):
+    from core.handlers import dispatch
+    monkeypatch.setattr(remote, "_root", lambda: tmp_path)
+    known_hosts = tmp_path / "known_hosts"
+    known_hosts.write_text("example.test ssh-ed25519 AAAA\n", encoding="utf-8")
+    remote.register_target({"id": "gpu-east", "host": "203.0.113.10", "user": "ubuntu",
+                            "known_hosts": str(known_hosts), "project_id": "project-secret",
+                            "account_id": "account-secret"}, human_approved=True)
+    agent_result = dispatch("remote.target.list", _caller="agent")
+    assert agent_result["ok"] is True
+    agent_target = agent_result["data"][0]
+    assert "host" not in agent_target
+    assert "user" not in agent_target
+    assert "account_id" not in agent_target
+    assert "project_id" not in agent_target
+    webui_result = dispatch("remote.target.list", _caller="webui")
+    assert webui_result["data"][0]["host"] == "203.0.113.10"
