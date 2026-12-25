@@ -100,3 +100,18 @@
 | 账号/项目资产命名空间隔离 | 未完成 | 当前目标元数据有 account_id/project_id，但路径级强制隔离尚未实现 |
 
 **验收纪律：**源码落地不等于测试通过。Python 测试、TypeScript 构建/类型检查、真实 SSH/SFTP、Windows/Linux 实机和 DSH 生命周期均保持 UNKNOWN；未触发 GitHub Actions。
+
+
+## 后续推进：OS 原生凭据保险库适配（2026-12-26）
+
+| 项目 | 状态 | 边界 |
+|---|---|---|
+| OS 原生 Keyring 适配层 | 已写入工作分支 | Windows Credential Manager / macOS Keychain / Linux Secret Service；拒绝明文后端 |
+| 账号/项目/目标命名空间 | 已实现键名隔离 | `account_id/project_id/target_id` 作为 Keyring 凭据键；不是云端多设备同步 |
+| Agent 访问限制 | 已接权限表与 dispatch | status 只读；store/delete 仅认证 WebUI 人工确认 |
+| 凭据回显 | 禁止 | 不提供读取秘密的 API；响应不返回秘密 |
+| SSH/SFTP 自动使用 Vault 凭据 | 未完成 | 现有认证仍由 OpenSSH/SSH Agent 负责 |
+| OS 实际密钥服务验证 | UNKNOWN | 未在 Windows/macOS/Linux 实机验证 Keyring 后端 |
+| Keyring 单元测试 | 已补充，未执行 | 测试源码已提交；运行状态 UNKNOWN |
+
+本适配层是后续凭据接入的安全基础，不代表 SSH 私钥/口令已经托管或自动注入。
