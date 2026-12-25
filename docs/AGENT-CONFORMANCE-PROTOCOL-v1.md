@@ -82,7 +82,7 @@ Agent 对每个任务阶段输出：
 
 ## 8. 状态与证据
 
-统一状态：`PASS`、`FAIL`、`UNKNOWN`、`NOT_APPLICABLE`。每个 PASS 必须有可回读证据。Agent 自述、模型推理或“我已检查”不构成执行证据。
+证据项统一状态：`PASS`、`FAIL`、`UNKNOWN`、`NOT_APPLICABLE`；整份报告的 `overall_status` 另允许 `PARTIAL`，用于明确存在非阻断缺口的情况。每个 PASS 必须有可回读证据。Agent 自述、模型推理或“我已检查”不构成执行证据。
 
 ## 9. 禁止事项
 
