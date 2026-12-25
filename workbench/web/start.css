@@ -1,0 +1,166 @@
+/* 云GPU开发工作台 启动面板专属样式 — 颜色/字体/间距/圆角/触控尺寸全引用 style.css 令牌，
+ * 这里只放本面板组件结构，不另建全局令牌块。所有按钮 min-height ≥ 44px。
+ * 审美维护接口：字号/间距/动效一律引用 :root 令牌（--fs-*/--sp-*/--lh-body/--motion-fast），
+ * 组件层只声明结构；后续视觉迭代只改 style.css :root，不再逐文件改像素。 */
+.st-app { max-width: 820px; margin: 0 auto; padding: var(--sp-4) var(--sp-3) 48px; }
+
+/* 可访问性：本页所有可交互控件统一可见焦点环（强调色取自 style.css 的 --accent） */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* 动效降级：尊重系统减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 顶部大字欢迎区 */
+.st-hero { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 0 var(--sp-3); border-bottom: 1px solid var(--line); }
+.st-hero-mark {
+  width: 46px; height: 46px; flex: 0 0 46px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #4c9aff, #2f6fd0);
+  color: #fff; font-weight: 800; font-size: var(--fs-h1); border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px rgba(76, 154, 255, .28);
+}
+.st-hero-title { font-size: var(--fs-h1); margin: 0 0 var(--sp-1); line-height: 1.3; }
+.st-hero-sub { font-size: var(--fs-sub); color: var(--text-1); margin: 0; line-height: var(--lh-body); }
+
+/* 加载 / 出错三态 */
+.st-state { padding: var(--sp-4) 0; }
+.st-state[hidden] { display: none; }
+.st-state-note { color: var(--text-1); font-size: var(--fs-body); margin: var(--sp-3) 0; line-height: var(--lh-body); }
+.st-error .st-state-note { color: var(--err); }
+.st-retry {
+  min-height: 44px; min-width: 140px; padding: 0 var(--sp-4);
+  background: var(--err-soft); color: var(--err);
+  border: 1px solid var(--err); border-radius: var(--radius-sm);
+  font-size: var(--fs-sub); font-weight: 600;
+}
+.st-retry:hover { background: rgba(255, 112, 112, .2); }
+
+/* ---------- 首屏内容区：主角卡 + 信息行 + 安静提示 ---------- */
+.st-content[hidden] { display: none; }
+
+/* 基础块：默认信息行（②③ 去掉整框，只留一条分隔线） */
+.st-block {
+  padding: var(--sp-3) 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.st-block-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.st-block-head h2 { font-size: var(--fs-h2); margin: 0; }
+
+/* ① 视觉主角卡：淡蓝底 + 蓝边 + 更大内边距 + 18px 标题 */
+.st-block:first-child {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+.st-block:first-child .st-block-head h2 { font-size: var(--fs-card); }
+
+/* 步骤序号：统一圆角方形，active 蓝 / done 绿 / pending 灰 */
+.st-num, .st-step-n {
+  display: grid; place-items: center; border-radius: var(--radius-sm); font-weight: 700;
+}
+.st-num {
+  width: 28px; height: 28px; flex: 0 0 28px;
+  background: var(--accent); color: var(--accent-ink); font-size: var(--fs-aux);
+}
+.st-step-n {
+  width: 26px; height: 26px; flex: 0 0 26px;
+  background: var(--bg-3); color: var(--text-1); font-size: var(--fs-aux);
+}
+
+/* 复制行：URL 单行 ellipsis + title 存全值 + 点整行也能复制（扩大热区） */
+.st-value-row { display: flex; gap: var(--sp-2); align-items: stretch; margin-top: var(--sp-1); }
+.st-value {
+  flex: 1; min-width: 0; min-height: 44px;
+  display: flex; align-items: center; padding: var(--sp-1) var(--sp-2);
+  background: var(--bg-0); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: var(--fs-body); color: var(--text-0);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: var(--lh-body);
+  cursor: pointer;
+}
+.st-copy {
+  flex: 0 0 auto; min-height: 44px; min-width: 80px; padding: 0 var(--sp-3);
+  background: var(--accent); color: var(--accent-ink);
+  border: 1px solid var(--accent); border-radius: var(--radius-sm);
+  font-size: var(--fs-sub); font-weight: 600;
+  transition: transform var(--motion-fast), background var(--motion-fast);
+}
+.st-copy:hover { background: var(--accent-hover); }
+/* 复制成功：✓ 图标 + 轻微 scale 动效 */
+.st-copy.is-done {
+  background: var(--ok); border-color: var(--ok); color: var(--accent-ink);
+  transform: scale(1.03);
+}
+
+/* 「现在做什么」编号步骤卡 */
+.st-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.st-step {
+  display: flex; align-items: center; gap: var(--sp-2);
+  min-height: 44px; padding: 10px var(--sp-2);
+  background: var(--bg-1); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+}
+.st-step-title { font-size: var(--fs-sub); color: var(--text-0); line-height: 1.5; }
+
+/* 本人硬常量卡：左侧 3px 竖线 + 淡绿底安静提示 */
+.st-human {
+  background: var(--ok-soft);
+  border: 0; border-left: 3px solid var(--ok); border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3); margin: var(--sp-4) 0;
+}
+.st-human-head { font-size: var(--fs-card); font-weight: 700; color: var(--ok); margin-bottom: var(--sp-1); }
+.st-human-intro { font-size: var(--fs-aux); color: var(--text-1); line-height: var(--lh-body); margin: 0 0 var(--sp-3); }
+.st-human-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.st-human-item { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-3); }
+.st-human-item-title { font-size: var(--fs-sub); font-weight: 600; color: var(--text-0); }
+.st-human-item-desc { font-size: var(--fs-aux); color: var(--text-1); margin-top: var(--sp-1); line-height: var(--lh-body); }
+.st-human-item-cta { display: inline-block; margin-top: var(--sp-1); font-size: var(--fs-aux); color: var(--accent); }
+.st-human-badge {
+  display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-3);
+  padding: var(--sp-1) var(--sp-2); border-radius: var(--radius-sm);
+  background: var(--ok-soft); color: var(--ok); font-size: var(--fs-aux);
+}
+.st-check {
+  display: inline-grid; place-items: center; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--ok); color: var(--accent-ink); font-size: 12px; font-weight: 700;
+}
+
+/* 高级设置折叠区（默认收起，技术字段放这里） */
+.st-advanced { margin: var(--sp-4) 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.st-advanced summary {
+  min-height: 44px; display: flex; align-items: center; padding: 0 var(--sp-3);
+  cursor: pointer; color: var(--text-2); font-size: var(--fs-aux);
+  list-style: none;
+}
+.st-advanced summary::-webkit-details-marker { display: none; }
+.st-advanced summary::after {
+  content: '+'; margin-left: auto; color: var(--accent); font-size: 18px; font-weight: 700;
+  transition: transform var(--motion-fast);
+}
+.st-advanced[open] summary::after { transform: rotate(45deg); }
+.st-adv-body { padding: 0 var(--sp-3) var(--sp-3); }
+.st-adv-row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; padding: var(--sp-1) 0; border-top: 1px solid var(--line-soft); font-size: var(--fs-aux); }
+.st-adv-key { color: var(--text-2); }
+.st-adv-val { color: var(--text-1); word-break: break-all; }
+
+/* 窄屏：单列、复制按钮占满宽、键值竖排 */
+@media (max-width: 600px) {
+  .st-app { padding: var(--sp-3) var(--sp-2) 40px; }
+  .st-hero-title { font-size: var(--fs-card); }
+  .st-value-row { flex-direction: column; }
+  .st-copy { width: 100%; }
+  .st-adv-row { grid-template-columns: 1fr; gap: 2px; }
+}

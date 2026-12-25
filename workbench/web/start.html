@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>云GPU开发工作台 · 启动面板</title>
+  <meta name="description" content="云GPU开发工作台启动面板：打开地址、专属口令与三步启动指引。">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <!-- 令牌唯一真源 brand.css, style.css, 页面专属 start.css -->
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="start.css">
+  <script src="icons.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <!-- 接口基址可覆盖；这是只读面板，不设置任何口令变量，不假装后端成功 -->
+  <script>
+    window.FORGE_API_BASE = window.FORGE_API_BASE || '';
+  </script>
+
+  <main class="st-app" id="main" tabindex="-1">
+    <header class="st-hero">
+      <div class="st-hero-mark" aria-hidden="true">F</div>
+      <div>
+        <h1 class="st-hero-title">欢迎，都帮你准备好了</h1>
+        <p class="st-hero-sub">照着下面三步做就能开始用，不用懂电脑也没关系。</p>
+      </div>
+    </header>
+
+    <!-- 正在准备：骨架屏 + 重试（数据没回来之前不显示任何假成功） -->
+    <div class="st-state st-loading" id="stLoading" role="status" aria-live="polite">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <p class="st-state-note">正在准备…</p>
+      <button class="st-retry" id="stRetryLoad" type="button">再试一次</button>
+    </div>
+
+    <!-- 没准备好：明确报错 + 重试按钮 -->
+    <div class="st-state st-error" id="stError" hidden role="alert">
+      <p class="st-state-note">还没准备好，请点一下下面的按钮重试。</p>
+      <button class="st-retry" id="stRetryErr" type="button">再试一次</button>
+    </div>
+
+    <!-- 准备好了：首屏三项 + 本人操作卡 -->
+    <div class="st-content" id="stContent" hidden>
+      <section class="st-block">
+        <div class="st-block-head">
+          <span class="st-num">1</span>
+          <h2>打开这个地址</h2>
+        </div>
+        <div class="st-value-row">
+          <code class="st-value" id="stUrl" tabindex="0" role="button" aria-label="复制地址" title="点一下这行就能复制完整地址">—</code>
+          <button class="st-copy" data-copy="stUrl" type="button" aria-live="polite">复制</button>
+        </div>
+        <p class="st-tip">点一下"复制"，粘贴到浏览器最上面的地址栏，回车打开就行。</p>
+      </section>
+
+      <section class="st-block">
+        <div class="st-block-head">
+          <span class="st-num">2</span>
+          <h2>你的专属口令</h2>
+        </div>
+        <div class="st-value-row">
+          <code class="st-value" id="stSecret" tabindex="0" role="button" aria-label="复制口令" title="点一下这行就能复制完整口令">—</code>
+          <button class="st-copy" data-copy="stSecret" type="button" aria-live="polite">复制</button>
+        </div>
+        <p class="st-tip">这是只有你知道的钥匙，打开页面时会用到，别告诉别人。</p>
+      </section>
+
+      <section class="st-block">
+        <div class="st-block-head">
+          <span class="st-num">3</span>
+          <h2>现在做什么</h2>
+        </div>
+        <ol class="st-steps" id="stSteps"></ol>
+      </section>
+
+      <section class="st-human">
+        <div class="st-human-head">需要你亲自点一下</div>
+        <p class="st-human-intro">下面这几步只有你能做（牵涉你自己的账号），别人替不了。照着点就行，其他步骤我们都已经帮你做好了。</p>
+        <ul class="st-human-list" id="stHumanSteps"></ul>
+        <div class="st-human-badge"><span class="st-check" data-icon="check" aria-hidden="true"></span> 其他步骤 AI 已帮你做好</div>
+      </section>
+
+      <details class="st-advanced">
+        <summary>高级设置（懂电脑的可看）</summary>
+        <div class="st-adv-body" id="stAdvBody"></div>
+      </details>
+    </div>
+  </main>
+
+  <script src="start.js"></script>
+</body>
+</html>
