@@ -30,7 +30,12 @@
         "project",
         "capability",
         "dataset",
-        "other"
+        "other",
+        "creative_work",
+        "production_script",
+        "gpu_profile",
+        "matrix_entry",
+        "validation_record"
       ]
     },
     "uri": {
