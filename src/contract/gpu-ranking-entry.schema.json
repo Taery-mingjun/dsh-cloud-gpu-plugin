@@ -138,7 +138,10 @@
               "passed": {
                 "const": true
               }
-            }
+            },
+            "required": [
+              "passed"
+            ]
           },
           "usable_outputs": {
             "minimum": 1
@@ -162,23 +165,8 @@
             "type": "number"
           }
         }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "moderation_status": {
-            "enum": [
-              "PENDING_REVIEW",
-              "REJECTED"
-            ]
-          }
-        },
-        "required": [
-          "moderation_status"
-        ]
       },
-      "then": {
+      "else": {
         "properties": {
           "ranking_eligible": {
             "const": false
