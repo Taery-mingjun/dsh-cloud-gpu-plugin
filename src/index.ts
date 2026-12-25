@@ -136,6 +136,22 @@ export function apply(ctx: Context, config: Config): void {
   }))
 
   ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_backup_status',
+    description: 'Read local asset backup status before any remote instance release or cleanup decision. Read-only.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.getBackupStatus() },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_data_update_status',
+    description: 'Read signed public data update freshness and verification status. Read-only.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.getDataUpdateStatus() },
+  }))
+
+  ctx.tools.register(defineTool({
     name: 'cloud_gpu_workbench_get_portfolio_tree',
     description: 'Read the local project/portfolio hierarchy for workflow alignment. Read-only.',
     parameters: {},
