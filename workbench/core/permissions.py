@@ -137,6 +137,10 @@ COMMAND_PERMISSIONS = {
     "settings.layout.get": "read_only",
     "settings.layout.set": "write",
     "settings.layout.reset": "write",
+    "remote.target.list": "read_only",
+    "remote.target.register": "human_review",
+    "remote.command.execute": "human_review",
+    "remote.sftp.transfer": "human_review",
 }
 
 # Derived views (kept for existing callers/tests; registry above is the source).
