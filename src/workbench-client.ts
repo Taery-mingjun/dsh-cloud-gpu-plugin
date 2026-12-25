@@ -8,6 +8,10 @@ const READ_PATHS = new Set([
   '/api/batches',
   '/api/backup/status',
   '/api/experience',
+  '/api/experience/search',
+  '/api/capability-packages',
+  '/api/capability-package',
+  '/api/flywheel/rates',
   '/api/recipes',
   '/api/workflows',
   '/api/public-defaults/workflows',
@@ -75,6 +79,23 @@ export class WorkbenchClient {
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
     const query = params.toString()
     return this.getJson('/api/matrix/query' + (query ? '?' + query : ''))
+  }
+  async listExperience(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/experience')
+  }
+  async searchExperience(query: string): Promise<Record<string, unknown>> {
+    return this.getJson('/api/experience/search?q=' + encodeURIComponent(query))
+  }
+  async getFlywheelRates(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/flywheel/rates')
+  }
+  async listCapabilityPackages(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/capability-packages')
+  }
+  async getCapabilityPackage(packageId: string, version: string): Promise<Record<string, unknown>> {
+    if (!/^[a-z0-9][a-z0-9._-]{2,127}$/.test(packageId)) throw new Error('Invalid capability package id')
+    if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Invalid capability package version')
+    return this.getJson('/api/capability-package?package_id=' + encodeURIComponent(packageId) + '&version=' + encodeURIComponent(version))
   }
   async listRecipes(): Promise<Record<string, unknown>> {
     return this.getJson('/api/recipes')
