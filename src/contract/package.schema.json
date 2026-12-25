@@ -452,6 +452,30 @@
                     }
                   }
                 }
+              },
+              {
+                "$ref": "https://cloud-gpu-workbench.invalid/contracts/model-matrix.schema.v2.json"
+              },
+              {
+                "required": [
+                  "ranking_dataset_id",
+                  "schema_version",
+                  "rankings"
+                ],
+                "properties": {
+                  "ranking_dataset_id": {
+                    "type": "string"
+                  },
+                  "schema_version": {
+                    "const": "1.0"
+                  },
+                  "rankings": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "https://cloud-gpu-workbench.invalid/contracts/gpu-ranking-entry.schema.v1.json"
+                    }
+                  }
+                }
               }
             ],
             "additionalProperties": true
