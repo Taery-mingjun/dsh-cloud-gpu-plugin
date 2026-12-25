@@ -90,6 +90,7 @@ ROUTES = [
     ("POST",   r"^/api/data-updates/rollback$",     "h_data_update_rollback"),
     ("POST",   r"^/api/config$",                 "h_config_post"),
     ("GET",    r"^/api/agent_spec$",             "h_agent_spec"),
+    ("GET",    r"^/api/agent_conformance/spec$",  "h_agent_conformance_spec"),
     # ---- 向导产品化路由（WIZARD-CONTRACT §4，lead 集成接线） ----
     ("GET",    r"^/api/wizard/status$",          "h_wizard_status"),
     ("POST",   r"^/api/wizard/next$",            "h_wizard_next"),
@@ -817,6 +818,11 @@ def h_config_post(ctx):
         return 400, {"error": "body must be object"}
     ok, updated = store.save_config_partial(body)
     return 200, {"ok": ok, "updated": updated}
+
+
+def h_agent_conformance_spec(ctx):
+    from core import conformance
+    return 200, conformance.get_spec()
 
 
 def h_methodology(ctx):
