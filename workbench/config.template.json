@@ -1,0 +1,10 @@
+{
+  "_comment": "Sanitized defaults only. User credentials, invite/referral URLs and personal paths are not bundled.",
+  "port": 8199,
+  "token": "<stored-in-env>",
+  "pc_root": ".",
+  "card_dir": "./instances",
+  "wb_bind": "127.0.0.1:8199",
+  "allow_public_bind": false,
+  "version": "0.0.1"
+}
