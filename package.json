@@ -53,13 +53,14 @@
     }
   },
   "files": [
+    "README.md",
+    "cordis.patch.yml",
+    "docs",
+    "lib/**/*.d.ts",
     "lib/**/*.js",
     "lib/**/*.map",
-    "lib/**/*.d.ts",
-    "cordis.patch.yml",
     "src",
-    "README.md",
-    "docs"
+    "workbench"
   ],
   "dependencies": {
     "ajv": "^8.17.1"
