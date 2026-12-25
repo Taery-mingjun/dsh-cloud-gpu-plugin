@@ -30,6 +30,7 @@ const loader = await read('src/package-loader.ts')
 
 assert.equal(pkg.dsh?.client?.platform, 'web', 'DSH client platform must be web')
 assert.equal(pkg.exports?.['./client']?.default, './lib/client.js', 'client export must point to lib/client.js')
+assert.ok(pkg.scripts?.['test:all']?.includes('test:python'), 'complete test command must include Python tests')
 for (const id of ['@deepseek-ai/dsh-client-runtime', '@deepseek-ai/dsh-client-ui-settings', '@deepseek-ai/dsh-client-ui-slots']) {
   assert.ok(pkg.dsh.client.inject.includes(id), 'missing DSH client dependency: ' + id)
 }
