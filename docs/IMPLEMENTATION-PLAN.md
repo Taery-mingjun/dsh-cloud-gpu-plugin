@@ -2,24 +2,34 @@
 
 ## 已提交到工作分支
 
-- [x] 保留 DSH Host 插件入口。
-- [x] 将插件定位为工作台产品本体，DSH 为可选宿主。
-- [x] 增加 DSH Browser Client，使用 additive `settings.section` Slot。
-- [x] 从主项目提炼 Python 服务、完整 `core/` 模块、WebUI、必要依赖和品牌资源。
-- [x] 保留现有 Agent Manifest、权限、项目/作品/灯箱、备份、能力包、矩阵、数据更新、向导和复利实现。
-- [x] 只保留 PRODUCT_DEFAULT 方法论与 public-default 模板；排除个人经验、私有提示词/工作流、信任密钥、账号数据和邀请 referral。
-- [x] DSH Host 自动检查并启动本地工作台服务；服务默认仅绑定 loopback。
-- [x] 固定只读 Agent 工具和网关 GET allowlist。
-- [x] 四类统一私包契约、Schema、Ed25519 校验、文件完整性检查、原子导入、插件隔离待审状态与本地列表接口。
+- [x] 从主线提炼现有 Python 服务、52 个 core 模块、WebUI、品牌资源和公开默认数据。
+- [x] 对 UI、功能键、排行榜、矩阵、备份、能力包等关键源文件做 Git Blob 对照，确认与主线一致。
+- [x] 继承作品/项目/灯箱、四个主要人工审核动作、响应式网格、布局、导演画布和复现 UI。
+- [x] 继承 GPU 专项卡、矩阵 Provider、用户矩阵提交、数据热更新、备份、能力包和复利模块。
+- [x] 新增只读矩阵状态/查询、方法论、配方、工作流详情、排行榜状态 API 与 DSH 工具。
+- [x] 建立统一包加载、统一创作资产、GPU 矩阵/排行榜、Agent 工作流自检契约。
+- [x] 增加 creative_asset Schema 校验与 Agent conformance report Schema。
+- [x] 用户 Agent 可通过只读接口读取项目、工作流、方法论、模型矩阵与能力声明，按协议生成查缺补漏报告。
+- [x] 默认排除私人经验、私有提示词/工作流、信任密钥、凭据、运行态数据和个人 referral。
+
+## 已识别但不能冒充完成
+
+- GPU 排行榜：现有主线只有候选提交/质量闸；公共排名服务未配置，UNKNOWN。
+- GPU 矩阵：Provider 和 Schema 已继承，当前随包没有用户私有实测数据；无数据时 UNKNOWN。
+- 功能键：继承主线启用/禁用状态；未接通入口不能擅自点亮。
+- Agent 工作流对齐：协议、报告 Schema、只读查询工具已建立；真实用户 Agent 端到端审计尚未执行。
 
 ## 尚未验收
 
-- [ ] TypeScript/tsdown 构建与 DSH bundle purity 检查（UNKNOWN）。
-- [ ] Python 运行依赖安装和后端测试（UNKNOWN；依赖清单已随包提供）。
-- [ ] DSH 冷启动、自动启动 Python、iframe 加载和登录会话（UNKNOWN）。
-- [ ] 作品灯箱、审核、下载、备份等完整 UI 交互验收（UNKNOWN）。
-- [ ] 私包加载器单元测试、目录权限/符号链接边界复查（UNKNOWN）。
-- [ ] 跨 Agent 适配器和权限映射验证（UNKNOWN）。
-- [ ] Windows/Linux/macOS/Android 环境安装与卸载验证（UNKNOWN）。
+- [ ] TypeScript/tsdown 构建、类型检查、bundle purity（UNKNOWN）。
+- [ ] Python API 新增矩阵路由、Provider 过滤和回归测试（UNKNOWN）。
+- [ ] 创作资产包签名导入、Schema 拒绝和文件关联测试（UNKNOWN）。
+- [ ] DSH 冷启动、服务自动启动、页面 Slot、登录会话（UNKNOWN）。
+- [ ] UI：框架/Logo、12/9 网格、灯箱四键、功能键和工作区 DIY 实机验收（UNKNOWN）。
+- [ ] 本地备份、验证、恢复实测（UNKNOWN）。
+- [ ] Q1–Q5 × GPU × 任务矩阵实际数据迁移和推荐验收（UNKNOWN）。
+- [ ] GPU 排行榜审核、可比性分组、服务端排名发布（UNKNOWN）。
+- [ ] 用户 Agent 按协议完成工作流映射、缺口报告、Preflight 和结果回写（UNKNOWN）。
+- [ ] Windows/Linux/macOS/Android 安装、升级、卸载验证（UNKNOWN）。
 
-CI 不触发。PR 保持 Draft，不合并、不公开。
+不触发 GitHub Actions。PR 保持 Draft，不合并、不公开。
