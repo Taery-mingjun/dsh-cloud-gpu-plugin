@@ -8,7 +8,8 @@
 - [x] 继承 GPU 专项卡、矩阵 Provider、用户矩阵提交、数据热更新、备份、能力包和复利模块。
 - [x] 新增只读矩阵状态/查询、方法论、配方、工作流详情、排行榜状态 API 与 DSH 工具。
 - [x] 建立统一包加载、统一创作资产、GPU 矩阵/排行榜、Agent 工作流自检契约。
-- [x] 增加 creative_asset Schema 校验与 Agent conformance report Schema。
+- [x] 增加 creative_asset Schema 校验、Agent conformance report Schema、GPU 矩阵 v2 Schema 和 GPU 排名条目 Schema。
+- [x] 新增机器可读 Agent 对齐协议接口及 DSH 查询工具。
 - [x] 用户 Agent 可通过只读接口读取项目、工作流、方法论、模型矩阵与能力声明，按协议生成查缺补漏报告。
 - [x] 默认排除私人经验、私有提示词/工作流、信任密钥、凭据、运行态数据和个人 referral。
 
