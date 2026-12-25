@@ -486,37 +486,6 @@
                     }
                   }
                 }
-              },
-              {
-                "required": [
-                  "file",
-                  "encryption",
-                  "nonce",
-                  "ciphertext_sha256",
-                  "wrapped_key_b64",
-                  "plaintext_schema"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string"
-                  },
-                  "encryption": {
-                    "const": "AES-256-GCM"
-                  },
-                  "nonce": {
-                    "type": "string"
-                  },
-                  "ciphertext_sha256": {
-                    "type": "string",
-                    "pattern": "^[a-f0-9]{64}$"
-                  },
-                  "wrapped_key_b64": {
-                    "type": "string"
-                  },
-                  "plaintext_schema": {
-                    "type": "string"
-                  }
-                }
               }
             ],
             "additionalProperties": true
