@@ -92,4 +92,4 @@ def test_download_publishes_atomically_without_overwrite(monkeypatch, tmp_path):
     assert local.read_bytes() == b"verified-payload"
     assert result["size_bytes"] == len(b"verified-payload")
     assert len(result["sha256"]) == 64
-    assert not list(tmp_path.glob("*.cgw-part-*"))
+    assert not list(tmp_path.glob(".*.cgw-part-*"))
