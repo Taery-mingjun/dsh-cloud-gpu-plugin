@@ -1,0 +1,95 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "package_id": "cloudgpu.example.starter",
+    "package_version": "1.0.0",
+    "package_type": "creative_workflow",
+    "title": "云GPU工作台示例能力包（空白模板）",
+    "publisher": "Cloud GPU Workbench Example Publisher",
+    "visibility": "public",
+    "license": "CC0-1.0",
+    "content_sha256": "9cf38829e890f750d0334fdc6663b62ed92517e842de86234f213cef88e0e3d9",
+    "signature": {
+      "algorithm": "Ed25519",
+      "key_id": "cloudgpu-example-2026",
+      "value": "giQfFNQJmQmhtLgD5v0vuU6/Ta9KeEVd6ZB3N8DwZBfc11lWVN4JUg7bQhsiYMpciCvP/lr7SYU6gyYHPrMVDQ=="
+    }
+  },
+  "capability": {
+    "schema_version": 1,
+    "workflow": [
+      {
+        "id": "brief",
+        "name": "创作目标",
+        "purpose": "明确作品目标与约束",
+        "inputs": [
+          "目标描述",
+          "画面比例"
+        ],
+        "outputs": [
+          "结构化创作简报"
+        ],
+        "gate": [
+          "目标明确",
+          "约束可验证"
+        ]
+      },
+      {
+        "id": "produce",
+        "name": "生产与审核",
+        "purpose": "按阶段生产并人工确认",
+        "inputs": [
+          "创作简报",
+          "参数模板"
+        ],
+        "outputs": [
+          "候选作品"
+        ],
+        "gate": [
+          "文件可读取",
+          "人工审核通过"
+        ]
+      }
+    ],
+    "parameter_template": {
+      "shared": {
+        "subject": {
+          "type": "string",
+          "required": true,
+          "default": ""
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "required": true,
+          "default": "16:9"
+        },
+        "style": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      }
+    },
+    "quality_acceptance": [
+      {
+        "id": "Q1",
+        "check": "所有阶段均有输入、输出与验收门槛",
+        "required": true,
+        "machine_checkable": true
+      },
+      {
+        "id": "Q2",
+        "check": "作品必须经过人工审核才能晋级",
+        "required": true,
+        "machine_checkable": true
+      }
+    ],
+    "privacy": {
+      "contains_private_prompts": false,
+      "contains_user_workflow_bodies": false,
+      "contains_credentials": false,
+      "contains_gpu_measurements": false,
+      "external_platform_operations": false
+    }
+  }
+}
