@@ -3,6 +3,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { Schema } from '@deepseek-ai/schemastery'
 import { WorkbenchClient, type WorkbenchManifest } from './workbench-client.js'
 export { importPackage, listPackages } from './package-loader.js'
+export { validateWorkspaceConfig, validateActionBinding } from './workspace-config.js'
 export { PluginProcessHost, type PluginHostOptions, type PluginManifest, type PluginApproval } from './plugin-runtime.js'
 import { ensureWorkbench } from './runtime-manager.js'
 
