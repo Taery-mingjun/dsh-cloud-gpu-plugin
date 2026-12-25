@@ -18,3 +18,13 @@
 - 传输记录包含任务标识、方向、状态、字节数和 SHA-256；审计日志使用跨进程锁追加。
 - 当前传输仍是同步单文件调用，不是后台队列；没有断点续传、批量队列或跨设备同步服务。远程资产的账号/项目目录归属尚未建立强制隔离契约，不能宣称已实现跨项目隔离。
 - 凭据由系统 OpenSSH/SSH Agent 管理；本版本没有内置 Windows Credential Manager/macOS Keychain/Linux Secret Service 的统一 Vault 封装。不要把本地 `.env` 或进程环境变量描述成 OS 密钥保险库。
+
+
+## OS 原生凭据存储（2026-12-26）
+
+- 新增 `core/credential_vault.py`，通过 Python Keyring 对接 Windows Credential Manager、macOS Keychain、Linux Secret Service。
+- 只接受上述 OS 原生安全后端；若 Keyring 选中明文/不安全后端，操作直接失败，不回退到 JSON、配置文件、环境变量或日志。
+- 凭据键按 `account_id/project_id/target_id` 命名空间隔离；store/delete 均要求已认证 WebUI 人工确认；Agent 无权调用。
+- API 不提供读取秘密的操作；写入响应只返回保存状态和命名空间，不回显凭据。
+- 当前是安全存储适配层，**尚未把存储的密钥自动接入 SSH/SFTP 认证流程**。现有 SSH 仍由系统 OpenSSH/SSH Agent 负责认证；不得把此项描述成已完成 SSH 密钥托管。
+- 首次使用仍需目标操作系统具备可用的系统密钥服务；无可用后端时状态为 unavailable，不能假装已安全保存。
