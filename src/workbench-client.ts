@@ -10,6 +10,7 @@ const READ_PATHS = new Set([
   '/api/gallery/asset',
   '/api/batches',
   '/api/backup/status',
+  '/api/data-updates/status',
   '/api/experience',
   '/api/experience/search',
   '/api/capability-packages',
@@ -82,6 +83,12 @@ export class WorkbenchClient {
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
     const query = params.toString()
     return this.getJson('/api/matrix/query' + (query ? '?' + query : ''))
+  }
+  async getBackupStatus(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/backup/status')
+  }
+  async getDataUpdateStatus(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/data-updates/status')
   }
   async getPortfolioTree(): Promise<Record<string, unknown>> {
     return this.getJson('/api/portfolio/tree')
