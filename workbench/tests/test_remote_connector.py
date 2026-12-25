@@ -93,3 +93,44 @@ def test_download_publishes_atomically_without_overwrite(monkeypatch, tmp_path):
     assert result["size_bytes"] == len(b"verified-payload")
     assert len(result["sha256"]) == 64
     assert not list(tmp_path.glob(".*.cgw-part-*"))
+
+
+def test_credential_vault_requires_human_approval(monkeypatch):
+    from core import credential_vault as vault
+    class FakeKeyring:
+        def set_password(self, service, username, secret):
+            self.saved = (service, username, secret)
+    fake = FakeKeyring()
+    monkeypatch.setattr(vault, "_keyring", lambda: (fake, "keyring.backends.SecretService"))
+    with pytest.raises(PermissionError):
+        vault.store("acct1", "proj1", "gpu-east", "secret-value")
+    result = vault.store("acct1", "proj1", "gpu-east", "secret-value", human_confirmed=True)
+    assert result["stored"] is True
+    assert result["secret_returned"] is False
+    assert fake.saved == ("CloudGPUWorkbench", "acct1/proj1/gpu-east", "secret-value")
+    assert "secret-value" not in json.dumps(result)
+
+
+def test_credential_vault_rejects_unsafe_backend(monkeypatch):
+    from core import credential_vault as vault
+    class FakeKeyring:
+        pass
+    monkeypatch.setattr(vault, "_keyring", lambda: (_ for _ in ()).throw(
+        vault.VaultUnavailable("No supported OS-native secure credential backend is active")))
+    with pytest.raises(vault.VaultUnavailable):
+        vault.store("acct1", "proj1", "gpu-east", "secret-value", human_confirmed=True)
+
+
+def test_credential_vault_scope_identifiers_are_validated(monkeypatch):
+    from core import credential_vault as vault
+    with pytest.raises(ValueError):
+        vault.store("../other", "proj1", "gpu-east", "secret-value", human_confirmed=True)
+
+
+def test_agent_cannot_store_os_credentials():
+    from core.handlers import dispatch
+    result = dispatch("remote.credential.store", {
+        "account_id": "acct1", "project_id": "proj1",
+        "target_id": "gpu-east", "secret": "secret-value"
+    }, _caller="agent")
+    assert result["ok"] is False
