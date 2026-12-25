@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process'
 import { access } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { homedir } from 'node:os'
+import { createConnection } from 'node:net'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export interface RuntimeOptions {
@@ -10,6 +12,35 @@ export interface RuntimeOptions {
 }
 
 const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../workbench')
+
+export function resolveUserDataRoot(platform = process.platform, env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
+  if (env.FORGE_USER_DIR?.trim()) return resolve(env.FORGE_USER_DIR)
+  if (platform === 'win32') {
+    const root = env.LOCALAPPDATA || env.APPDATA || join(home, 'AppData', 'Local')
+    return resolve(root, 'CloudGPUWorkbench')
+  }
+  if (platform === 'darwin') return join(home, 'Library', 'Application Support', 'CloudGPUWorkbench')
+  return join(env.XDG_DATA_HOME || join(home, '.local', 'share'), 'CloudGPUWorkbench')
+}
+
+async function isPortOccupied(baseUrl: string): Promise<boolean> {
+  const target = new URL(baseUrl)
+  const port = Number(target.port || (target.protocol === 'https:' ? 443 : 80))
+  return await new Promise(resolveResult => {
+    const socket = createConnection({ host: target.hostname, port })
+    let settled = false
+    const finish = (occupied: boolean) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      socket.destroy()
+      resolveResult(occupied)
+    }
+    const timer = setTimeout(() => finish(false), 500)
+    socket.once('connect', () => finish(true))
+    socket.once('error', () => finish(false))
+  })
+}
 
 async function isWorkbenchReady(baseUrl: string): Promise<boolean> {
   const controller = new AbortController()
@@ -43,6 +74,10 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
     options.logger?.error?.('[cloud-gpu-workbench] bundled Python runtime is missing')
     return 'UNKNOWN'
   }
+  if (await isPortOccupied(options.workbenchUrl)) {
+    options.logger?.warn?.('[cloud-gpu-workbench] configured port is occupied by a service that did not identify as Workbench; refusing to auto-shift the port')
+    return 'UNKNOWN'
+  }
   const executable = options.pythonExecutable?.trim()
     || process.env.CGW_PYTHON
     || (process.platform === 'win32' ? 'python' : 'python3')
@@ -52,7 +87,11 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
-      env: { ...process.env },
+      env: {
+        ...process.env,
+        FORGE_USER_DIR: resolveUserDataRoot(),
+        FORGE_DATA_DIR: join(resolveUserDataRoot(), 'data'),
+      },
     })
     child.once('error', error => options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + error.message))
     child.unref()
