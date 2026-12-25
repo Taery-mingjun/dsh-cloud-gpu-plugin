@@ -72,6 +72,22 @@ export function apply(ctx: Context, config: Config): void {
   }))
 
   ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_list_public_workflow_templates',
+    description: 'List sanitized PRODUCT_DEFAULT ComfyUI workflow templates available for reuse. Read-only.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.listPublicWorkflowTemplates() },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_public_workflow_template',
+    description: 'Read one sanitized public workflow template by recipe ID. It is data only and is never executed by Workbench.',
+    parameters: { type: 'object', properties: { recipe_id: { type: 'string', minLength: 3, maxLength: 128 } }, required: ['recipe_id'], additionalProperties: false },
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute(args: { recipe_id: string }) { return await client.getPublicWorkflowTemplate(args.recipe_id) },
+  }))
+
+  ctx.tools.register(defineTool({
     name: 'cloud_gpu_workbench_list_workflows',
     description: 'List local Workbench workflows for Agent alignment checks. Read-only.',
     parameters: {},
@@ -119,5 +135,5 @@ export function apply(ctx: Context, config: Config): void {
     async execute(args: { workflow_id: string }) { return await client.getWorkflow(args.workflow_id) },
   }))
 
-  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, methodology, recipes, workflows, conformance and leaderboard status tools`)
+  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, methodology, recipes, public templates, workflows, conformance and leaderboard status tools`)
 }
