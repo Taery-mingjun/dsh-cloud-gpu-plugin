@@ -1,0 +1,2 @@
+# Extracted Workbench Python runtime dependency
+cryptography>=42.0,<47
