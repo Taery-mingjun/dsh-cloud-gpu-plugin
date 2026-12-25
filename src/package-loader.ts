@@ -4,6 +4,8 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020.js'
 import schema from './contract/package.schema.json' with { type: 'json' }
 import creativeAssetSchema from './contract/creative-asset.schema.json' with { type: 'json' }
+import modelMatrixSchema from './contract/model-matrix.schema.json' with { type: 'json' }
+import gpuRankingSchema from './contract/gpu-ranking-entry.schema.json' with { type: 'json' }
 
 export interface PackageManifest {
   contract_version: string
@@ -31,6 +33,8 @@ export interface ImportOptions {
 
 const ajv = new Ajv2020({ allErrors: true, strict: false })
 ajv.addSchema(creativeAssetSchema)
+ajv.addSchema(modelMatrixSchema)
+ajv.addSchema(gpuRankingSchema)
 const validateManifest = ajv.compile(schema)
 
 function canonicalJson(value: unknown): string {
