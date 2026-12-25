@@ -206,11 +206,11 @@ def ensure_example_work():
             current.__setitem__("example_work_seeded", True),
             {"seeded": False, "reason": "library_not_empty"})[-1])
         return {"seeded": False, "reason": "library_not_empty"}
-    source = os.path.join(store.PRODUCT_ROOT, "web", "assets", "example-work.png.b64")
+    source = os.path.join(store.PRODUCT_ROOT, "web", "assets", "example-work.png")
     try:
-        with open(source, "r", encoding="ascii") as handle:
-            image = base64.b64decode(handle.read().strip(), validate=True)
-    except (OSError, ValueError):
+        with open(source, "rb") as handle:
+            image = handle.read()
+    except OSError:
         return {"seeded": False, "reason": "bundled_screenshot_missing"}
     if not image.startswith(b"\x89PNG"):
         return {"seeded": False, "reason": "bundled_screenshot_invalid"}
