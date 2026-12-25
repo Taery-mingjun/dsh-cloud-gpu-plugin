@@ -165,6 +165,8 @@ def sftp_transfer(target_id, direction, remote_path, local_path, *, human_confir
     if direction not in ("download", "upload"):
         raise RemoteError("invalid transfer direction")
     remote_path = _safe_remote_path(remote_path)
+    if not isinstance(local_path, str) or any(ord(ch) < 32 or ord(ch) == 127 for ch in local_path):
+        raise RemoteError("local path contains unsupported control characters")
     raw_local = Path(local_path).expanduser()
     if raw_local.is_symlink():
         raise RemoteError("symbolic-link local paths are not allowed")
