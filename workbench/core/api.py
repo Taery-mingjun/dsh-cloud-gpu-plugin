@@ -78,6 +78,8 @@ ROUTES = [
     ("GET",    r"^/api/experience/search$",      "h_experience_search"),
     ("GET",    r"^/api/recipes$",                "h_recipes"),
     ("GET",    r"^/api/workflows$",              "h_workflows"),
+    ("GET",    r"^/api/public-defaults/workflows$", "h_public_workflow_templates"),
+    ("GET",    r"^/api/public-defaults/workflow$", "h_public_workflow_template"),
     ("GET",    r"^/api/matrix$",                 "h_matrix_status"),
     ("GET",    r"^/api/matrix/query$",           "h_matrix_query"),
     ("GET",    r"^/api/workflow/[^/]+$",         "h_workflow_get"),
@@ -772,8 +774,23 @@ def h_experience_search(ctx):
 
 
 def h_recipes(ctx):
-    """GET /api/recipes → {items:[配方...]}"""
-    return 200, {"items": store.load_recipes()}
+    """GET /api/recipes → product defaults merged with current user recipes."""
+    from core import public_defaults
+    return 200, public_defaults.list_recipes()
+
+
+def h_public_workflow_templates(ctx):
+    from core import public_defaults
+    return 200, public_defaults.list_workflow_templates()
+
+
+def h_public_workflow_template(ctx):
+    from core import public_defaults
+    query = ctx.get("query") or {}
+    recipe_id = query.get("recipe_id") if isinstance(query, dict) else None
+    if isinstance(recipe_id, list):
+        recipe_id = recipe_id[0] if recipe_id else None
+    return 200, public_defaults.get_workflow_template(recipe_id)
 
 
 def h_workflows(ctx):
