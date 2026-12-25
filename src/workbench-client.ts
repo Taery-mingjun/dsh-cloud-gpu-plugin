@@ -24,7 +24,7 @@ export class WorkbenchClient {
     if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Workbench URL must use HTTP(S)')
     if (!['127.0.0.1', 'localhost', '::1'].includes(parsed.hostname.toLowerCase())) throw new Error('Only loopback Workbench URLs are allowed')
     if (!Number.isFinite(timeoutMs) || timeoutMs < 500 || timeoutMs > 30000) throw new Error('Invalid Workbench timeout')
-    this.baseUrl = parsed.toString().replace(/\\/$/, '')
+    this.baseUrl = parsed.href.endsWith('/') ? parsed.href.slice(0, -1) : parsed.href
   }
   async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
     const target = new URL(path, this.baseUrl)
