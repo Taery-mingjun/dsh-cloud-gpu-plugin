@@ -14,7 +14,7 @@ The plugin embeds the existing Cloud GPU Workbench UI in DSH while preserving th
 ## Run
 
 1. Install this package into a DSH web profile and apply `cordis.patch.yml`.
-2. Ensure Python 3.10+ and the declared backend dependency are available.
+2. Ensure Python 3.10+ and install the bundled backend dependency with `python -m pip install -r workbench/requirements.txt`.
 3. Start/restart DSH Web. The Host adapter starts the bundled Workbench service if it is not already running.
 4. Open Settings → 云 GPU 工作台.
 
