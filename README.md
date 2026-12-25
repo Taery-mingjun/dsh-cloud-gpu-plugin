@@ -17,7 +17,7 @@
 
 ## Agent 接入能力
 
-DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩阵状态/查询、方法论、配方、工作流目录/详情和排行榜服务状态。所有请求限制为 loopback GET allowlist，不透传任意 `/api/op`，不向浏览器暴露写 Token。
+DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩阵状态/查询、方法论、配方、工作流目录/详情、Agent 对齐协议和排行榜服务状态。所有请求限制为 loopback GET allowlist，不透传任意 `/api/op`，不向浏览器暴露写 Token。
 
 用户的 AI 助手按 `docs/AGENT-CONFORMANCE-PROTOCOL-v1.md`：
 1. 读取 Agent manifest、包/资产契约和权限范围；
@@ -36,6 +36,8 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 - `docs/GPU-MATRIX-AND-RANKING-CONTRACT-v1.md`：Q1–Q5 质量目标与计算精度分离，实测/公开采集分离。
 - `src/contract/creative-asset.schema.json`：创作资产记录 Schema。
 - `src/contract/agent-conformance-report.schema.json`：Agent 工作流对齐报告 Schema。
+- `src/contract/model-matrix.schema.json`：GPU × 任务 × Q1–Q5 矩阵 v2 Schema。
+- `src/contract/gpu-ranking-entry.schema.json`：审核后 GPU 榜单条目 Schema。
 
 现有 GPU 专项卡/设备绑定加密包继续使用专用 Schema 与母版导入逻辑，不被通用包加载器取代。
 
