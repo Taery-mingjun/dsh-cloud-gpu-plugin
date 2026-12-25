@@ -8,7 +8,7 @@ from pathlib import Path
 
 from core import paths, store
 
-_ROOT = paths.PRODUCT_ROOT / "data" / "public-defaults"
+_ROOT = (paths.PRODUCT_ROOT / "data" / "public-defaults").resolve()
 _RECIPE_FILE = _ROOT / "recipes" / "default.json"
 _WORKFLOW_ROOT = (_ROOT / "workflows").resolve()
 
@@ -43,7 +43,7 @@ def _resolve_template(recipe):
     relative = recipe.get("workflow")
     if not isinstance(relative, str) or not relative or "\\" in relative:
         return None
-    target = (_WORKFLOW_ROOT / relative).resolve()
+    target = (_ROOT / relative).resolve()
     try:
         target.relative_to(_WORKFLOW_ROOT)
     except ValueError:
