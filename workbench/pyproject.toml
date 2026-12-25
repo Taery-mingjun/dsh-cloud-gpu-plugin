@@ -6,7 +6,7 @@ description = "云GPU开发工作台：以 ComfyUI 工作台为核心的工作�
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "PolyForm Noncommercial License 1.0.0; see LICENSE and https://polyformproject.org/licenses/noncommercial/1.0.0.txt" }
-dependencies = ["cryptography>=42.0,<47"]
+dependencies = ["cryptography>=42.0,<47", "keyring>=25.0,<27"]
 
 
 [tool.setuptools]
