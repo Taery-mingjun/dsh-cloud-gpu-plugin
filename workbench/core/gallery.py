@@ -4,7 +4,6 @@
 The cache is rooted only at data/library. It uses background polling rather than
 Linux-only inotify so the same contract works on Windows, Linux and macOS.
 """
-import base64
 import copy
 import hashlib
 import json
