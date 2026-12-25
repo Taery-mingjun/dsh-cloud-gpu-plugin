@@ -43,7 +43,7 @@ export class PluginProcessHost {
  private invoke(child:ChildProcessWithoutNullStreams,pluginId:string,commandId:string,params:unknown):Promise<unknown>{
   const timeout=Math.min(120000,Math.max(1000,this.options.timeoutMs??30000)),max=Math.min(1048576,Math.max(4096,this.options.maxMessageBytes??1048576))
   const lines=createInterface({input:child.stdout,crlfDelay:Infinity}),pending=new Map<string|number,{resolve:(v:unknown)=>void;reject:(e:Error)=>void}>()
-  let bytes=0,done=false,next=1,resolveMain!:(v:unknown)=>void,rejectMain!:(e:Error)=>void
+  let bytes=0,done=false,commandActive=false,next=1,resolveMain!:(v:unknown)=>void,rejectMain!:(e:Error)=>void
   const result=new Promise<unknown>((resolve,reject)=>{resolveMain=resolve;rejectMain=reject})
   const timer=setTimeout(()=>finish(new Error('Plugin command timed out')),timeout)
   const finish=(error?:Error,value?:unknown)=>{if(done)return;done=true;clearTimeout(timer);lines.close();child.kill();for(const p of pending.values())p.reject(error??new Error('Plugin stopped'));pending.clear();error?rejectMain(error):resolveMain(value)}
@@ -52,10 +52,10 @@ export class PluginProcessHost {
   child.once('error',e=>finish(e));child.once('exit',code=>{if(!done)finish(new Error('Plugin exited ('+code+')'))})
   lines.on('line',line=>{bytes+=Buffer.byteLength(line,'utf8');if(bytes>max){finish(new Error('Plugin message limit exceeded'));return}
    let m:any;try{m=JSON.parse(line)}catch{return}if(!m||m.jsonrpc!=='2.0')return
-   if(m.method&&m.id!==undefined){void(async()=>{const id=m.id;if(!HOST_METHODS.has(m.method)||!await this.options.authorizeHostRequest(pluginId,m.method,m.params)){child.stdin.write(JSON.stringify(rpcError(id,-32001,'Host permission denied'))+'\n');return}try{const v=await this.options.handleHostRequest(pluginId,m.method,m.params);child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,result:v})+'\n')}catch(e){child.stdin.write(JSON.stringify(rpcError(id,-32000,e instanceof Error?e.message:String(e)))+'\n')}})();return}
+   if(m.method&&m.id!==undefined){void(async()=>{const id=m.id;if(!commandActive||!HOST_METHODS.has(m.method)||!await this.options.authorizeHostRequest(pluginId,m.method,m.params)){child.stdin.write(JSON.stringify(rpcError(id,-32001,'Host permission denied'))+'\n');return}try{const v=await this.options.handleHostRequest(pluginId,m.method,m.params);child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,result:v})+'\n')}catch(e){child.stdin.write(JSON.stringify(rpcError(id,-32000,e instanceof Error?e.message:String(e)))+'\n')}})();return}
    if(m.id!==undefined&&pending.has(m.id)){const p=pending.get(m.id)!;pending.delete(m.id);m.error?p.reject(new Error(String(m.error.message??'Plugin error'))):p.resolve(m.result)}
   })
-  void(async()=>{try{const init=await send('initialize',{protocolVersion:1,workbenchVersion:'0.1'});const commands=(init as any)?.commands;if(!Array.isArray(commands)||!commands.some((c:any)=>c&&c.id===commandId))throw new Error('Plugin did not advertise requested command');await send('command/run',{id:commandId,context:params??{}}).then(v=>finish(undefined,v))}catch(e){finish(e instanceof Error?e:new Error(String(e)))}})()
+  void(async()=>{try{const init=await send('initialize',{protocolVersion:1,workbenchVersion:'0.1'});const commands=(init as any)?.commands;if(!Array.isArray(commands)||!commands.some((c:any)=>c&&c.id===commandId))throw new Error('Plugin did not advertise requested command');commandActive=true;await send('command/run',{id:commandId,context:params??{}}).then(v=>finish(undefined,v))}catch(e){finish(e instanceof Error?e:new Error(String(e)))}})()
   return result
  }
 }
