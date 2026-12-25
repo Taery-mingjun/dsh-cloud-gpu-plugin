@@ -86,5 +86,29 @@ export function apply(ctx: Context, config: Config): void {
     async execute() { return await client.getLeaderboardStatus() },
   }))
 
-  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, workflows and leaderboard status tools`)
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_methodology',
+    description: 'Read product-owned general methodology. User-private prompts and private experience records are not returned.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.getMethodology() },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_list_recipes',
+    description: 'List locally configured recipes visible to the current Workbench user. Read-only.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.listRecipes() },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_workflow',
+    description: 'Read one existing user workflow by ID for conformance mapping. Read-only.',
+    parameters: { type: 'object', properties: { workflow_id: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workflow_id'], additionalProperties: false },
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute(args: { workflow_id: string }) { return await client.getWorkflow(args.workflow_id) },
+  }))
+
+  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, methodology, recipes, workflows and leaderboard status tools`)
 }
