@@ -20,4 +20,4 @@ Excluded from this embedded runtime:
 
 The app's default config is loopback-only. Cloud-provider actions remain optional adapter capabilities; loading DSH does not start a GPU production job. The user remains in control of account authorization, spending and final creative review.
 
-Python >=3.10 is required. Install the bundled dependency with `python -m pip install -r requirements.txt`; the only declared third-party runtime dependency is cryptography.
+Python >=3.10 is required. Install the bundled dependency with `python -m pip install -r requirements.txt`; the declared third-party runtime dependencies are cryptography and keyring. Keyring uses supported OS-native credential stores only; if no secure backend is available, credential storage fails closed without plaintext fallback.
