@@ -55,11 +55,17 @@ function isInside(root: string, target: string): boolean {
 }
 
 function safeRelativePath(input: string): string {
-  if (!input || input.includes('\\') || isAbsolute(input)) throw new Error('Unsafe package file path')
-  const normalized = input.split('/').filter(Boolean).join(sep)
-  const segments = normalized.split(sep)
-  if (segments.some(part => part === '.' || part === '..')) throw new Error('Unsafe package file path')
-  return normalized
+  if (!input || input.includes('\\') || input.includes('\0') || isAbsolute(input) ||
+      /^[A-Za-z]:/.test(input) || input.startsWith('/') || input.includes('//')) {
+    throw new Error('Unsafe package file path')
+  }
+  let decoded = input
+  try { decoded = decodeURIComponent(input) } catch { throw new Error('Malformed URL encoding in package file path') }
+  if (decoded !== input || decoded.includes('\\') || decoded.includes('\0') || decoded.startsWith('/') ||
+      /^[A-Za-z]:/.test(decoded) || decoded.split('/').some(part => part === '.' || part === '..' || part === '')) {
+    throw new Error('Unsafe or encoded package file path')
+  }
+  return decoded.split('/').join(sep)
 }
 
 function verifyEnvelope(envelope: PackageEnvelope, options: ImportOptions): { signatureVerified: boolean } {
