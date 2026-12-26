@@ -104,6 +104,14 @@ export function apply(ctx: Context, config: Config): void {
   }))
 
   ctx.tools.register(defineTool({
+    name: 'cloud_gpu_workbench_get_agent_tools_manifest',
+    description: 'Read the machine-readable registry of all DSH Host read-only tools, paths, parameters, result envelopes and security boundaries. Read-only.',
+    parameters: {},
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    async execute() { return await client.getAgentToolsManifest() },
+  }))
+
+  ctx.tools.register(defineTool({
     name: 'cloud_gpu_workbench_get_conformance_spec',
     description: 'Read the machine-readable protocol that tells the Agent how to map its existing workflows, identify gaps, run preflight and return evidence. Read-only.',
     parameters: {},
