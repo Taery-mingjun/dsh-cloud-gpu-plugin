@@ -40,6 +40,11 @@
 - 当前实现与验收缺口见 [docs/STATUS.md](docs/STATUS.md)；主线继承映射见 [docs/MAINLINE-INTEGRATION-MATRIX.md](docs/MAINLINE-INTEGRATION-MATRIX.md)。
 - 长期工程治理中的性能 100×、冗余代码减少 50% 是目标，**当前没有自动基线报告**；不得视为已达成。
 
+## 用户操作与发布
+
+- 安装、验收、故障定位、停用/回滚和隐私分享检查：见 [用户操作手册](docs/USER-OPERATIONS-GUIDE.md)。
+- 每次打包前的隐私、许可证、安全、测试和回退核对：见 [发布前自检清单](docs/RELEASE-CHECKLIST.md)。
+
 ## 本地验证命令
 
 - `npm run typecheck`：TypeScript 类型检查。
