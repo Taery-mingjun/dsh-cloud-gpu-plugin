@@ -262,3 +262,5 @@ export function apply(ctx: Context, config: Config): void {
 
   ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, methodology, recipes, public templates, workflows, conformance and experience, capability package, conformance and leaderboard status tools`)
 }
+
+export { convertLegacyAddonToEnvelope, type LegacyAddonInput, type LegacyBridgeOptions } from './legacy-addon-bridge.js'
