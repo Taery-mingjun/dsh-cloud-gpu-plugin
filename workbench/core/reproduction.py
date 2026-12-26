@@ -176,10 +176,11 @@ def make_variants(graph, seeds, *, prefix=None):
         raise ValueError(reason)
     if not isinstance(seeds, list) or not seeds or len(seeds) > MAX_VARIANTS:
         raise ValueError("seeds must contain 1..%d values" % MAX_VARIANTS)
+    validated_prefix = _validate_prefix(prefix)
     result = []
     for index, seed in enumerate(seeds, 1):
         seed = _validate_seed(seed)
-        item_prefix = ("%s_%03d" % (_validate_prefix(prefix), index)) if prefix else None
+        item_prefix = ("%s_%03d" % (validated_prefix, index)) if validated_prefix is not None else None
         result.append({"seed": seed, "prefix": item_prefix,
                        "graph": replay_graph(graph, seed=seed, prefix=item_prefix)})
     return result
