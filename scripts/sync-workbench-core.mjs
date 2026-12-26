@@ -124,6 +124,11 @@ for (const relative of lock.approvedData) {
   await write(path.join("data", relative.slice("data/".length)), await fs.readFile(path.join(sourceRoot, relative)));
 }
 
+const actualData = await walkFiles(path.join(outputRoot, "data"));
+const expectedData = new Set(lock.approvedData.map((relative) => relative.slice("data/".length)));
+const unexpectedData = actualData.map((file) => file.split(path.sep).join("/")).filter((file) => !expectedData.has(file));
+if (unexpectedData.length) throw new Error("Unexpected unclassified runtime data files (possible private data): " + unexpectedData.join(", "));
+
 for (const relative of [
   "assets/cloud-gpu-workbench-logo.png",
   "assets/forge.png",
