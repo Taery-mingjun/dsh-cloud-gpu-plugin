@@ -25,7 +25,7 @@
 
 - 统一入口接收 JSON envelope（manifest + base64 文件映射），不是 ZIP 解压器；当前代码路径没有 ZIP 解压调用，因此 Zip Slip / Zip Bomb 不适用于此入口。
 - 已拒绝绝对路径、反斜杠和 `..` 路径段，并在导入/列举时拒绝符号链接文件与目录。
-- envelope 导入现设文件数上限 512、单文件解码后 20 MiB、总解码后 100 MiB；仍需运行边界测试。
+- envelope 导入现设文件数上限 512、单文件编码输入预检与解码后均限制 20 MiB、总解码后 100 MiB；仍需运行边界测试。
 - 根 package schema 设置 `additionalProperties:false`，嵌套 publisher/compatibility/integrity 等对象也有严格字段约束；但 plugin payload 采用封闭字段，capability / creative_asset / data payload 当前仍允许扩展字段（`additionalProperties:true`），未知字段策略是宽容扩展而非全面拒绝。creative-asset、model-matrix、GPU-ranking Schema 通过条件引用参与校验；尚未证明每一种 payload 形态都覆盖完整。
 - 插件导入结果为 `QUARANTINED_MANUAL_REVIEW`；creative_asset/data 作为数据导入，不由该函数执行脚本。插件执行另走 PluginProcessHost，并要求 manifest 权限审批；该进程隔离不等于 OS 沙箱。
 
