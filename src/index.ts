@@ -35,7 +35,7 @@ async function safeAgentCall<T>(operation: () => Promise<T>): Promise<AgentToolE
     return {
       ok: false,
       data: {
-        status: known && error.code === 'NOT_READY' ? 'NOT_READY' : known && error.code === 'UPSTREAM_TIMEOUT' ? 'TIMEOUT' : known && error.code === 'FORBIDDEN' ? 'FORBIDDEN' : 'UNKNOWN',
+        status: known && error.code === 'NOT_READY' ? 'NOT_READY' : known && error.code === 'UPSTREAM_TIMEOUT' ? 'TIMEOUT' : known && error.code === 'FORBIDDEN' ? 'FORBIDDEN' : known && error.code === 'UNAUTHORIZED' ? 'LOGIN_REQUIRED' : 'UNKNOWN',
         retryable: known ? error.retryable : true,
         remediation: known ? error.remediation : 'Confirm the local Workbench service is ready and retry; do not expose environment details or stack traces.'
       },
