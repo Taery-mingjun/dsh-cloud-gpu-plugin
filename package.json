@@ -27,7 +27,8 @@
     "sync:workbench": "node scripts/sync-workbench-core.mjs",
     "build:plugin": "npm run sync:workbench && npm run build",
     "prepack": "npm run sync:workbench",
-    "pack:offline": "node scripts/build-offline.mjs"
+    "pack:offline": "node scripts/build-offline.mjs",
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
