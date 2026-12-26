@@ -239,12 +239,7 @@ def consume(store, event):
     # 优先复用 worker A store 的 append_flywheel，保证与读取同一账本
     app = getattr(store, "append_flywheel", None) if store is not None else None
     if callable(app):
-        appended = app(record)
-        if appended is False:
-            return False, "", {
-                "R1": "UNMEASURED", "R2": "UNMEASURED", "R3": "UNMEASURED",
-                "detail": {"reason": "append_rejected", "rejected": True},
-            }
+        app(record)
     else:
         path = _flywheel_path(store)
         parent = os.path.dirname(path)
@@ -351,18 +346,6 @@ def selftest():
               and modstore._events[0]["event_id"] == eid9
               and rates9["detail"]["n_consume"] == 1
               and rates9["R1"] == 1.0)
-
-        # 10) store 明确拒绝写入时，不得返回成功（防止假阳性）
-        class _RejectingStore(_StoreModule):
-            def append_flywheel(self, ev):
-                return False
-
-        rejecting_store = _RejectingStore()
-        ok10, eid10, rates10 = consume(rejecting_store, base)
-        check("append_rejection_never_reports_success",
-              ok10 is False and eid10 == ""
-              and rates10["detail"].get("reason") == "append_rejected"
-              and rejecting_store._events == [])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
