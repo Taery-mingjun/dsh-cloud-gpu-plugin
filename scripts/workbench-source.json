@@ -10,6 +10,7 @@
   "overlayFiles": {
     "handlers.py": "scripts/workbench-overlays/remote-handlers.pyfrag",
     "manifest.py": "scripts/workbench-overlays/remote-manifest.pyfrag",
-    "permissions.py": "scripts/workbench-overlays/remote-permissions.pyfrag"
+    "permissions.py": "scripts/workbench-overlays/remote-permissions.pyfrag",
+    "handlers_commands": "scripts/workbench-overlays/remote-handler-commands.pyfrag"
   }
 }
