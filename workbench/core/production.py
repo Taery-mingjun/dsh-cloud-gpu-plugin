@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -133,6 +134,15 @@ def _nonempty(value):
     return value is not None
 
 
+def _positive_finite_number(value):
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value > 0
+    )
+
+
 def _gate(stage_id, artifact, evidence):
     missing = []
     if not isinstance(artifact, dict):
@@ -164,17 +174,17 @@ def _gate(stage_id, artifact, evidence):
             for index, item in enumerate(scenes):
                 if not isinstance(item, dict) or not _nonempty(item.get("dramatic_task")):
                     missing.append("scenes[%d].dramatic_task" % index)
-                if not isinstance(item, dict) or not isinstance(item.get("duration_seconds"), (int, float)) or item["duration_seconds"] <= 0:
+                if not isinstance(item, dict) or not _positive_finite_number(item.get("duration_seconds")):
                     missing.append("scenes[%d].duration_seconds" % index)
     elif stage_id == "05":
         need("script")
         duration = artifact.get("duration_seconds")
         target = artifact.get("target_duration_seconds")
-        if not isinstance(duration, (int, float)) or duration <= 0:
+        if not _positive_finite_number(duration):
             missing.append("duration_seconds")
-        if not isinstance(target, (int, float)) or target <= 0:
+        if not _positive_finite_number(target):
             missing.append("target_duration_seconds")
-        elif isinstance(duration, (int, float)) and duration > 0 and abs(duration - target) / target > 0.10:
+        elif _positive_finite_number(duration) and abs(duration - target) / target > 0.10:
             missing.append("duration_error_over_10_percent")
     elif stage_id == "06":
         need("report")
