@@ -169,7 +169,7 @@ export class WorkbenchClient {
   }
   async getCapabilityPackage(packageId: string, version: string): Promise<Record<string, unknown>> {
     if (!/^[a-z0-9][a-z0-9._-]{2,127}$/.test(packageId)) throw new Error('Invalid capability package id')
-    if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Invalid capability package version')
+    if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Invalid capability package version')
     return this.getJson('/api/capability-package?package_id=' + encodeURIComponent(packageId) + '&version=' + encodeURIComponent(version))
   }
   async listRecipes(): Promise<Record<string, unknown>> {
