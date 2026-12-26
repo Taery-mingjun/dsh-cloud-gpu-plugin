@@ -1,4 +1,4 @@
-# ---- Elio-inspired SSH/SFTP connector; identity and mutations require WebUI approval ----
+        # ---- Elio-inspired SSH/SFTP connector; identity and mutations require WebUI approval ----
         if cmd.startswith("remote."):
             try:
                 from core import remote as R
