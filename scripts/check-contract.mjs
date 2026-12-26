@@ -38,7 +38,7 @@ for (const id of ['@deepseek-ai/dsh-client-runtime', '@deepseek-ai/dsh-client-ui
 assert.match(patch, /id:\s*dsh-cloud-gpu-plugin/)
 assert.match(client, /settings\.section/)
 assert.match(client, /127\.0\.0\.1:8199/)
-assert.match(client, /api\\/health/)
+assert.match(client, /api\/health/)
 assert.match(client, /重新连接/)
 assert.match(client, /在浏览器中打开/)
 assert.match(client, /setTimeout/)
