@@ -45,7 +45,14 @@
 - 新增 `docs/CORDIS-PATCH-COMPATIBILITY.md`，明确 Cordis `insert` 补丁的适配边界、未锁定的 DSH Web 版本兼容范围和回滚步骤。
 - **残留**：目标 DSH Web 版本的真实补丁加载、工具注册、卸载与回滚验收仍为 UNKNOWN。
 
-## 当前剩余验收缺口\n\n- 代码已推送至整改分支，PR #3 保持 Draft。\n- GitHub Actions 未触发。\n- 由于当前执行容器没有仓库 checkout，五条 npm 命令无法从本轮环境实际执行；`.tgz` 也未生成，不能声称构建、打包或包内敏感信息检查通过。\n- DSH/Cordis 实际加载/卸载、Windows 端口占用恢复和真实 Python 启动仍须在具备 Node/Python 的机器上验收。\n\n## 命令执行记录
+## 当前剩余验收缺口
+
+- 代码已推送至整改分支，PR #3 保持 Draft。
+- GitHub Actions 未触发。
+- 由于当前执行容器没有仓库 checkout，五条 npm 命令无法从本轮环境实际执行；`.tgz` 也未生成，不能声称构建、打包或包内敏感信息检查通过。
+- DSH/Cordis 实际加载/卸载、Windows 端口占用恢复和真实 Python 启动仍须在具备 Node/Python 的机器上验收。
+
+## 命令执行记录
 
 | 命令 | 状态 | 原始结果 / 原因 |
 |---|---|---|
