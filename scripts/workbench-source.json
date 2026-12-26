@@ -12,5 +12,13 @@
     "manifest.py": "scripts/workbench-overlays/remote-manifest.pyfrag",
     "permissions.py": "scripts/workbench-overlays/remote-permissions.pyfrag",
     "handlers_commands": "scripts/workbench-overlays/remote-handler-commands.pyfrag"
-  }
+  },
+  "approvedData": [
+    "data/gpu-matrix/amd-cloud-measurement-template.json",
+    "data/leaderboard/schema.json",
+    "data/methodology.json",
+    "data/public-defaults/recipes/default.json",
+    "data/public-defaults/workflows/i2v.json",
+    "data/public-defaults/workflows/t2i.json"
+  ]
 }
