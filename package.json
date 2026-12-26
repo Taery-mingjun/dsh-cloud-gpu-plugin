@@ -6,17 +6,13 @@
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./lib/index.d.ts",
-      "default": "./lib/index.js"
-    },
-    "./client": {
-      "default": "./lib/client.js"
-    },
+    ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" },
+    "./client": { "default": "./lib/client.js" },
     "./package.json": "./package.json"
   },
   "scripts": {
     "build": "tsdown",
+    "build:offline": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "node scripts/check-contract.mjs",
     "test": "npm run build && node --test",
@@ -55,9 +51,7 @@
         "@deepseek-ai/dsh-client-ui-slots"
       ]
     },
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
+    "bundle": { "patch": "./cordis.patch.yml" }
   },
   "files": [
     "README.md",
@@ -70,7 +64,5 @@
     "src",
     "workbench"
   ],
-  "dependencies": {
-    "ajv": "^8.17.1"
-  }
+  "dependencies": { "ajv": "^8.17.1" }
 }
