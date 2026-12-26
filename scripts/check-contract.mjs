@@ -97,4 +97,14 @@ assert.match(loader, /MAX_PACKAGE_TOTAL_BYTES/)
 assert.match(loader, /safeRelativePath/)
 assert.equal(Object.hasOwn(pkg.dependencies ?? {}, 'adm-zip'), false, 'ZIP extraction is not part of the JSON envelope loader')
 
+assert.deepEqual(assetSchema.required, ['asset_id', 'kind', 'uri'], 'creative asset stable identity fields must remain required')
+assert.deepEqual(assetSchema.properties.kind.enum.slice(0, 5), ['image', 'video', 'audio', '3d', 'prompt'])
+assert.deepEqual(assetSchema.properties.reproduction_status.enum, ['COMPLETE', 'PARTIAL', 'UNKNOWN'])
+assert.deepEqual(matrixSchema.required, ['schema_version', 'matrix_id', 'entries'])
+assert.deepEqual(rankingSchema.required, ['ranking_id', 'task_type', 'quality_tier', 'gpu_id', 'model_ref', 'workflow_ref', 'quality_gate', 'usable_outputs', 'total_cost', 'currency', 'cost_per_usable_output', 'evidence_status', 'moderation_status', 'ranking_eligible'])
+assert.deepEqual(agentReportSchema.properties.overall_status.enum, ['PASS', 'FAIL', 'UNKNOWN', 'PARTIAL'])
+assert.deepEqual(actionSchema.properties.confirmation.enum, ['none', 'user_confirm', 'human_review'])
+assert.match(host, /ctx\.on\('dispose'/)
+
+
 console.log('PASS: Workbench plugin package contract and safety invariants')
