@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, verify } from 'node:crypto'
-import { convertLegacyAddonToEnvelope } from '../lib/legacy-addon-bridge.js'
+import { convertLegacyAddonToEnvelope } from '../lib/index.js'
 const bytes=Buffer.from('legacy skill text'), digest=createHash('sha256').update(bytes).digest('hex')
 const canonical=(v)=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{' + Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>JSON.stringify(k)+':'+canonical(x)).join(',')+'}':JSON.stringify(v)
 const fixture=()=>({manifest:{name:'sample-addon',display_name:'Sample Addon',kind:'workflow',version:'1.1.0',license:'owner-defined',skills:[],assets:[{kind:'skill',name:'skill-a',entry:'skills/a.md',files:['skills/a.md']}],files:[{path:'skills/a.md',sha256:digest}]},pipeline:{stages:[{id:'S01',title:'Classify',need_human:false,op:null},{id:'S02',title:'Review',need_human:true,op:null}],state_machine:{states:['PENDING','NEED_HUMAN','DONE','FAILED'],idempotency_key:'request_id'}},files:{'skills/a.md':bytes.toString('base64')}})
