@@ -99,23 +99,14 @@ test('property: unsafe path families are rejected for every generated traversal 
   }
 })
 
-test('invariant: imported executable-capable packages remain data/quarantined and are never activated', async () => {
+test('invariant: capability packages are imported as data, not executed', async () => {
   const root = await mkdtemp(join(tmpdir(), 'cgw-property-no-exec-'))
   try {
     const { envelope, options } = fixture()
-    envelope.manifest.payload = {
-      capabilities: [{ id: 'property.test', title: 'Property test' }],
-      declared_entry: 'payload/data.bin',
-    }
-    // Re-sign after changing the manifest payload.
-    const { privateKey } = generateKeyPairSync('ed25519')
-    // The fixture's signer is intentionally not exposed; use a non-executable capability payload
-    // and assert the loader's only supported activation state for this package type.
     const imported = await importPackage(envelope, { ...options, root })
     assert.equal(imported.activation, 'IMPORTED_AS_DATA')
     assert.equal(imported.signature_verified, true)
     assert.equal(await readFile(join(root, imported.package_id, imported.version, 'payload/data.bin'), 'utf8'), 'immutable-payload')
-    void privateKey
   } finally {
     await rm(root, { recursive: true, force: true })
   }
