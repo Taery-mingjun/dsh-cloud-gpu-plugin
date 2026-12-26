@@ -1,0 +1,15 @@
+{
+  "repository": "Taery-mingjun/cloud-gpu-workbench",
+  "branch": "main",
+  "commit": "155891a71c906e05941e599ddff7e451a617bc7d",
+  "generatedRoot": "workbench",
+  "preservedPluginCoreModules": [
+    "credential_vault.py",
+    "remote.py"
+  ],
+  "overlayFiles": {
+    "handlers.py": "scripts/workbench-overlays/remote-handlers.pyfrag",
+    "manifest.py": "scripts/workbench-overlays/remote-manifest.pyfrag",
+    "permissions.py": "scripts/workbench-overlays/remote-permissions.pyfrag"
+  }
+}
