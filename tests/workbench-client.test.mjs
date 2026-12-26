@@ -53,3 +53,52 @@ test('accepts a valid semantic version for capability package lookup', async () 
     await new Promise(resolve => server.close(resolve))
   }
 })
+
+
+test('updates the client endpoint after backend port negotiation', async () => {
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'content-type': 'application/json' })
+    response.end(JSON.stringify({ ok: true, endpoint: 'resolved' }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const address = server.address()
+    const client = new WorkbenchClient('http://127.0.0.1:8199', 2000)
+    client.setBaseUrl('http://127.0.0.1:' + address.port)
+    const value = await client.getJson('/api/health')
+    assert.equal(value.endpoint, 'resolved')
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+})
+
+test('classifies HTTP 401 as a single login-required state', async () => {
+  const server = createServer((_request, response) => {
+    response.writeHead(401, { 'content-type': 'application/json' })
+    response.end(JSON.stringify({ error: 'login expired' }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const client = new WorkbenchClient('http://127.0.0.1:' + server.address().port, 2000)
+    await assert.rejects(client.getJson('/api/health'), error =>
+      error.code === 'UNAUTHORIZED' && /Sign in once/.test(error.remediation))
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+})
+
+test('redacts absolute local paths from response values', async () => {
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'content-type': 'application/json' })
+    response.end(JSON.stringify({ unix: '/home/alice/private/file.json', windows: 'C:\\\\Users\\\\Alice\\\\secret.txt' }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const client = new WorkbenchClient('http://127.0.0.1:' + server.address().port, 2000)
+    const value = await client.getJson('/api/health')
+    assert.equal(value.unix, '[LOCAL_PATH_REDACTED]')
+    assert.equal(value.windows, '[LOCAL_PATH_REDACTED]')
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+})
