@@ -10,7 +10,7 @@ const SENSITIVE_RESPONSE_KEY = /(?:password|passwd|secret|token|authorization|ap
 
 function redactSensitiveResponse(value: unknown, depth = 0): unknown {
   if (depth > 32) throw new WorkbenchClientError('RESPONSE_SHAPE_INVALID', 'Workbench response nesting limit exceeded', 'Reduce the response depth and retry the read-only request.', false)
-  if (typeof value === 'string') return value.replace(/(?:[A-Za-z]:\\\\[^\\s"']+|\\\\\\\\[^\\s"']+|\\/(?:home|Users|mnt|var|tmp|opt)\\/[^\\s"']+)/g, '[LOCAL_PATH_REDACTED]')
+  if (typeof value === 'string') return value.replace(/(?:[A-Za-z]:\\[^\s"']+|\\\\[^\s"']+|\/(?:home|Users|mnt|var|tmp|opt)\/[^\s"']+)/g, '[LOCAL_PATH_REDACTED]')
   if (Array.isArray(value)) return value.map(item => redactSensitiveResponse(item, depth + 1))
   if (value && typeof value === 'object') {
     const result: Record<string, unknown> = {}
