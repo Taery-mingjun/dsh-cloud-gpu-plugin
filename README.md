@@ -17,7 +17,13 @@
 
 ## 核心源码唯一真源
 
-共享业务逻辑以私有主库 `Taery-mingjun/cloud-gpu-workbench:main` 为唯一权威；本仓库 `workbench/` 目前仍是嵌入式运行快照，不是第二份独立产品实现。当前同步状态、插件专属适配边界和发布阻断项见 `docs/CORE-SOURCE-OF-TRUTH.md`。打包时从主库生成运行快照的机制尚未完成，因此仍不得公开发布。
+共享业务逻辑以私有主库 `Taery-mingjun/cloud-gpu-workbench:main` 为唯一权威。插件内的 `workbench/` 是发行时生成的运行快照，不再作为独立业务代码维护。生成规则、固定源码提交、DSH 专属适配覆盖层见 `docs/CORE-SOURCE-OF-TRUTH.md`。
+
+本地发行构建需要先拉取主库到干净目录，并使用锁定的源码提交：
+```bash
+WORKBENCH_SOURCE_DIR=/absolute/path/to/cloud-gpu-workbench npm run build:plugin
+```
+该命令先验证主库 remote、提交 SHA 和工作区洁净状态，再生成 Python/WebUI 运行快照和 SHA-256 清单，最后构建 DSH 插件。直接执行 `npm pack` 也会先同步快照。
 
 ## Agent 接入能力
 
