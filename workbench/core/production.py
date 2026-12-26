@@ -313,7 +313,12 @@ def advance_stage(project_id):
             stage["gate"] = gate
             stage["status"] = "ready" if gate["status"] == "PASS" else "blocked"
             if gate["status"] != "PASS":
-                raise ProductionError("continuity evidence is no longer PASS; resubmit stage 09")
+                project["updated_at"] = _now()
+                blocked = {"completed": False, "next_stage": current_id, "blocked": True,
+                           "reason": "continuity evidence is no longer PASS; resubmit stage 09"}
+                _audit(state, "workflow.stage.advance_blocked", project_id,
+                       {"stage": current_id, "continuity_status": continuity["status"]})
+                return {"workflow": copy.deepcopy(workflow), **blocked}
         result = _advance_workflow(workflow)
         project["updated_at"] = _now()
         _audit(state, "workflow.stage.advanced", project_id, result)
@@ -848,7 +853,10 @@ def dispatch(cmd, args, _caller="agent"):
                               _trusted_human=(_caller == "webui"))
         return {"ok": True, "data": result, "error": ""}
     if cmd == "production.workflow.advance":
-        return {"ok": True, "data": advance_stage(args.get("project_id")), "error": ""}
+        result = advance_stage(args.get("project_id"))
+        if result.get("blocked") is True:
+            return {"ok": False, "data": result, "error": result.get("reason", "continuity gate blocked")}
+        return {"ok": True, "data": result, "error": ""}
     if cmd == "production.workflow.skip":
         return {"ok": True, "data": skip_stage(args.get("project_id"), args.get("stage_id"),
                                                 args.get("reason")), "error": ""}
