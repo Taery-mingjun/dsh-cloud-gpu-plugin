@@ -9,6 +9,7 @@ _SPEC = {
     "required_discovery": [
         "GET /api/agent_spec",
         "GET /api/agent_conformance/spec",
+        "GET /api/agent_tools/manifest",
         "GET /api/projects",
         "GET /api/backup/status",
         "GET /api/data-updates/status",
@@ -55,6 +56,7 @@ _SPEC = {
         "failures_rework_and_differences",
         "new_private_gap_and_experience_candidates",
     ],
+    "agent_entry_sequence": ["read_manifest", "inventory_assets", "map_capabilities", "report_gaps", "preflight_and_user_authorization", "write_back_evidence"],
     "hard_rules": [
         "Do not replace or silently rewrite the user's existing workflow.",
         "Do not alter upstream locked artifacts without explicit approval.",
@@ -64,6 +66,9 @@ _SPEC = {
         "Do not claim PASS without retrievable evidence.",
         "Do not upload private assets or prompts without explicit sharing consent.",
         "Return UNKNOWN when tools, data, compatibility, or evidence are unavailable.",
+        "Only loopback GET allowlisted tools may be exposed to Agents; never proxy arbitrary /api/op.",
+        "Never expose write tokens to browsers or unauthorized Agents.",
+        "Executable plugins remain isolated pending review; asset scripts are data and never auto-executed.",
     ],
 }
 
@@ -84,6 +89,7 @@ _READ_ONLY_TOOLS = [
     {"name":"cloud_gpu_workbench_get_public_workflow_template","method":"GET","path":["/api/public-defaults/workflow"],"parameters":{"recipe_id":"string, 3..128"},"returns":"one sanitized template; data only"},
     {"name":"cloud_gpu_workbench_list_workflows","method":"GET","path":["/api/workflows"],"parameters":{},"returns":"local workflow list"},
     {"name":"cloud_gpu_workbench_get_leaderboard_status","method":"GET","path":["/api/leaderboard"],"parameters":{},"returns":"leaderboard status; unconfigured service is UNKNOWN/SERVER_NOT_CONFIGURED"},
+    {"name":"cloud_gpu_workbench_get_agent_tools_manifest","method":"GET","path":["/api/agent_tools/manifest"],"parameters":{},"returns":"machine-readable Host read-only tool registry"},
     {"name":"cloud_gpu_workbench_get_conformance_spec","method":"GET","path":["/api/agent_conformance/spec"],"parameters":{},"returns":"this conformance protocol object"},
     {"name":"cloud_gpu_workbench_get_methodology","method":"GET","path":["/api/methodology"],"parameters":{},"returns":"product-owned public methodology"},
     {"name":"cloud_gpu_workbench_list_recipes","method":"GET","path":["/api/recipes"],"parameters":{},"returns":"local recipe list"},
