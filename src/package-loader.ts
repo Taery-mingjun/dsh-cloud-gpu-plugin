@@ -36,6 +36,9 @@ ajv.addSchema(creativeAssetSchema)
 ajv.addSchema(modelMatrixSchema)
 ajv.addSchema(gpuRankingSchema)
 const validateManifest = ajv.compile(schema)
+const MAX_PACKAGE_FILES = 512
+const MAX_PACKAGE_FILE_BYTES = 20 * 1024 * 1024
+const MAX_PACKAGE_TOTAL_BYTES = 100 * 1024 * 1024
 
 function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']'
@@ -69,15 +72,22 @@ function verifyEnvelope(envelope: PackageEnvelope, options: ImportOptions): { si
   const declaredFiles = Object.keys(manifest.integrity.files).sort()
   const suppliedFiles = Object.keys(envelope.files).sort()
   if (declaredFiles.length !== suppliedFiles.length || declaredFiles.some((name, i) => name !== suppliedFiles[i])) throw new Error('Package files do not exactly match the signed integrity manifest')
+  if (declaredFiles.length > MAX_PACKAGE_FILES) throw new Error('Package file count limit exceeded')
+  let totalBytes = 0
+  const normalizedNames = new Set<string>()
   for (const [fileName, expected] of Object.entries(manifest.integrity.files)) {
     const safeName = safeRelativePath(fileName)
+    if (safeName === 'manifest.json' || normalizedNames.has(safeName)) throw new Error('Duplicate or reserved package file path: ' + fileName)
+    normalizedNames.add(safeName)
     const encoded = envelope.files[fileName]
     if (typeof encoded !== 'string') throw new Error('Package file missing: ' + fileName)
     const bytes = Buffer.from(encoded, 'base64')
     if (bytes.toString('base64') !== encoded.replace(/\s/g, '')) throw new Error('Invalid base64 package file: ' + fileName)
+    if (bytes.length > MAX_PACKAGE_FILE_BYTES) throw new Error('Package file size limit exceeded: ' + fileName)
+    totalBytes += bytes.length
+    if (totalBytes > MAX_PACKAGE_TOTAL_BYTES) throw new Error('Package total uncompressed size limit exceeded')
     const actual = createHash('sha256').update(bytes).digest('hex')
     if (actual !== expected) throw new Error('Package file digest mismatch: ' + fileName)
-    void safeName
   }
   const signature = manifest.signature
   if (!signature) {
