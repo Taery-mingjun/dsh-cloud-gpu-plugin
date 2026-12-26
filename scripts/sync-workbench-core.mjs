@@ -96,8 +96,9 @@ const decoded = new Set();
 for (const relative of webFiles) {
   if (relative.endsWith(".b64")) {
     const outputRelative = relative.slice(0, -4);
-    const encoded = (await fs.readFile(path.join(sourceWeb, relative), "utf8")).replace(/\\s+/g, "");
-    const encodedBytes = Buffer.from(encoded, "utf8");
+    const encodedRaw = await fs.readFile(path.join(sourceWeb, relative));
+    const encoded = encodedRaw.toString("utf8").replace(/\\s+/g, "");
+    const encodedBytes = encodedRaw;
     const bytes = Buffer.from(encoded, "base64");
     if (!bytes.length || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
       throw new Error("Invalid base64 web asset: " + relative);
