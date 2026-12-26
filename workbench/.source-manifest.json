@@ -16,7 +16,7 @@
     "core/amd_api.py": "627046819e9d25589b6b34a7a8e001a5385076cc3acbe07a263eacd6abf22e6c",
     "core/api.py": "5b82cd5545edc7954a86a9293e7262ebe011fcae140bb220a5b067baeeb40edb",
     "core/atomic.py": "5aa4e4f68dc97150158b5882fd3695977dc6d1763f802b7ce60d8462e8edc989",
-    "core/autoconfig.py": "774f8c26068ac1d90bfea7ac1d936794fa5a985dfa66f8490762571a501a5e94",
+    "core/autoconfig.py": "d340c6e15f5dd04a805590492e4389ca71ea0c6b615b77dd8e14847b461bdfc7",
     "core/backup.py": "a9966d0a09bf32a28881ad966751fc265885190e2375a6b8a7cdd00a4d863d49",
     "core/bridge.py": "dff38ff98a787cd236ba179eb1d28834caede550e5ec1f890b0a1eb73d51ddba",
     "core/capability_packages.py": "71bbb2cff991683530da8fba50c319af32a25a3319426f526317d162cfc5d639",
