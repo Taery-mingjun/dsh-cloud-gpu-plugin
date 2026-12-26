@@ -28,7 +28,7 @@ const INCLUDE_FILES = [
   'README.md', 'LICENSE.txt', 'INSTALL-OFFLINE.md', 'cordis.patch.yml',
   'package.json', 'tsconfig.json', 'tsdown.config.ts',
 ]
-const INCLUDE_DIRS = ['lib', 'workbench', 'docs', 'reference', 'scripts']
+const INCLUDE_DIRS = ['lib', 'workbench', 'docs', 'scripts']
 const EXCLUDE_DIRS = new Set(['node_modules', '__pycache__', '.git', 'dist-offline'])
 const EXCLUDE_FILES = new Set(['tc.log', 'package-lock.json'])
 // 只匹配字面量真凭据，不匹配变量引用/函数名/文档 header 名/占位符
