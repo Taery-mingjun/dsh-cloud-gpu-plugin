@@ -1,0 +1,7 @@
+    "remote.target.list": "read_only",
+    "remote.target.register": "human_review",
+    "remote.command.execute": "human_review",
+    "remote.sftp.transfer": "human_review",
+    "remote.credential.status": "read_only",
+    "remote.credential.store": "human_review",
+    "remote.credential.delete": "human_review",
