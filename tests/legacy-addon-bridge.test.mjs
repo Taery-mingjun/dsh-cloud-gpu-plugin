@@ -1,19 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash, generateKeyPairSync } from 'node:crypto'
+import { createHash, generateKeyPairSync, verify } from 'node:crypto'
 import { convertLegacyAddonToEnvelope } from '../lib/legacy-addon-bridge.js'
 const bytes=Buffer.from('legacy skill text'), digest=createHash('sha256').update(bytes).digest('hex')
+const canonical=(v)=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{' + Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>JSON.stringify(k)+':'+canonical(x)).join(',')+'}':JSON.stringify(v)
 const fixture=()=>({manifest:{name:'sample-addon',display_name:'Sample Addon',kind:'workflow',version:'1.1.0',license:'owner-defined',skills:[],assets:[{kind:'skill',name:'skill-a',entry:'skills/a.md',files:['skills/a.md']}],files:[{path:'skills/a.md',sha256:digest}]},pipeline:{stages:[{id:'S01',title:'Classify',need_human:false,op:null},{id:'S02',title:'Review',need_human:true,op:null}],state_machine:{states:['PENDING','NEED_HUMAN','DONE','FAILED'],idempotency_key:'request_id'}},files:{'skills/a.md':bytes.toString('base64')}})
 test('legacy addon maps into signed unified capability and preserves files and human gates',()=>{
- const {privateKey}=generateKeyPairSync('ed25519')
+ const {privateKey,publicKey}=generateKeyPairSync('ed25519')
  const envelope=convertLegacyAddonToEnvelope(fixture(),{publisherId:'owner',keyId:'owner-key',signingPrivateKeyPem:privateKey.export({type:'pkcs8',format:'pem'}).toString()})
  assert.equal(envelope.manifest.package_type,'capability')
  assert.equal(envelope.manifest.package_id,'sample-addon')
  assert.equal(Buffer.from(envelope.files['skills/a.md'],'base64').toString(),'legacy skill text')
  assert.equal(envelope.manifest.payload.capabilities[0].workflow[1].need_human,true)
  assert.equal(envelope.manifest.payload.capabilities[0].workflow[1].runtime_stage_id,'2_shot')
+ const reordered=fixture(); reordered.pipeline.stages.reverse()
+ const mapped=convertLegacyAddonToEnvelope(reordered,{publisherId:'owner',keyId:'owner-key',signingPrivateKeyPem:privateKey.export({type:'pkcs8',format:'pem'}).toString()})
+ assert.equal(mapped.manifest.payload.capabilities[0].workflow[0].runtime_stage_id,'2_shot')
  assert.equal(envelope.manifest.payload.legacy_bundle.privacy.auto_execute,false)
  assert.equal(envelope.manifest.signature.algorithm,'Ed25519')
+ const unsigned={...envelope.manifest}; delete unsigned.signature
+ assert.equal(verify(null,Buffer.from(canonical(unsigned)),publicKey,Buffer.from(envelope.manifest.signature.value,'base64')),true)
 })
 test('legacy bridge rejects incomplete, tampered, unsafe and ambiguous pipeline input',()=>{
  const {privateKey}=generateKeyPairSync('ed25519'), options={publisherId:'owner',keyId:'owner-key',signingPrivateKeyPem:privateKey.export({type:'pkcs8',format:'pem'}).toString()}
