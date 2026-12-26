@@ -1,7 +1,7 @@
 {
   "repository": "Taery-mingjun/cloud-gpu-workbench",
   "branch": "main",
-  "commit": "155891a71c906e05941e599ddff7e451a617bc7d",
+  "commit": "224dc012c5feb6d161716c647d57448707bf8336",
   "generatedRoot": "workbench",
   "preservedPluginCoreModules": [
     "credential_vault.py",
