@@ -9,6 +9,7 @@ export interface RuntimeOptions {
   workbenchUrl: string
   pythonExecutable?: string
   logger?: { info?: (message: string) => void; warn?: (message: string) => void; error?: (message: string) => void }
+  onUrlResolved?: (url: string) => void
 }
 
 const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../workbench')
@@ -110,10 +111,8 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
     options.logger?.error?.('[cloud-gpu-workbench] bundled Python runtime is missing')
     return 'UNKNOWN'
   }
-  if (await isPortOccupied(options.workbenchUrl)) {
-    options.logger?.warn?.('[cloud-gpu-workbench] configured port is occupied by a service that did not identify as Workbench; refusing to auto-shift the port')
-    return 'UNKNOWN'
-  }
+  const occupied = await isPortOccupied(options.workbenchUrl)
+  if (occupied) options.logger?.warn?.('[cloud-gpu-workbench] configured port is occupied; starting backend auto-port recovery')
   const executable = options.pythonExecutable?.trim()
     || process.env.CGW_PYTHON
     || (process.platform === 'win32' ? 'python' : 'python3')
@@ -136,10 +135,15 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
     options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + String(error))
     return 'UNKNOWN'
   }
-  for (let attempt = 0; attempt < 16; attempt++) {
+  const configured = new URL(options.workbenchUrl)
+  const initialPort = Number(configured.port || (configured.protocol === 'https:' ? 443 : 80))
+  for (let attempt = 0; attempt < 100; attempt++) {
     await new Promise(resolveDelay => setTimeout(resolveDelay, 500))
-    if (await isWorkbenchReady(options.workbenchUrl)) {
-      options.logger?.info?.('[cloud-gpu-workbench] local service started')
+    const candidate = new URL(options.workbenchUrl)
+    candidate.port = String(initialPort + attempt)
+    if (await isWorkbenchReady(candidate.href)) {
+      options.onUrlResolved?.(candidate.href)
+      options.logger?.info?.('[cloud-gpu-workbench] local service started and endpoint synchronized')
       return 'STARTED'
     }
   }
