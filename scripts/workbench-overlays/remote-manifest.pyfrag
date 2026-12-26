@@ -1,4 +1,4 @@
-# ---------- Elio-inspired remote connection operations ----------
+        # ---------- Elio-inspired remote connection operations ----------
         _op("remote.target.list", "列出已人工登记的远程GPU实例", [],
             _params(), "仅返回脱敏连接元数据，不返回密钥或known_hosts路径",
             "回填用户已登记的目标列表", False, None, ["remote.target.register"], _IDEM, "implemented"),
