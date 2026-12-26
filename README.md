@@ -58,3 +58,8 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 4. 打开设置中的“云 GPU 工作台”。
 
 本仓库仍为私有开发仓库，PR 保持 Draft。构建、Python 测试和 DSH 实机验收未执行前均为 UNKNOWN。完整本地测试入口为 `npm run test:all`（构建 + Node 测试 + Python unittest）；单独 Python 测试可运行 `npm run test:python`。
+
+
+## 工程质量治理
+
+- `docs/ENGINEERING-QUALITY-GOVERNANCE-v1.md`：性能 100× 目标、冗余代码减半目标、Bug 性质测试、不变量证明/反例四项长期工程约束。目标不等于已达成；以可复现基线和实际测试报告为准。
