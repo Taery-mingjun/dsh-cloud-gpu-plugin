@@ -57,9 +57,9 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 2. Python 3.10+，运行依赖：`python -m pip install -r workbench/requirements.txt`。
 3. 开发/测试环境额外安装：`python -m pip install -r workbench/requirements-dev.txt`；`npm run test:python` 使用 pytest 完整发现 Python 测试（不再只跑 unittest 子集）。
 4. 启动 DSH Web；Host 插件检测并启动本地 Workbench 服务。
-4. 打开设置中的“云 GPU 工作台”。
+5. 打开设置中的“云 GPU 工作台”。
 
-本仓库仍为私有开发仓库，PR 保持 Draft。构建、Python 测试和 DSH 实机验收未执行前均为 UNKNOWN。完整本地测试入口为 `npm run test:all`（构建 + Node 测试 + pytest 完整 Python 测试）；单独 Python 测试可运行 `npm run test:python`。
+本仓库仍为私有开发仓库，暂不开放；PR 状态以 GitHub 当前记录为准。构建、Python 测试和 DSH 实机验收未执行前均为 UNKNOWN。完整本地测试入口为 `npm run test:all`（构建 + Node 测试 + pytest 完整 Python 测试）；单独 Python 测试可运行 `npm run test:python`。
 
 
 ## 工程质量治理
