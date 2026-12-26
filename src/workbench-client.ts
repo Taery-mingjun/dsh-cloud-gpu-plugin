@@ -61,7 +61,7 @@ export class WorkbenchClient {
     const target = new URL(path, this.baseUrl)
     const base = new URL(this.baseUrl)
     if (target.origin !== base.origin || target.username || target.password || target.hash) throw new WorkbenchClientError('FORBIDDEN', 'Workbench request escaped the configured origin', 'Use the configured loopback Workbench origin only.', false)
-    if (!READ_PATHS.has(target.pathname) && target.pathname !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(target.pathname)) throw new WorkbenchClientError('FORBIDDEN', 'Workbench endpoint is not in the read-only allowlist', 'Use a registered read-only GET tool; arbitrary routes and /api/op are forbidden.', false)
+    if (!READ_PATHS.has(target.pathname) && target.pathname !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(target.pathname)) throw new WorkbenchClientError('FORBIDDEN', 'Workbench endpoint is not in the read-only allowlist', 'Use a registered read-only GET tool; arbitrary write routes are forbidden.', false)
     const allowedQuery = QUERY_ALLOWLIST[target.pathname] ?? new Set<string>()
     const seenQuery = new Set<string>()
     for (const [key, value] of target.searchParams) {

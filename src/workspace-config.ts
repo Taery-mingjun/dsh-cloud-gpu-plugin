@@ -1,4 +1,5 @@
-import Ajv2020 from 'ajv/dist/2020.js'
+import type { ErrorObject } from 'ajv'
+import { Ajv2020 } from 'ajv/dist/2020.js'
 import workspaceSchema from './contract/workspace-config.schema.json' with { type: 'json' }
 import actionBindingSchema from './contract/action-binding.schema.json' with { type: 'json' }
 
@@ -16,7 +17,7 @@ function valueAtPath(value: unknown, pointer: string) {
 }
 
 function validationErrors(errors: typeof validateWorkspace.errors, value: unknown) {
-  return (errors || []).map(error => {
+  return (errors || []).map((error: ErrorObject) => {
     const path = error.instancePath || '/'
     const actual = valueAtPath(value, error.instancePath)
     const actualType = actual === null ? 'null' : Array.isArray(actual) ? 'array' : typeof actual

@@ -15,6 +15,7 @@ export default [
     entry: ['src/index.ts'],
     outDir: 'lib',
     format: 'esm',
+    outExtensions: () => ({ js: '.js', dts: '.d.ts' }),
     platform: 'node',
     dts: true,
     clean: true,

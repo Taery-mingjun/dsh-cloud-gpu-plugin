@@ -13,12 +13,13 @@
 - `npm run build:offline` 只构建当前检出的 TypeScript 插件源码，不同步或覆盖 `workbench/`；它不等于重新生成/验证完整发行包。
 - 基于已提交快照离线打包：先完成离线构建，再显式使用 `npm pack --ignore-scripts`。这会跳过 `prepack` 同步钩子，调用者必须自行确认快照来源与完整性。
 
-## 最小运行步骤
+## 最小运行步骤（两种安装方式）
 
-1. 安装到 DSH Web 插件目录并应用 `cordis.patch.yml`。
-2. 使用 Python 3.10+ 安装运行依赖：`python -m pip install -r workbench/requirements.txt`。
-3. 启动 DSH Web，在设置中打开“云 GPU 工作台”。
-4. Host 默认检查并启动 loopback Workbench 服务；端口被其他服务占用时拒绝静默切换。
+离线安装包与逐文件校验见 [INSTALL-OFFLINE.md](INSTALL-OFFLINE.md)，本地离线打包命令 `npm run pack:offline`（零网络、不执行 `prepack`、不触发 GitHub Actions）。
+
+**方式一 · 独立使用（不依赖 DSH）**：只要 Python 3.10+；解压离线包 → `python -m pip install -r workbench/requirements.txt` → `cd workbench && python run.py` → 浏览器打开 `http://127.0.0.1:8199`。
+
+**方式二 · 接入 DSH Web 宿主**：解压离线包 → 把 `package/` 放到 DSH Web 插件目录并应用 `cordis.patch.yml` → `python -m pip install -r workbench/requirements.txt` → 启动 DSH Web 并在设置中打开“云 GPU 工作台”。Host 默认检查并启动 loopback Workbench 服务；端口被其他服务占用时拒绝静默切换。
 
 开发依赖：`python -m pip install -r workbench/requirements-dev.txt`。
 

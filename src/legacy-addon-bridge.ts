@@ -9,8 +9,8 @@ const canonical = (value: unknown): string => Array.isArray(value) ? '[' + value
 const safePath = (value: string) => { if (!value || value.startsWith('/') || value.includes('\\') || value.split('/').some(p => !p || p === '.' || p === '..')) throw new Error('Unsafe legacy package path: ' + value); return value }
 
 /** Convert a legacy manifest/pipeline bundle to a signed unified capability envelope. Files remain data; declared operations never execute. */
-export function convertLegacyAddonToEnvelope(input: LegacyAddonInput, options: LegacyBridgeOptions) {
-  const { manifest, pipeline, files } = input
+export function convertLegacyAddonToEnvelope(input: LegacyAddonInput, options: LegacyBridgeOptions): import('./package-loader.js').PackageEnvelope {
+  const { manifest, pipeline, files } = input as LegacyAddonInput
   if (!manifest || typeof manifest !== 'object' || !Array.isArray(manifest.files) || !pipeline || !Array.isArray(pipeline.stages) || !files || typeof files !== 'object') throw new Error('Invalid legacy addon bundle')
   if (!/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(manifest.version ?? ''))) throw new Error('Invalid legacy addon version')
   if (!options.publisherId || !options.keyId || !options.signingPrivateKeyPem) throw new Error('Publisher signing identity is required')
@@ -57,7 +57,7 @@ export function convertLegacyAddonToEnvelope(input: LegacyAddonInput, options: L
       privacy:{visibility:'private',source_contents_preserved:true,auto_execute:false},
     },
   }
-  const unifiedManifest: Record<string,any> = {
+  const unifiedManifest: import("./package-loader.js").PackageManifest = {
     contract_version:'0.1',
     package_id:String(manifest.name ?? 'legacy.addon').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,''),
     package_type:'capability', version:manifest.version,
