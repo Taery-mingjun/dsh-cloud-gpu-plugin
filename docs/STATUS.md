@@ -16,7 +16,8 @@
 
 - Workbench 客户端限制 HTTP(S) loopback 地址，GET pathname 使用 allowlist；未发现任意 `/api/op` 透传或写 Token 暴露。
 - 已增加逐端点查询参数 allowlist，拒绝未知键、重复键、过长值及控制字符；编码/路径边界仍需测试。
-- Runtime 启动前检查健康接口与端口占用；陌生服务占用时拒绝自动换端口。
+- Python 启动配置默认 `wb_bind=127.0.0.1`；`app.py` 对非回环地址要求显式 `allow_public_bind=true`，因此不是无条件强制 loopback。若用户显式打开公网绑定，Host 客户端仍只接受 loopback URL。
+- Runtime 启动前检查健康接口与端口占用；端口已被占用时拒绝自动换端口。启动检查与 Python 实际 bind 之间仍有竞态窗口，且健康探测只验证 `/api/health` 的 `ok:true`，没有强服务身份挑战。
 - 当前 Python 子进程以 detached + unref 启动；Host dispose/退出时未发现对应的进程持有、终止与回收逻辑。跨平台进程生命周期仍是安全/稳定性缺口。
 - `cordis.patch.yml` 仅注入插件 ID/name/config，loopback 默认值为 127.0.0.1:8199；尚未找到可核实的 DSH Web 版本范围，宿主 Slot 生命周期仍需实机验证。
 
