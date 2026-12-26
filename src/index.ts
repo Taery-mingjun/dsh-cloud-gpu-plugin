@@ -20,7 +20,7 @@ export const Config = Schema.object({
   pythonExecutable: Schema.string().default(''),
 })
 
-type AgentToolEnvelope<T> = { ok: true; data: T; error: ''; code: 'OK'; request_id: string; protocol_version: 1 } | { ok: false; data: { status: 'UNKNOWN' | 'NOT_READY' | 'TIMEOUT' | 'FORBIDDEN'; retryable: boolean; remediation: string }; error: string; code: string; request_id: string; protocol_version: 1 }
+type AgentToolEnvelope<T> = { ok: true; data: T; error: ''; code: 'OK'; request_id: string; protocol_version: 1 } | { ok: false; data: { status: 'UNKNOWN' | 'NOT_READY' | 'TIMEOUT' | 'FORBIDDEN' | 'LOGIN_REQUIRED'; retryable: boolean; remediation: string }; error: string; code: string; request_id: string; protocol_version: 1 }
 
 let runtimeReady: Promise<void> = Promise.resolve()
 
