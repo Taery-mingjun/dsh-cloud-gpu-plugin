@@ -486,6 +486,26 @@ def selftest():
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
+    # ⑧ Agent 指定端口优先于历史配置，供宿主端口协商后同步监听地址
+    d, p = mkcase({"port": 8199, "port_requested": 8199, "token": "KEEP-ME-123",
+                   "wb_bind": "127.0.0.1:8199"})
+    old_port = os.environ.get("FORGE_PORT")
+    try:
+        os.environ["FORGE_PORT"] = "8321"
+        r = ensure_config(p, ShiftProbe())
+        c = r["config"]
+        check("⑧尊重Agent请求端口",
+              c["port"] == 8321 and c["port_requested"] == 8321
+              and c["wb_bind"] == "127.0.0.1:8321",
+              "port=%s requested=%s wb_bind=%s"
+              % (c["port"], c["port_requested"], c["wb_bind"]))
+    finally:
+        if old_port is None:
+            os.environ.pop("FORGE_PORT", None)
+        else:
+            os.environ["FORGE_PORT"] = old_port
+        shutil.rmtree(d, ignore_errors=True)
+
     return passed, total, lines
 
 
