@@ -15,6 +15,10 @@
 
 主线功能的继承清单和缺口见 `docs/MAINLINE-INTEGRATION-MATRIX.md`。源码继承不代表实机验收通过。
 
+## 核心源码唯一真源
+
+共享业务逻辑以私有主库 `Taery-mingjun/cloud-gpu-workbench:main` 为唯一权威；本仓库 `workbench/` 目前仍是嵌入式运行快照，不是第二份独立产品实现。当前同步状态、插件专属适配边界和发布阻断项见 `docs/CORE-SOURCE-OF-TRUTH.md`。打包时从主库生成运行快照的机制尚未完成，因此仍不得公开发布。
+
 ## Agent 接入能力
 
 DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩阵状态/查询、方法论、配方、工作流目录/详情、公开默认工作流模板、用户经验检索、能力包发现、复利状态、备份状态、数据更新状态、Agent 对齐协议和排行榜服务状态。所有请求限制为 loopback GET allowlist，不透传任意 `/api/op`，不向浏览器暴露写 Token。
