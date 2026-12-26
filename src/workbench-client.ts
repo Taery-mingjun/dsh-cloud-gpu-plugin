@@ -31,6 +31,7 @@ const READ_PATHS = new Set([
   '/api/public-defaults/workflow',
   '/api/methodology',
   '/api/agent_conformance/spec',
+  '/api/agent_tools/manifest',
   '/api/matrix',
   '/api/matrix/query',
   '/api/leaderboard',
@@ -145,6 +146,9 @@ export class WorkbenchClient {
   }
   async getConformanceSpec(): Promise<Record<string, unknown>> {
     return this.getJson('/api/agent_conformance/spec')
+  }
+  async getAgentToolsManifest(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/agent_tools/manifest')
   }
   async listPublicWorkflowTemplates(): Promise<Record<string, unknown>> {
     return this.getJson('/api/public-defaults/workflows')
