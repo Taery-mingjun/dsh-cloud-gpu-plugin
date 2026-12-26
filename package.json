@@ -6,22 +6,31 @@
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "exports": {
-    ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" },
-    "./client": { "default": "./lib/client.js" },
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
     "build": "tsdown",
-    "build:offline": "npm run build",
+    "verify:offline": "node scripts/verify-workbench-snapshot.mjs",
+    "snapshot:manifest": "node scripts/verify-workbench-snapshot.mjs --write",
+    "build:offline": "npm run verify:offline && npm run build",
+    "pack:offline": "npm run build:offline && npm pack --ignore-scripts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "node scripts/check-contract.mjs",
+    "check:contract": "node scripts/check-contract.mjs",
     "test": "npm run build && node --test",
-    "test:python": "npm run sync:workbench && cd workbench && python -m pytest -q tests",
-    "test:all": "npm run sync:workbench && npm run build && node --test && cd workbench && python -m pytest -q tests",
+    "test:python": "npm run verify:offline && cd workbench && python -m pytest -q tests",
+    "test:all": "npm run verify:offline && npm run build && node --test && cd workbench && python -m pytest -q tests",
     "benchmark": "npm run build && node scripts/benchmark-package-registry.mjs",
     "sync:workbench": "node scripts/sync-workbench-core.mjs",
-    "build:plugin": "npm run sync:workbench && npm run build",
-    "prepack": "npm run sync:workbench"
+    "build:plugin": "npm run build:offline",
+    "prepack": "npm run verify:offline"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
@@ -51,7 +60,9 @@
         "@deepseek-ai/dsh-client-ui-slots"
       ]
     },
-    "bundle": { "patch": "./cordis.patch.yml" }
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   },
   "files": [
     "README.md",
@@ -64,5 +75,7 @@
     "src",
     "workbench"
   ],
-  "dependencies": { "ajv": "^8.17.1" }
+  "dependencies": {
+    "ajv": "^8.17.1"
+  }
 }
