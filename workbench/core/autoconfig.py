@@ -245,9 +245,15 @@ def ensure_config(config_path, probe=None):
     # (2) 端口：从「用户请求的基准端口」探测，被占则顺延，释放后回退（M3）。
     # 旧版从 config.port（已被写回的避让值）起探测，占用释放后永久停在顺延端口，
     # 且每次启动都把新端口写回 config。port_requested 记用户原始意图，作为恒定基准。
-    start_port = config.get("port_requested")
+    requested_env_port = os.environ.get("FORGE_PORT", "").strip()
+    start_port = requested_env_port or config.get("port_requested")
     if start_port is None:
         start_port = config.get("port", store.DEFAULT_CONFIG["port"])
+    try:
+        start_port = int(start_port)
+    except (TypeError, ValueError):
+        start_port = store.DEFAULT_CONFIG["port"]
+    if config.get("port_requested") != start_port:
         config["port_requested"] = start_port
         changed_fields["port_requested"] = start_port
     new_port, moved, ok = _free_port(start_port, probe)
