@@ -54,7 +54,7 @@ async function write(relative, inputBytes) {
   const textExtensions = new Set([".py", ".js", ".mjs", ".ts", ".html", ".css", ".json", ".md", ".yml", ".yaml", ".txt"]);
   const extension = path.extname(relative).toLowerCase();
   const bytes = textExtensions.has(extension)
-    ? Buffer.from(inputBytes.toString("utf8").replace(/\\r\\n?/g, "\\n"), "utf8")
+    ? Buffer.from(inputBytes.toString("utf8").replace(/\r\n?/g, "\n"), "utf8")
     : inputBytes;
   const target = path.join(outputRoot, relative);
   await fs.mkdir(path.dirname(target), { recursive: true });
