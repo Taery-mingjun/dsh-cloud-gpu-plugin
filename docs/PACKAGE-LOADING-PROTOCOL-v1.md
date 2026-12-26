@@ -51,3 +51,8 @@
 - data/ranking → 审核、分组、排名发布。
 
 母版已有的 GPU 专项卡与创作能力包导入器继续独立工作。通用加载器不绕过其设备绑定、许可证、加密和人工审核逻辑。上述未完成的分派/激活必须标记 UNKNOWN，不得因导入成功就称为已可用。
+
+
+## 9. 旧版 Workbench 私包兼容桥
+
+旧版混合 Add-on（manifest.json、pipeline.json、prompts/、skills/、recipes/）通过 src/legacy-addon-bridge.ts 转换为统一 capability envelope。转换器逐文件核对旧 manifest.files 的 SHA-256，要求文件集合精确匹配，原始文件按字节保留；skills/prompts/recipes 以 legacy_bundle.entries 引用；pipeline 阶段保留原 ID、need_human、op、state_machine，并附运行时阶段 ID 映射。转换结果使用发布者 Ed25519 私钥签名，再由通用加载器验证。转换与导入均不执行任何文件或 op。详细字段见 docs/LEGACY-PRIVATE-ADDON-BRIDGE-v1.md。
