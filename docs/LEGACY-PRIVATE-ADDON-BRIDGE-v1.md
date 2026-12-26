@@ -12,7 +12,7 @@
 - skills、prompts、recipes 映射为 legacy_bundle.entries[]，每项保留稳定 asset_id、kind、entry、files、逐文件 SHA-256、private 可见性和 OWNER_REVIEW_REQUIRED 授权状态。
 - pipeline.stages[] 映射为 capability workflow；原始 S01…ID 不变，另加运行时阶段 ID 映射。need_human 必须是显式布尔值；op 仅作为声明保存。
 - state_machine、旧版目标 Workbench 版本、Python 版本和安装目录作为来源元数据保留。
-- 转换后由发布者 Ed25519 私钥签名；导入仍走通用包加载器的信任根、兼容性、哈希和签名校验。
+- 转换后由发布者 Ed25519 私钥签名；importLegacyAddon() 随后调用统一 importPackage()，走同一信任根、兼容性、哈希和签名校验，并登记为 IMPORTED_AS_DATA。
 
 ## 安全与权属
 
