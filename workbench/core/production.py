@@ -297,7 +297,9 @@ def advance_stage(project_id):
         workflow = project["workflow"]
         current_id = workflow.get("current")
         if current_id == "09":
-            # Recompute mutable continuity evidence immediately before advance.
+            # Continuity is mutable evidence. Recompute it at the moment of
+            # advancement so a previously passing/stale check cannot unlock
+            # the final stage after shots have changed.
             stage = _stage(workflow, current_id)
             artifact = copy.deepcopy(stage.get("artifact") or {})
             episode_id = artifact.get("episode_id") if isinstance(artifact, dict) else None
