@@ -1,6 +1,15 @@
 export interface WorkbenchOperation { id?: string; op?: string; name?: string; description?: string; risk?: string; [key: string]: unknown }
 export interface WorkbenchManifest { schema_version?: string; harness_agnostic?: boolean; capabilities?: string[]; ops?: WorkbenchOperation[]; [key: string]: unknown }
 
+const QUERY_ALLOWLIST: Record<string, ReadonlySet<string>> = {
+  '/api/gallery/assets': new Set(['kind', 'q', 'limit']),
+  '/api/gallery/asset': new Set(['asset_id']),
+  '/api/experience/search': new Set(['q']),
+  '/api/capability-package': new Set(['package_id', 'version']),
+  '/api/public-defaults/workflow': new Set(['recipe_id']),
+  '/api/matrix/query': new Set(['gpu_id', 'precision_tier', 'task_type', 'quality_tier']),
+}
+
 const READ_PATHS = new Set([
   '/api/health',
   '/api/home/status',
@@ -39,8 +48,14 @@ export class WorkbenchClient {
   async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
     const target = new URL(path, this.baseUrl)
     const base = new URL(this.baseUrl)
-    if (target.origin !== base.origin) throw new Error('Workbench request escaped the configured origin')
+    if (target.origin !== base.origin || target.username || target.password || target.hash) throw new Error('Workbench request escaped the configured origin')
     if (!READ_PATHS.has(target.pathname) && target.pathname !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(target.pathname)) throw new Error('Workbench endpoint is not in the read-only allowlist')
+    const allowedQuery = QUERY_ALLOWLIST[target.pathname] ?? new Set<string>()
+    const seenQuery = new Set<string>()
+    for (const [key, value] of target.searchParams) {
+      if (!allowedQuery.has(key) || seenQuery.has(key) || value.length > 256 || /[\\u0000-\\u001f\\u007f]/.test(value)) throw new Error('Workbench query parameter is not allowed: ' + key)
+      seenQuery.add(key)
+    }
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), this.timeoutMs)
     try {
