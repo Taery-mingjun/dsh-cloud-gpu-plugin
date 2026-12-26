@@ -5,38 +5,71 @@
 The canonical business implementation is the private repository
 `Taery-mingjun/cloud-gpu-workbench`, branch `main`.
 
-This plugin repository is not a second product implementation. Its `workbench/`
-directory currently contains an embedded runtime snapshot so the plugin can start
-the local Workbench service. That snapshot is a packaging copy, not an independent
-source of truth.
+The plugin's `workbench/` directory is a generated runtime snapshot for the DSH
+host. It is not a second implementation and must never be edited as an independent
+business-logic source.
 
-## Change rule until packaging is automated
+## Deterministic generation
 
-1. Shared business fixes are made in `cloud-gpu-workbench:main` first.
-2. The corresponding runtime snapshot in this repository is synchronized from
-   that canonical implementation in the same maintenance task.
-3. Plugin-only host integration belongs in the plugin adapter layer. It must not
-   fork Workbench business rules.
-4. Never resolve drift by blindly overwriting plugin files: first classify
-   plugin-only extensions and verify their call paths.
+- Source pin: `scripts/workbench-source.json`.
+- Generator: `scripts/sync-workbench-core.mjs`.
+- Command: `WORKBENCH_SOURCE_DIR=/absolute/path/to/cloud-gpu-workbench npm run sync:workbench`.
+- Release build: `WORKBENCH_SOURCE_DIR=/absolute/path/to/cloud-gpu-workbench npm run build:plugin`.
+- `npm pack` runs the same synchronization through `prepack`.
+- The generator verifies the source repository remote, exact commit, and clean
+  checkout before writing anything. It copies canonical `core/`, `web/`,
+  `app.py`, `run.py`, and approved brand assets; base64 web assets are decoded
+  deterministically. A SHA-256 source manifest is written to
+  `workbench/.source-manifest.json`.
 
-## Current verified alignment
+The source pin is intentionally exact. When the main repository changes, first
+review the source diff, update the canonical commit pin, then regenerate and
+review the resulting plugin diff. A moving `main` checkout is not accepted as a
+reproducible build input.
 
-- `core/production.py` and `workbench/core/production.py` contain the same
-  production-gate logic; remaining source difference is comment wording.
-- `core/handlers.py` and `workbench/core/handlers.py` share the canonical
-  dispatch logic. The plugin copy additionally contains the plugin-specific
-  remote SSH/SFTP adapter registration and dispatch block.
-- The authenticated human-verification gate, fresh continuity recheck, and
-  finite-duration validator have been synchronized to both copies.
+## Explicit plugin-only extensions
 
-## Release-blocking architecture debt
+The generator preserves these DSH-only modules:
+- `workbench/core/remote.py`
+- `workbench/core/credential_vault.py`
 
-The embedded `workbench/` snapshot has not yet been replaced by a deterministic
-build-time artifact generated from a pinned canonical Workbench commit. The
-remaining changed/new files from the wider core/UI comparison still need
-classification so plugin-only behavior is separated from copied business logic.
-Do not claim the duplicate-code reduction target is met, and do not publish this
-plugin until that packaging boundary is implemented and verified.
+Three small overlays are applied to canonical files:
+- `scripts/workbench-overlays/remote-handlers.pyfrag`
+- `scripts/workbench-overlays/remote-manifest.pyfrag`
+- `scripts/workbench-overlays/remote-permissions.pyfrag`
 
-The canonical source remains private. No license is declared by this document.
+They register the optional, human-confirmed SSH/SFTP adapter. They are kept as
+separate fragments so shared Workbench logic is always regenerated from the
+canonical repository. Unknown extra Python modules cause the generator to fail
+closed rather than being silently overwritten or deleted.
+
+The following remain deliberately plugin/package-owned and are not copied from
+the private main repository: sanitized `config.template.json`, package-specific
+Python dependency metadata, public-only data/templates, and sanitized workflow
+examples. User-specific prompts, private experience records, credentials,
+publisher private keys, and account-specific data must never be copied into this
+runtime.
+
+## Migrated drift
+
+The plugin-only improvements identified during comparison have been migrated
+back into the canonical main repository before pinning this source:
+- flywheel append rejection is now a failure, not a false success;
+- gallery asset relations and metadata validation are in the canonical gallery;
+- matrix queries support task type and quality tier;
+- reproduction variant generation rejects an empty prefix;
+- portfolio/gallery/methodology/capability/public-default/conformance API routes
+  are in the canonical API;
+- the example gallery image loader supports both the main repository's base64
+  asset and a decoded PNG.
+
+The main repository also has the authenticated human-verification gate,
+fresh continuity recheck, and finite-duration validation. These are regenerated
+into the plugin snapshot from the pinned source.
+
+## Remaining release blockers
+
+The generator has been committed but has not yet been executed against a local
+clean checkout of the pinned private source. Therefore generation, hash
+manifest, Python tests, TypeScript build, and DSH runtime remain UNKNOWN until
+run locally. Do not publish the plugin yet.
