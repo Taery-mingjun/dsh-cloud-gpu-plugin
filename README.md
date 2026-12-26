@@ -32,6 +32,7 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 ## 统一契约
 
 - `docs/PACKAGE-LOADING-PROTOCOL-v1.md`：plugin / capability / creative_asset / data 四类包加载规则。
+- `docs/LEGACY-PRIVATE-ADDON-BRIDGE-v1.md`：旧版 manifest/pipeline/prompts/skills/recipes 私包到统一 capability 包的无损兼容桥。
 - `docs/WORKSPACE-CUSTOMIZATION-CONTRACT-v1.md`：用户自定义界面、功能键和稳定动作绑定规则。
 - `docs/UNIFIED-ASSET-CONTRACT-v1.md`：作品、提示词、模型、工作流、脚本、矩阵、执行记录、证据与授权关系。
 - `docs/GPU-MATRIX-AND-RANKING-CONTRACT-v1.md`：Q1–Q5 质量目标与计算精度分离，实测/公开采集分离。
