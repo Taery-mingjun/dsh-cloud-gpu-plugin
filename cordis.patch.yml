@@ -1,3 +1,8 @@
+# DSH Web plugin injection contract.
+# Requires the DSH Web plugin loader to support the Cordis "insert" patch
+# shape and expose this plugin's config object. The exact compatible DSH Web
+# release range is not yet pinned; verify the patch after every host upgrade.
+# The service endpoint is intentionally loopback-only; do not change to 0.0.0.0.
 - insert:
     - id: dsh-cloud-gpu-plugin
       name: dsh-cloud-gpu-plugin
