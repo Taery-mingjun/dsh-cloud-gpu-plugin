@@ -170,49 +170,7 @@ export function apply(ctx: Context, config: Config): void {
   ctx.tools.register(defineTool({
     name: 'cloud_gpu_workbench_get_gallery_asset',
     description: 'Read one local work asset and its metadata, including an attached prompt when present. Read-only.',
-    parameters: { type: 'object', properties: { asset_id: { type: 'string', pattern: '^lib-[0-9a-f]{24}
-    description: 'Read the current user-local experience library for workflow alignment. Read-only; records are not uploaded.',
-    parameters: {},
-    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
-    async execute() { return await client.listExperience() },
-  }))
-
-  ctx.tools.register(defineTool({
-    name: 'cloud_gpu_workbench_search_experience',
-    description: 'Search the current user-local experience library. Read-only.',
-    parameters: { type: 'object', properties: { query: { type: 'string', minLength: 1, maxLength: 256 } }, required: ['query'], additionalProperties: false },
-    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
-    async execute(args: { query: string }) { return await client.searchExperience(args.query) },
-  }))
-
-  ctx.tools.register(defineTool({
-    name: 'cloud_gpu_workbench_get_flywheel_rates',
-    description: 'Read the current local flywheel/experience contribution rates. Read-only.',
-    parameters: {},
-    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
-    async execute() { return await client.getFlywheelRates() },
-  }))
-
-  ctx.tools.register(defineTool({
-    name: 'cloud_gpu_workbench_list_capability_packages',
-    description: 'List locally installed capability packages and their signature verification status. Read-only.',
-    parameters: {},
-    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
-    async execute() { return await client.listCapabilityPackages() },
-  }))
-
-  ctx.tools.register(defineTool({
-    name: 'cloud_gpu_workbench_get_capability_package',
-    description: 'Read one locally installed, signature-verified capability package by stable ID and version. Read-only.',
-    parameters: { type: 'object', properties: { package_id: { type: 'string', minLength: 3, maxLength: 128 }, version: { type: 'string', pattern: '^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?
-}
- } }, required: ['package_id', 'version'], additionalProperties: false },
-    output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
-    async execute(args: { package_id: string; version: string }) { return await client.getCapabilityPackage(args.package_id, args.version) },
-  }))
-
-  ctx.logger?.info?.(`[${name}] registered Workbench overview, manifest, projects, batches, matrix, methodology, recipes, public templates, workflows, conformance and experience, capability package, conformance and leaderboard status tools`)
-}
+    parameters: { type: 'object', properties: { asset_id: { type: 'string', pattern: '^lib-[0-9a-f]{24}$'
  } }, required: ['asset_id'], additionalProperties: false },
     output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
     async execute(args: { asset_id: string }) { return await client.getGalleryAsset(args.asset_id) },
@@ -253,7 +211,7 @@ export function apply(ctx: Context, config: Config): void {
   ctx.tools.register(defineTool({
     name: 'cloud_gpu_workbench_get_capability_package',
     description: 'Read one locally installed, signature-verified capability package by stable ID and version. Read-only.',
-    parameters: { type: 'object', properties: { package_id: { type: 'string', minLength: 3, maxLength: 128 }, version: { type: 'string', pattern: '^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?
+    parameters: { type: 'object', properties: { package_id: { type: 'string', minLength: 3, maxLength: 128 }, version: { type: 'string', pattern: '^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$'
 }
  } }, required: ['package_id', 'version'], additionalProperties: false },
     output: { schema: { type: 'object' }, render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
