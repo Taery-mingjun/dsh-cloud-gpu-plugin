@@ -23,7 +23,7 @@ const runGit = (...args) => {
   try { return execFileSync("git", args, { cwd: sourceRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); }
   catch (error) { throw new Error("WORKBENCH_SOURCE_GIT_ERROR: " + args.join(" ") + " failed in " + sourceRoot + "; verify Git installation and that this is a repository. " + String(error.stderr || error.message).trim()); }
 };
-const remote = runGit("remote", "get-url", "origin").replace(/\\.git$/, "");
+const remote = runGit("remote", "get-url", "origin").replace(/\.git$/, "");
 function matchesCanonicalRemote(value) {
   if (/^[^/@:]+@[^/:]+:.+$/.test(value)) {
     const [host, repoPath] = value.split(":");
@@ -33,7 +33,7 @@ function matchesCanonicalRemote(value) {
     const parsed = new URL(value);
     return ["https:", "http:"].includes(parsed.protocol) &&
       parsed.hostname.toLowerCase() === "github.com" &&
-      parsed.pathname.replace(/\\.git$/, "").replace(/^\\//, "") === lock.repository;
+      parsed.pathname.replace(/\.git$/, "").replace(/^\//, "") === lock.repository;
   } catch { return false; }
 }
 if (!matchesCanonicalRemote(remote)) {
