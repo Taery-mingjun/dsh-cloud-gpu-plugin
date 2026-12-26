@@ -53,7 +53,7 @@ export class WorkbenchClient {
     const allowedQuery = QUERY_ALLOWLIST[target.pathname] ?? new Set<string>()
     const seenQuery = new Set<string>()
     for (const [key, value] of target.searchParams) {
-      if (!allowedQuery.has(key) || seenQuery.has(key) || value.length > 256 || /[\\u0000-\\u001f\\u007f]/.test(value)) throw new Error('Workbench query parameter is not allowed: ' + key)
+      if (!allowedQuery.has(key) || seenQuery.has(key) || value.length > 256 || /[\u0000-\u001f\u007f]/.test(value)) throw new Error('Workbench query parameter is not allowed: ' + key)
       seenQuery.add(key)
     }
     const controller = new AbortController()
