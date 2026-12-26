@@ -6,7 +6,7 @@ import { WorkbenchClient, WorkbenchClientError, type WorkbenchManifest } from '.
 export { importPackage, listPackages } from './package-loader.js'
 export { validateWorkspaceConfig, validateActionBinding } from './workspace-config.js'
 export { PluginProcessHost, type PluginHostOptions, type PluginManifest, type PluginApproval } from './plugin-runtime.js'
-import { ensureWorkbench } from './runtime-manager.js'
+import { ensureWorkbench, stopWorkbench } from './runtime-manager.js'
 export { stopWorkbench } from './runtime-manager.js'
 
 export const name = 'dsh-cloud-gpu-plugin'
@@ -48,6 +48,12 @@ export function apply(ctx: Context, config: Config): void {
   if (config.autoStartWorkbench !== false) {
     void ensureWorkbench({ workbenchUrl: config.workbenchUrl, pythonExecutable: config.pythonExecutable, logger: ctx.logger })
   }
+
+  ctx.on('dispose', () => {
+    void stopWorkbench(config.workbenchUrl).then(status => {
+      if (status === 'STOPPED') ctx.logger?.info?.('[cloud-gpu-workbench] plugin-owned Workbench process group stopped')
+    })
+  })
 
   ctx.tools.register(defineTool({
     name: 'cloud_gpu_workbench_overview',
