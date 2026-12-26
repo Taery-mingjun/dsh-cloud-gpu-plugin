@@ -17,6 +17,11 @@ test('legacy addon maps into signed unified capability and preserves files and h
  const mapped=convertLegacyAddonToEnvelope(reordered,{publisherId:'owner',keyId:'owner-key',signingPrivateKeyPem:privateKey.export({type:'pkcs8',format:'pem'}).toString()})
  assert.equal(mapped.manifest.payload.capabilities[0].workflow[0].runtime_stage_id,'2_shot')
  assert.equal(envelope.manifest.payload.legacy_bundle.privacy.auto_execute,false)
+ const entry=envelope.manifest.payload.legacy_bundle.entries[0]
+ assert.equal(entry.asset_id,'sample-addon.skill.skill-a')
+ assert.equal(entry.visibility,'private')
+ assert.equal(entry.authorization_status,'OWNER_REVIEW_REQUIRED')
+ assert.equal(entry.content_sha256['skills/a.md'],digest)
  assert.equal(envelope.manifest.signature.algorithm,'Ed25519')
  const unsigned={...envelope.manifest}; delete unsigned.signature
  assert.equal(verify(null,Buffer.from(canonical(unsigned)),publicKey,Buffer.from(envelope.manifest.signature.value,'base64')),true)
