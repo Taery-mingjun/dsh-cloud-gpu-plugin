@@ -109,7 +109,7 @@ Host 只读工具的机器清单由 `GET /api/agent_tools/manifest` 提供，工
 
 - 成功：`{ok:true,data:object|null,error:"",code:"OK",request_id:string,protocol_version:1}`；业务兼容字段可能同时保留在顶层。
 - 失败：`{ok:false,data:object,error:string,code:string,request_id:string,protocol_version:1}`。
-- 常见码：`SERVER_NOT_CONFIGURED`（服务端功能未配置）、`UNKNOWN`（数据/证据/环境无法确认）、`UNAUTHORIZED`（401）、`FORBIDDEN`（403）、`BAD_REQUEST`（400）、`PAYLOAD_TOO_LARGE`（413）、`SERVICE_UNAVAILABLE`（503）、`UPSTREAM_TIMEOUT`（504）。具体业务状态优先读取 `data.status`；不得将 HTTP 200 推断为实测可用。
+- 常见码：`SERVER_NOT_CONFIGURED`（服务端功能未配置）、`UNKNOWN`（数据/证据/环境无法确认）、`UNAUTHORIZED`（401）、`FORBIDDEN`（403）、`BAD_REQUEST`（400）、`PAYLOAD_TOO_LARGE`（413）、`SERVICE_UNAVAILABLE`（503）、`NOT_READY`（本地服务未启动/连接被拒绝）、`UPSTREAM_TIMEOUT`（超时）和 `UNKNOWN`（无法分类的传输错误）。工具层统一返回 `ok/data/error/code/request_id/protocol_version`；`data.status` 区分 `NOT_READY`、`TIMEOUT`、`FORBIDDEN` 和 `UNKNOWN`。具体业务状态优先读取 `data.status`；不得将 HTTP 200 推断为实测可用。
 - 当前 DSH 工具层对传输失败可能返回宿主工具错误，而非上述 HTTP envelope；Agent 应将其归类为 `UNKNOWN`，记录工具名和错误摘要，不得把堆栈或环境变量写入证据。
 
 ## 12. 安全边界
