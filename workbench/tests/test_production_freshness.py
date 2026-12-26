@@ -91,9 +91,10 @@ class ProductionFreshnessTests(unittest.TestCase):
         production.update_shot("p1", "ep1", "ep1-002", {
             "continuity_in": {"character": "B"},
         })
-        with self.assertRaises(production.ProductionError):
-            production.advance_stage("p1")
-        self.assertEqual(production.get_workflow("p1")["current"], "09")
+        blocked = production.advance_stage("p1")
+        self.assertTrue(blocked["blocked"])
+        self.assertEqual(blocked["workflow"]["current"], "09")
+        self.assertEqual(blocked["workflow"]["stages"][-1]["gate"]["status"], "FAIL")
 
 
 if __name__ == "__main__":
