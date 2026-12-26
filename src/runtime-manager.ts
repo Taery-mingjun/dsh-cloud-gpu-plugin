@@ -16,9 +16,10 @@ const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../workben
 const startedWorkbenches = new Map<string, number>()
 const RUNTIME_ENV_KEYS = ['PATH','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','SYSTEMROOT','WINDIR','TEMP','TMP','TMPDIR','LANG','LC_ALL'] as const
 
-function runtimeEnvironment(): NodeJS.ProcessEnv {
+function runtimeEnvironment(requestedPort: number): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {}
   for (const key of RUNTIME_ENV_KEYS) if (typeof process.env[key] === 'string') env[key] = process.env[key]
+  env.FORGE_PORT = String(requestedPort)
   env.FORGE_USER_DIR = process.env.FORGE_USER_DIR?.trim() || resolveUserDataRoot()
   env.FORGE_DATA_DIR = process.env.FORGE_DATA_DIR?.trim() ? resolve(process.env.FORGE_DATA_DIR) : join(resolveUserDataRoot(), 'data')
   env.PYTHONUNBUFFERED = '1'
@@ -122,7 +123,7 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
-      env: runtimeEnvironment(),
+      env: runtimeEnvironment(Number(new URL(options.workbenchUrl).port || 8199)),
     })
     if (child.pid) startedWorkbenches.set(options.workbenchUrl, child.pid)
     child.once('error', error => {
