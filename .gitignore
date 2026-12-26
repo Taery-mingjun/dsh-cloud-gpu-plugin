@@ -1,0 +1,26 @@
+# Node / TypeScript
+node_modules/
+lib/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Workbench data and secrets
+workbench/data/
+.env
+.env.*
+*.secret
+*.token
+*_private.pem
+*_private.key
+
+# Local editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
