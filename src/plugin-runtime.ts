@@ -20,6 +20,31 @@ const HOST_METHODS=new Set(['workbench/overview','assets/list','assets/import','
 const canonical=(v:unknown):string=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{' + Object.entries(v as Record<string,unknown>).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>JSON.stringify(k)+':'+canonical(x)).join(',')+'}':JSON.stringify(v)
 const inside=(root:string,target:string)=>{const r=relative(root,target);return r!==''&&r!=='..'&&!r.startsWith('..'+sep)&&!isAbsolute(r)}
 const rpcError=(id:string|number,code:number,message:string)=>({jsonrpc:'2.0',id,error:{code,message}})
+const PLUGIN_ENV_KEYS = new Set(['PATH','HOME','USERPROFILE','TMP','TEMP','TMPDIR','SYSTEMROOT','WINDIR','LANG','LC_ALL','PYTHONUNBUFFERED','PYTHONIOENCODING'])
+function buildPluginEnvironment(pluginId:string, declared:Record<string,string> = {}):NodeJS.ProcessEnv {
+ const env:NodeJS.ProcessEnv={}
+ for(const key of PLUGIN_ENV_KEYS) if(typeof process.env[key]==='string') env[key]=process.env[key]
+ for(const [key,value] of Object.entries(declared)) {
+  if(!PLUGIN_ENV_KEYS.has(key)||typeof value!=='string') throw new Error('Plugin environment variable is not allowlisted: '+key)
+  env[key]=value
+ }
+ env.CGW_PLUGIN_ID=pluginId
+ env.PYTHONUNBUFFERED='1'
+ env.PYTHONIOENCODING='utf-8'
+ return env
+}
+function terminateProcessTree(child:ChildProcessWithoutNullStreams):void {
+ if(!child.pid) { child.kill(); return }
+ if(process.platform==='win32') {
+  const killer=spawn('taskkill',['/pid',String(child.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'})
+  killer.unref()
+  child.kill()
+  return
+ }
+ try { process.kill(-child.pid,'SIGTERM') } catch { child.kill(); return }
+ const force=setTimeout(()=>{try{process.kill(-child.pid!,'SIGKILL')}catch{}},1000)
+ force.unref()
+}
 
 /** Separate OS process with explicit manifest approval; this is not an OS sandbox. */
 export class PluginProcessHost {
@@ -37,7 +62,7 @@ export class PluginProcessHost {
   if(!same){if(!await this.options.requestApproval({pluginId,name:mf.name,command:mf.command,permissions:mf.permissions,manifestHash:digest}))throw new Error('Plugin execution was not approved');await this.options.approvalStore.approve(pluginId,{manifestHash:digest,permissions:[...mf.permissions],approvedAt:new Date().toISOString()})}
   const local=mf.command.startsWith('.')||mf.command.includes('/')||mf.command.includes('\\'),exe=resolve(folder,mf.command)
   if(local&&(!inside(folder,exe)||!inside(folder,await realpath(exe))))throw new Error('Plugin executable escaped its directory')
-  const child=spawn(local?exe:mf.command,mf.args??[],{cwd:folder,env:{...process.env,...mf.env,CGW_PLUGIN_ID:pluginId,PYTHONUNBUFFERED:'1',PYTHONIOENCODING:'utf-8'},stdio:['pipe','pipe','pipe'],windowsHide:true})
+  const child=spawn(local?exe:mf.command,mf.args??[],{cwd:folder,env:buildPluginEnvironment(pluginId,mf.env),stdio:['pipe','pipe','pipe'],windowsHide:true,detached:process.platform!=='win32'})
   return this.invoke(child,pluginId,commandId,params)
  }
  private invoke(child:ChildProcessWithoutNullStreams,pluginId:string,commandId:string,params:unknown):Promise<unknown>{
@@ -46,9 +71,9 @@ export class PluginProcessHost {
   let bytes=0,done=false,commandActive=false,next=1,resolveMain!:(v:unknown)=>void,rejectMain!:(e:Error)=>void
   const result=new Promise<unknown>((resolve,reject)=>{resolveMain=resolve;rejectMain=reject})
   const timer=setTimeout(()=>finish(new Error('Plugin command timed out')),timeout)
-  const finish=(error?:Error,value?:unknown)=>{if(done)return;done=true;clearTimeout(timer);lines.close();child.kill();for(const p of pending.values())p.reject(error??new Error('Plugin stopped'));pending.clear();error?rejectMain(error):resolveMain(value)}
+  const finish=(error?:Error,value?:unknown)=>{if(done)return;done=true;clearTimeout(timer);lines.close();terminateProcessTree(child);for(const p of pending.values())p.reject(error??new Error('Plugin stopped'));pending.clear();error?rejectMain(error):resolveMain(value)}
   const send=(method:string,params:unknown)=>new Promise<unknown>((resolve,reject)=>{const id=next++;pending.set(id,{resolve,reject});child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n')})
-  child.stderr.on('data',c=>this.options.logger?.warn?.('[plugin:'+pluginId+'] '+String(c).slice(0,2048)))
+  child.stderr.on('data',()=>this.options.logger?.warn?.('[plugin:'+pluginId+'] stderr output suppressed'))
   child.once('error',e=>finish(e));child.once('exit',code=>{if(!done)finish(new Error('Plugin exited ('+code+')'))})
   lines.on('line',line=>{bytes+=Buffer.byteLength(line,'utf8');if(bytes>max){finish(new Error('Plugin message limit exceeded'));return}
    let m:any;try{m=JSON.parse(line)}catch{return}if(!m||m.jsonrpc!=='2.0')return
