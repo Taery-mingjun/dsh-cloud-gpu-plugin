@@ -63,9 +63,12 @@ for (const [name, relative] of Object.entries(lock.overlayFiles)) {
 for (const relative of coreFiles) {
   let content = await fs.readFile(path.join(sourceCore, relative), "utf8");
   if (relative === "handlers.py") {
-    const anchor = "        # ---- 用户态扩展：同一 dispatch 入口，支持私有扩展热插拔 ----";
-    if (content.split(anchor).length !== 2) throw new Error("handlers.py overlay anchor changed");
-    content = content.replace(anchor, overlays["handlers.py"].trimEnd() + "\n\n" + anchor);
+    const commandAnchor = '    "settings.layout.get", "settings.layout.set", "settings.layout.reset",\n)';
+    if (content.split(commandAnchor).length !== 2) throw new Error("handlers.py command registry anchor changed");
+    content = content.replace(commandAnchor, '    "settings.layout.get", "settings.layout.set", "settings.layout.reset",\n' + overlays.handlers_commands.trimEnd() + "\n)");
+    const dispatchAnchor = "        # ---- 用户态扩展：同一 dispatch 入口，支持私有扩展热插拔 ----";
+    if (content.split(dispatchAnchor).length !== 2) throw new Error("handlers.py dispatch anchor changed");
+    content = content.replace(dispatchAnchor, overlays.handlers.trimEnd() + "\n\n" + dispatchAnchor);
   } else if (relative === "manifest.py") {
     const anchor = "    ])\n    return ops";
     if (content.split(anchor).length !== 2) throw new Error("manifest.py overlay anchor changed");
