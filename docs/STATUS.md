@@ -8,13 +8,14 @@
 - 核心业务唯一真源：私有仓库 `Taery-mingjun/cloud-gpu-workbench:main`，锁定提交由 `scripts/workbench-source.json` 管理；本次未改变该锁定策略。
 - `build:plugin`、`test:python`、`test:all` 和默认 `npm pack` 需要主库干净检出。
 - `build:offline` 仅构建当前插件 TypeScript，不生成或验证快照。
-- SHA-256 清单由同步脚本按相对路径排序后生成；跨平台换行归一化尚未完成，不能宣称 Windows/Linux 字节级确定性已验证。
-- 同步脚本的路径不存在/非 Git 仓库异常目前可能输出 Git 原始错误；remote 检查使用字符串后缀匹配，尚未改为严格 URL 解析。以上是待修工程项。
+- SHA-256 清单按相对路径的稳定字典序生成；文本文件在写入快照前统一 CRLF/CR 为 LF，二进制文件按原始字节计算摘要。
+- 同步脚本已增加明确的缺失路径/无效目录/Git 错误提示，并严格校验 GitHub HTTPS/SSH remote 主机与仓库路径。
+- 上述跨平台确定性与错误分支仍需在 Windows/Linux 环境实际运行验证。
 
 ## 服务生命周期与网络边界
 
 - Workbench 客户端限制 HTTP(S) loopback 地址，GET pathname 使用 allowlist；未发现任意 `/api/op` 透传或写 Token 暴露。
-- 当前查询参数没有逐端点 allowlist；需补充参数白名单和重复参数/编码边界测试。
+- 已增加逐端点查询参数 allowlist，拒绝未知键、重复键、过长值及控制字符；编码/路径边界仍需测试。
 - Runtime 启动前检查健康接口与端口占用；陌生服务占用时拒绝自动换端口。
 - 当前 Python 子进程以 detached + unref 启动；Host dispose/退出时未发现对应的进程持有、终止与回收逻辑。跨平台进程生命周期仍是安全/稳定性缺口。
 - `cordis.patch.yml` 仅注入插件 ID/name/config，loopback 默认值为 127.0.0.1:8199；尚未找到可核实的 DSH Web 版本范围，宿主 Slot 生命周期仍需实机验证。
@@ -23,7 +24,7 @@
 
 - 统一入口接收 JSON envelope（manifest + base64 文件映射），不是 ZIP 解压器；当前代码路径没有 ZIP 解压调用，因此 Zip Slip / Zip Bomb 不适用于此入口。
 - 已拒绝绝对路径、反斜杠和 `..` 路径段，并在导入/列举时拒绝符号链接文件与目录。
-- 当前 envelope 导入缺少文件数量、单文件和总解码体积上限；需要补齐资源上限。
+- envelope 导入现设文件数上限 512、单文件解码后 20 MiB、总解码后 100 MiB；仍需运行边界测试。
 - 根 package schema 设置 `additionalProperties:false`，嵌套 publisher/compatibility/integrity 等对象也有严格字段约束。creative-asset、model-matrix、GPU-ranking Schema 被注册，但必须继续核查其 payload 分派是否完整覆盖所有类型。
 - 插件导入结果为 `QUARANTINED_MANUAL_REVIEW`；creative_asset/data 作为数据导入，不由该函数执行脚本。插件执行另走 PluginProcessHost，并要求 manifest 权限审批；该进程隔离不等于 OS 沙箱。
 
