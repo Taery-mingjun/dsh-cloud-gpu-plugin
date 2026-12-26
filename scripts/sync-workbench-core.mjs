@@ -96,7 +96,7 @@ const decoded = new Set();
 for (const relative of webFiles) {
   if (relative.endsWith(".b64")) {
     const outputRelative = relative.slice(0, -4);
-    const encoded = (await fs.readFile(path.join(sourceWeb, relative), "utf8")).trim();
+    const encoded = (await fs.readFile(path.join(sourceWeb, relative), "utf8")).replace(/\\s+/g, "");
     const bytes = Buffer.from(encoded, "base64");
     if (!bytes.length || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
       throw new Error("Invalid base64 web asset: " + relative);
@@ -111,6 +111,14 @@ for (const relative of webFiles) {
     await write(path.join("web", relative), await fs.readFile(path.join(sourceWeb, relative)));
   }
 }
+
+const expectedWeb = new Set(webFiles.filter((file) => !file.endsWith(".b64")).map((file) => file.split(path.sep).join("/")));
+for (const file of webFiles.filter((item) => item.endsWith(".b64"))) {
+  expectedWeb.add(file.slice(0, -4).split(path.sep).join("/"));
+}
+const actualWeb = (await walkFiles(path.join(outputRoot, "web"))).map((file) => file.split(path.sep).join("/"));
+const unexpectedWeb = actualWeb.filter((file) => !expectedWeb.has(file));
+if (unexpectedWeb.length) throw new Error("Unexpected unclassified plugin WebUI files: " + unexpectedWeb.join(", "));
 
 for (const relative of [
   "assets/cloud-gpu-workbench-logo.png",
