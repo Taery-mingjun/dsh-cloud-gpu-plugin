@@ -1,5 +1,5 @@
 export class WorkbenchClientError extends Error {
-  readonly status = 'UNKNOWN'
+  readonly status: 'UNKNOWN' | 'NOT_READY' | 'TIMEOUT' | 'FORBIDDEN' = 'UNKNOWN'
   constructor(readonly code: string, message: string, readonly remediation: string, readonly retryable: boolean, readonly httpStatus?: number) {
     super(message)
     this.name = 'WorkbenchClientError'
@@ -87,13 +87,17 @@ export class WorkbenchClient {
     const timer = setTimeout(() => controller.abort(), this.timeoutMs)
     try {
       const response = await fetch(target.toString(), { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
-      if (!response.ok) throw new WorkbenchClientError(response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : response.status === 413 ? 'PAYLOAD_TOO_LARGE' : response.status === 503 ? 'SERVICE_UNAVAILABLE' : 'HTTP_ERROR', `Workbench returned HTTP ${response.status} for ${path}`, 'Check local service state, optional subsystem configuration and request parameters.', response.status >= 500, response.status)
+      if (!response.ok) throw new WorkbenchClientError(response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : response.status === 413 ? 'PAYLOAD_TOO_LARGE' : response.status === 503 ? 'SERVICE_UNAVAILABLE' : response.status === 404 ? 'NOT_READY' : 'HTTP_ERROR', `Workbench returned HTTP ${response.status} for ${path}`, 'Check local service state, optional subsystem configuration and request parameters.', response.status >= 500, response.status)
       const body: unknown = await response.json()
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(`Invalid JSON object from ${path}`)
       return redactSensitiveResponse(body) as T
     } catch (error) {
       if (error instanceof WorkbenchClientError) throw error
       if (error instanceof Error && error.name === 'AbortError') throw new WorkbenchClientError('UPSTREAM_TIMEOUT', 'Workbench request timed out', 'Check Python 3.10+, backend dependencies, service startup and configured port; then retry this read-only request.', true)
+      const causeCode = error && typeof error === 'object' && 'cause' in error
+        ? String((error as { cause?: { code?: unknown } }).cause?.code ?? '')
+        : ''
+      if (causeCode === 'ECONNREFUSED' || causeCode === 'ECONNRESET') throw new WorkbenchClientError('NOT_READY', 'Workbench service is not ready', 'Start the local Workbench service and confirm that the configured loopback port is listening.', true)
       throw new WorkbenchClientError('UNKNOWN', 'Workbench request failed', 'Check that the local Workbench service is running and its Python dependencies are installed.', true)
     } finally { clearTimeout(timer) }
   }
