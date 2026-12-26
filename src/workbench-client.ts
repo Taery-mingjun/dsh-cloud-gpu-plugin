@@ -6,6 +6,21 @@ export class WorkbenchClientError extends Error {
   }
 }
 
+const SENSITIVE_RESPONSE_KEY = /(?:password|passwd|secret|token|authorization|api[_-]?key|private[_-]?key|credential|cookie|client[_-]?secret|environment)/i
+
+function redactSensitiveResponse(value: unknown, depth = 0): unknown {
+  if (depth > 32) throw new WorkbenchClientError('RESPONSE_SHAPE_INVALID', 'Workbench response nesting limit exceeded', 'Reduce the response depth and retry the read-only request.', false)
+  if (Array.isArray(value)) return value.map(item => redactSensitiveResponse(item, depth + 1))
+  if (value && typeof value === 'object') {
+    const result: Record<string, unknown> = {}
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      result[key] = SENSITIVE_RESPONSE_KEY.test(key) ? '[REDACTED]' : redactSensitiveResponse(item, depth + 1)
+    }
+    return result
+  }
+  return value
+}
+
 export interface WorkbenchOperation { id?: string; op?: string; name?: string; description?: string; risk?: string; [key: string]: unknown }
 export interface WorkbenchManifest { schema_version?: string; harness_agnostic?: boolean; capabilities?: string[]; ops?: WorkbenchOperation[]; [key: string]: unknown }
 
@@ -75,7 +90,7 @@ export class WorkbenchClient {
       if (!response.ok) throw new WorkbenchClientError(response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : response.status === 413 ? 'PAYLOAD_TOO_LARGE' : response.status === 503 ? 'SERVICE_UNAVAILABLE' : 'HTTP_ERROR', `Workbench returned HTTP ${response.status} for ${path}`, 'Check local service state, optional subsystem configuration and request parameters.', response.status >= 500, response.status)
       const body: unknown = await response.json()
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(`Invalid JSON object from ${path}`)
-      return body as T
+      return redactSensitiveResponse(body) as T
     } catch (error) {
       if (error instanceof WorkbenchClientError) throw error
       if (error instanceof Error && error.name === 'AbortError') throw new WorkbenchClientError('UPSTREAM_TIMEOUT', 'Workbench request timed out', 'Check Python 3.10+, backend dependencies, service startup and configured port; then retry this read-only request.', true)
