@@ -8,14 +8,36 @@ import { fileURLToPath } from "node:url";
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lock = JSON.parse(await fs.readFile(path.join(pluginRoot, "scripts/workbench-source.json"), "utf8"));
 const sourceArg = process.argv.slice(2).find((arg) => arg.startsWith("--source="))?.slice(9);
-const sourceRoot = path.resolve(sourceArg || process.env.WORKBENCH_SOURCE_DIR || "");
-if (!sourceArg && !process.env.WORKBENCH_SOURCE_DIR) {
-  throw new Error("Set WORKBENCH_SOURCE_DIR to a clean local checkout of " + lock.repository + " at " + lock.commit);
+const configuredSource = sourceArg || process.env.WORKBENCH_SOURCE_DIR;
+if (!configuredSource?.trim()) {
+  throw new Error("WORKBENCH_SOURCE_DIR_MISSING: set WORKBENCH_SOURCE_DIR to a clean local checkout of " + lock.repository + " at " + lock.commit);
 }
-const runGit = (...args) => execFileSync("git", args, { cwd: sourceRoot, encoding: "utf8" }).trim();
-const remote = runGit("remote", "get-url", "origin").replace(/\.git$/, "");
-if (!remote.endsWith("/" + lock.repository) && !remote.endsWith(":" + lock.repository)) {
-  throw new Error("Unexpected Workbench source remote: " + remote);
+const sourceRoot = path.resolve(configuredSource);
+try {
+  const info = await fs.stat(sourceRoot);
+  if (!info.isDirectory()) throw new Error("not a directory");
+} catch (error) {
+  throw new Error("WORKBENCH_SOURCE_DIR_INVALID: source directory does not exist or is not accessible: " + sourceRoot + " (" + error.message + ")");
+}
+const runGit = (...args) => {
+  try { return execFileSync("git", args, { cwd: sourceRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); }
+  catch (error) { throw new Error("WORKBENCH_SOURCE_GIT_ERROR: " + args.join(" ") + " failed in " + sourceRoot + "; verify Git installation and that this is a repository. " + String(error.stderr || error.message).trim()); }
+};
+const remote = runGit("remote", "get-url", "origin").replace(/\\.git$/, "");
+function matchesCanonicalRemote(value) {
+  if (/^[^/@:]+@[^/:]+:.+$/.test(value)) {
+    const [host, repoPath] = value.split(":");
+    return host === "git@github.com" && repoPath === lock.repository;
+  }
+  try {
+    const parsed = new URL(value);
+    return ["https:", "http:"].includes(parsed.protocol) &&
+      parsed.hostname.toLowerCase() === "github.com" &&
+      parsed.pathname.replace(/\\.git$/, "").replace(/^\\//, "") === lock.repository;
+  } catch { return false; }
+}
+if (!matchesCanonicalRemote(remote)) {
+  throw new Error("WORKBENCH_SOURCE_REMOTE_MISMATCH: expected https://github.com/" + lock.repository + " or its SSH equivalent; got " + remote);
 }
 const commit = runGit("rev-parse", "HEAD");
 if (commit !== lock.commit) {
@@ -28,7 +50,12 @@ const outputRoot = path.join(pluginRoot, lock.generatedRoot);
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const generated = new Map();
 
-async function write(relative, bytes) {
+async function write(relative, inputBytes) {
+  const textExtensions = new Set([".py", ".js", ".mjs", ".ts", ".html", ".css", ".json", ".md", ".yml", ".yaml", ".txt"]);
+  const extension = path.extname(relative).toLowerCase();
+  const bytes = textExtensions.has(extension)
+    ? Buffer.from(inputBytes.toString("utf8").replace(/\\r\\n?/g, "\\n"), "utf8")
+    : inputBytes;
   const target = path.join(outputRoot, relative);
   await fs.mkdir(path.dirname(target), { recursive: true });
   const temp = target + ".sync-tmp";
@@ -40,7 +67,7 @@ async function write(relative, bytes) {
 async function walkFiles(root, relative = "") {
   const entries = await fs.readdir(path.join(root, relative), { withFileTypes: true });
   const result = [];
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const child = path.join(relative, entry.name);
     if (entry.isDirectory()) result.push(...await walkFiles(root, child));
     else if (entry.isFile()) result.push(child);
@@ -152,7 +179,7 @@ const manifest = {
   source_repository: lock.repository,
   source_branch: lock.branch,
   source_commit: commit,
-  files: Object.fromEntries([...generated.entries()].sort(([a], [b]) => a.localeCompare(b))),
+  files: Object.fromEntries([...generated.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)),
 };
 const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8");
 const manifestPath = path.join(outputRoot, ".source-manifest.json");
