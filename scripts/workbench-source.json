@@ -20,5 +20,12 @@
     "data/public-defaults/recipes/default.json",
     "data/public-defaults/workflows/i2v.json",
     "data/public-defaults/workflows/t2i.json"
-  ]
+  ],
+  "canonicalTestFiles": {
+    "tests/test_flywheel_invariants.py": "tests/test_flywheel_invariants.py",
+    "tests/test_matrix_provider_contract.py": "tests/test_matrix_provider_contract.py",
+    "tests/test_reproduction_invariants.py": "tests/test_reproduction_invariants.py",
+    "tests/test_gallery_asset_relations.py": "tests/test_gallery_asset_relations.py",
+    "tests/test_production.py": "tests/test_production_canonical.py"
+  }
 }
