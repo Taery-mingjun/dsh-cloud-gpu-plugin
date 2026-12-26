@@ -21,7 +21,8 @@
     "check": "node scripts/check-contract.mjs",
     "test": "npm run build && node --test",
     "test:python": "cd workbench && python -m unittest discover -s tests -p \"test_*.py\"",
-    "test:all": "npm run build && node --test && npm run test:python"
+    "test:all": "npm run build && node --test && npm run test:python",
+    "benchmark": "npm run build && node scripts/benchmark-package-registry.mjs"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
