@@ -87,6 +87,7 @@ function verifyEnvelope(envelope: PackageEnvelope, options: ImportOptions): { si
     normalizedNames.add(safeName)
     const encoded = envelope.files[fileName]
     if (typeof encoded !== 'string') throw new Error('Package file missing: ' + fileName)
+    if (encoded.length > Math.ceil(MAX_PACKAGE_FILE_BYTES / 3) * 4 + 4) throw new Error('Encoded package file size limit exceeded: ' + fileName)
     const bytes = Buffer.from(encoded, 'base64')
     if (bytes.toString('base64') !== encoded.replace(/\s/g, '')) throw new Error('Invalid base64 package file: ' + fileName)
     if (bytes.length > MAX_PACKAGE_FILE_BYTES) throw new Error('Package file size limit exceeded: ' + fileName)
