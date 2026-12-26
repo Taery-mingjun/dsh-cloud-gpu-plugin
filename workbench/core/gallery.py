@@ -4,6 +4,7 @@
 The cache is rooted only at data/library. It uses background polling rather than
 Linux-only inotify so the same contract works on Windows, Linux and macOS.
 """
+import base64
 import copy
 import hashlib
 import json
@@ -205,12 +206,18 @@ def ensure_example_work():
             current.__setitem__("example_work_seeded", True),
             {"seeded": False, "reason": "library_not_empty"})[-1])
         return {"seeded": False, "reason": "library_not_empty"}
-    source = os.path.join(store.PRODUCT_ROOT, "web", "assets", "example-work.png")
+    source_png = os.path.join(store.PRODUCT_ROOT, "web", "assets", "example-work.png")
+    source_b64 = source_png + ".b64"
+    image = b""
     try:
-        with open(source, "rb") as handle:
-            image = handle.read()
-    except OSError:
-        return {"seeded": False, "reason": "bundled_screenshot_missing"}
+        if os.path.isfile(source_png):
+            with open(source_png, "rb") as handle:
+                image = handle.read()
+        else:
+            with open(source_b64, "r", encoding="ascii") as handle:
+                image = base64.b64decode(handle.read().strip(), validate=True)
+    except (OSError, ValueError):
+        return {"seeded": False, "reason": "bundled_screenshot_missing_or_invalid"}
     if not image.startswith(b"\x89PNG"):
         return {"seeded": False, "reason": "bundled_screenshot_invalid"}
     root = os.path.realpath(os.path.join(store.DATA_DIR, "library"))
