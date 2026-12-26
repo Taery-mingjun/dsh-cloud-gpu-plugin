@@ -1,4 +1,5 @@
 import { createHash, sign } from 'node:crypto'
+import { importPackage, type ImportOptions } from './package-loader.js'
 
 export interface LegacyAddonInput { manifest: Record<string, any>; pipeline: Record<string, any>; files: Record<string, string> }
 export interface LegacyBridgeOptions { publisherId: string; displayName?: string; keyId: string; signingPrivateKeyPem: string; workbenchRange?: string }
@@ -67,4 +68,16 @@ export function convertLegacyAddonToEnvelope(input: LegacyAddonInput, options: L
   }
   unifiedManifest.signature={algorithm:'Ed25519',key_id:options.keyId,value:sign(null,Buffer.from(canonical(unifiedManifest)),options.signingPrivateKeyPem).toString('base64')}
   return {manifest:unifiedManifest,files:normalizedFiles}
+}
+
+export interface LegacyImportOptions extends LegacyBridgeOptions, ImportOptions {}
+
+/** Convert, sign, verify against the configured trust root, and store a legacy bundle. */
+export async function importLegacyAddon(input: LegacyAddonInput, options: LegacyImportOptions) {
+  const envelope = convertLegacyAddonToEnvelope(input, options)
+  const imported = await importPackage(envelope, {
+    root: options.root,
+    trustedPublishers: options.trustedPublishers,
+  })
+  return { ...imported, source_format: 'cloud-gpu-workbench-addon/v1', source_files_preserved: true }
 }
