@@ -68,7 +68,7 @@ export function apply(ctx: Context, config: Config): void {
     name: 'cloud_gpu_workbench_manifest',
     description: 'Read the local Cloud GPU Workbench capability manifest. Read-only.',
     parameters: {},
-    output: { schema: { type: 'object' }, render: (_args: unknown, value: WorkbenchManifest) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+    output: { schema: { type: 'object' }, render: (_args: unknown, value: AgentToolEnvelope<WorkbenchManifest>) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
     async execute() { return await safeAgentCall(() => client.getManifest()) },
   }))
 
