@@ -130,6 +130,10 @@ for (const relative of lock.approvedData) {
   await write(path.join("data", relative.slice("data/".length)), await fs.readFile(path.join(sourceRoot, relative)));
 }
 
+for (const [sourceRelative, targetRelative] of Object.entries(lock.canonicalTestFiles)) {
+  await write(path.join("tests", targetRelative), await fs.readFile(path.join(sourceRoot, sourceRelative)));
+}
+
 const actualData = await walkFiles(path.join(outputRoot, "data"));
 const expectedData = new Set(lock.approvedData.map((relative) => relative.slice("data/".length)));
 const unexpectedData = actualData.map((file) => file.split(path.sep).join("/")).filter((file) => !expectedData.has(file));
