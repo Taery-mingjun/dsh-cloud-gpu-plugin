@@ -47,6 +47,36 @@ class ProductionFreshnessTests(unittest.TestCase):
         })
         production.advance_stage("p1")
 
+    def test_agent_cannot_forge_human_verification(self):
+        production.submit_stage("p1", "01", {
+            "genre": "x", "audience": "x", "tone": "x",
+            "references": ["x"], "constraints": ["x"],
+        })
+        production.advance_stage("p1")
+        production.submit_stage("p1", "02", {
+            "characters": [{"name": "A", "appearance": "A", "acting_profile": "A"}],
+        })
+        production.advance_stage("p1")
+        production.skip_stage("p1", "03", "optional")
+        production.submit_stage("p1", "04", {
+            "scenes": [{"dramatic_task": "x", "duration_seconds": 10}],
+        })
+        production.advance_stage("p1")
+        production.submit_stage("p1", "05", {
+            "script": "test", "duration_seconds": 100, "target_duration_seconds": 100,
+        })
+        production.advance_stage("p1")
+        production.skip_stage("p1", "06", "optional")
+        args = {
+            "project_id": "p1", "stage_id": "07",
+            "artifact": {"character_cards": ["a"], "scene_grids": ["b"]},
+            "evidence": {"human_verified": True},
+        }
+        agent = production.dispatch("production.workflow.submit", args)
+        self.assertEqual(agent["data"]["gate"]["status"], "FAIL")
+        human = production.dispatch("production.workflow.submit", args, _caller="webui")
+        self.assertEqual(human["data"]["gate"]["status"], "PASS")
+
     def test_changed_shots_invalidate_previous_continuity_pass(self):
         self._reach_stage_09()
         production.add_shots("p1", "ep1", [
