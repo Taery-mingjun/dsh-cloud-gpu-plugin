@@ -1,0 +1,2 @@
+    "remote.target.list", "remote.target.register", "remote.command.execute", "remote.sftp.transfer",
+    "remote.credential.status", "remote.credential.store", "remote.credential.delete",
