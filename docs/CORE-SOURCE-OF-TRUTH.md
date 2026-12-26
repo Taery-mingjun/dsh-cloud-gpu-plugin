@@ -18,8 +18,10 @@ business-logic source.
 - `npm pack` runs the same synchronization through `prepack`.
 - The generator verifies the source repository remote, exact commit, and clean
   checkout before writing anything. It copies canonical `core/`, `web/`,
-  `app.py`, `run.py`, and approved brand assets; base64 web assets are decoded
-  deterministically. A SHA-256 source manifest is written to
+  `app.py`, `run.py`, approved public data, and approved brand assets. The six data files are
+  explicitly allowlisted; user experience, director skills, private recipes/workflows,
+  and trusted publisher stores are excluded. Base64 web assets are handled
+  deterministically, decoding the example PNG while preserving legacy aliases. A SHA-256 source manifest is written to
   `workbench/.source-manifest.json`.
 
 The source pin is intentionally exact. When the main repository changes, first
@@ -53,7 +55,8 @@ runtime.
 ## Migrated drift
 
 The plugin-only improvements identified during comparison have been migrated
-back into the canonical main repository before pinning this source:
+back into the canonical main repository before pinning this source. Their
+invariant tests were migrated into the main test suite as well:
 - flywheel append rejection is now a failure, not a false success;
 - gallery asset relations and metadata validation are in the canonical gallery;
 - matrix queries support task type and quality tier;
