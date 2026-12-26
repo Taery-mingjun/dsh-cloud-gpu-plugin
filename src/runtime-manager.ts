@@ -138,7 +138,7 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
   }
   const configured = new URL(options.workbenchUrl)
   const initialPort = Number(configured.port || (configured.protocol === 'https:' ? 443 : 80))
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt = 0; attempt < 101; attempt++) {
     await new Promise(resolveDelay => setTimeout(resolveDelay, 500))
     const candidate = new URL(options.workbenchUrl)
     candidate.port = String(initialPort + attempt)
