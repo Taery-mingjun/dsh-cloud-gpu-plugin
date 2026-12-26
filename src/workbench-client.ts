@@ -204,7 +204,12 @@ export class WorkbenchClient {
     try {
       const response = await fetch(this.baseUrl + '/api/leaderboard', { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
       const body: unknown = await response.json()
-      return { http_status: response.status, status: response.ok ? 'READY' : 'UNKNOWN', data: body }
+      return { http_status: response.status, status: response.ok ? 'READY' : 'UNKNOWN', data: redactSensitiveResponse(body) }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') throw new WorkbenchClientError('UPSTREAM_TIMEOUT', 'Workbench leaderboard request timed out', 'Check the local service and retry the read-only status request.', true)
+      const causeCode = error && typeof error === 'object' && 'cause' in error ? String((error as { cause?: { code?: unknown } }).cause?.code ?? '') : ''
+      if (causeCode === 'ECONNREFUSED' || causeCode === 'ECONNRESET') throw new WorkbenchClientError('NOT_READY', 'Workbench service is not ready', 'Start the local Workbench service and confirm the configured loopback port.', true)
+      throw new WorkbenchClientError('UNKNOWN', 'Workbench leaderboard request failed', 'Check the local Workbench service and retry.', true)
     } finally { clearTimeout(timer) }
   }
 }
