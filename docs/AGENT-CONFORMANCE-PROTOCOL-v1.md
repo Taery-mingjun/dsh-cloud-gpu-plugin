@@ -105,7 +105,7 @@ Agent 对每个任务阶段输出：
 
 ## 11. Host 工具与错误约定
 
-Host 只读工具的机器清单由 `GET /api/agent_tools/manifest` 提供，工具名以 `src/index.ts` 实际注册为准。所有工具只接受自身声明的参数，不接受任意 URL、任意 API 路径或 `/api/op` 命令。HTTP 统一响应 envelope：
+Host 只读工具的机器清单由 `GET /api/agent_tools/manifest` 提供，工具名以 `src/index.ts` 实际注册为准。当前 DSH 适配器注册 **25 个只读工具**；该数字属于宿主适配器清单，不是通用 Agent 协议的能力上限。其他 Agent 可直接实现本协议并调用其有权访问的只读 HTTP 契约，不需要模拟 DSH/Cordis 插件接口。所有工具只接受自身声明的参数，不接受任意 URL、任意 API 路径或 `/api/op` 命令。HTTP 统一响应 envelope：
 
 - 成功：`{ok:true,data:object|null,error:"",code:"OK",request_id:string,protocol_version:1}`；业务兼容字段可能同时保留在顶层。
 - 失败：`{ok:false,data:object,error:string,code:string,request_id:string,protocol_version:1}`。
