@@ -29,6 +29,25 @@ review the source diff, update the canonical commit pin, then regenerate and
 review the resulting plugin diff. A moving `main` checkout is not accepted as a
 reproducible build input.
 
+## Current file-level comparison
+
+At the pinned source commit, the repository tree comparison reports:
+- 54 canonical Python core modules in the main repository and 56 in the plugin.
+- 51 shared modules have identical Git blob IDs.
+- The only three differing shared modules are `handlers.py`, `manifest.py`,
+  and `permissions.py`; each difference is represented by an explicit overlay
+  fragment and was reconstructed byte-for-byte from the canonical file plus
+  its fragment.
+- The two additional plugin modules are `remote.py` and
+  `credential_vault.py`.
+- All 25 ordinary WebUI files compared byte-for-byte; the example PNG generated
+  from the main repository's base64 source also matches byte-for-byte.
+- All six approved public data files match the canonical source.
+- Five canonical invariant/production test files are synchronized into the
+  plugin test suite by the generator.
+
+These are repository-content comparisons, not runtime test results.
+
 ## Explicit plugin-only extensions
 
 The generator preserves these DSH-only modules:
