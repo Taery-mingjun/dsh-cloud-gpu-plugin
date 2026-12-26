@@ -22,9 +22,12 @@ export const Config = Schema.object({
 
 type AgentToolEnvelope<T> = { ok: true; data: T; error: ''; code: 'OK'; request_id: string; protocol_version: 1 } | { ok: false; data: { status: 'UNKNOWN' | 'NOT_READY' | 'TIMEOUT' | 'FORBIDDEN'; retryable: boolean; remediation: string }; error: string; code: string; request_id: string; protocol_version: 1 }
 
+let runtimeReady: Promise<void> = Promise.resolve()
+
 async function safeAgentCall<T>(operation: () => Promise<T>): Promise<AgentToolEnvelope<T>> {
   const request_id = randomUUID()
   try {
+    await runtimeReady
     const data = await operation()
     return { ok: true, data, error: '', code: 'OK', request_id, protocol_version: 1 }
   } catch (error) {
@@ -47,7 +50,7 @@ async function safeAgentCall<T>(operation: () => Promise<T>): Promise<AgentToolE
 export function apply(ctx: Context, config: Config): void {
   const client = new WorkbenchClient(config.workbenchUrl, config.requestTimeoutMs)
   if (config.autoStartWorkbench !== false) {
-    void ensureWorkbench({ workbenchUrl: config.workbenchUrl, pythonExecutable: config.pythonExecutable, logger: ctx.logger })
+    runtimeReady = ensureWorkbench({ workbenchUrl: config.workbenchUrl, pythonExecutable: config.pythonExecutable, logger: ctx.logger, onUrlResolved: url => client.setBaseUrl(url) }).then(() => undefined)
   }
 
   ctx.on('dispose', () => {
