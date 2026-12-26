@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const lock = JSON.parse(await fs.readFile(path.join(pluginRoot, "scripts/workbench-source.json"), "utf8"));
+const sourceArg = process.argv.slice(2).find((arg) => arg.startsWith("--source="))?.slice(9);
+const sourceRoot = path.resolve(sourceArg || process.env.WORKBENCH_SOURCE_DIR || "");
+if (!sourceArg && !process.env.WORKBENCH_SOURCE_DIR) {
+  throw new Error("Set WORKBENCH_SOURCE_DIR to a clean local checkout of " + lock.repository + " at " + lock.commit);
+}
+const runGit = (...args) => execFileSync("git", args, { cwd: sourceRoot, encoding: "utf8" }).trim();
+const remote = runGit("remote", "get-url", "origin").replace(/\.git$/, "");
+if (!remote.endsWith("/" + lock.repository) && !remote.endsWith(":" + lock.repository)) {
+  throw new Error("Unexpected Workbench source remote: " + remote);
+}
+const commit = runGit("rev-parse", "HEAD");
+if (commit !== lock.commit) {
+  throw new Error("Workbench source commit mismatch: expected " + lock.commit + ", got " + commit);
+}
+const dirty = runGit("status", "--porcelain");
+if (dirty) throw new Error("Workbench source checkout is dirty; commit or discard local changes before syncing.");
+
+const outputRoot = path.join(pluginRoot, lock.generatedRoot);
+const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const generated = new Map();
+
+async function write(relative, bytes) {
+  const target = path.join(outputRoot, relative);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  const temp = target + ".sync-tmp";
+  await fs.writeFile(temp, bytes);
+  await fs.rename(temp, target);
+  generated.set(relative.split(path.sep).join("/"), digest(bytes));
+}
+
+async function walkFiles(root, relative = "") {
+  const entries = await fs.readdir(path.join(root, relative), { withFileTypes: true });
+  const result = [];
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const child = path.join(relative, entry.name);
+    if (entry.isDirectory()) result.push(...await walkFiles(root, child));
+    else if (entry.isFile()) result.push(child);
+    else throw new Error("Unsupported source filesystem entry: " + child);
+  }
+  return result;
+}
+
+const sourceCore = path.join(sourceRoot, "core");
+const coreFiles = (await walkFiles(sourceCore)).filter((file) => file.endsWith(".py"));
+const pluginOnly = new Set(lock.preservedPluginCoreModules);
+for (const name of pluginOnly) {
+  await fs.access(path.join(outputRoot, "core", name));
+}
+const overlays = {};
+for (const [name, relative] of Object.entries(lock.overlayFiles)) {
+  overlays[name] = await fs.readFile(path.join(pluginRoot, relative), "utf8");
+}
+
+for (const relative of coreFiles) {
+  let content = await fs.readFile(path.join(sourceCore, relative), "utf8");
+  if (relative === "handlers.py") {
+    const anchor = "        # ---- 用户态扩展：同一 dispatch 入口，支持私有扩展热插拔 ----";
+    if (content.split(anchor).length !== 2) throw new Error("handlers.py overlay anchor changed");
+    content = content.replace(anchor, overlays["handlers.py"].trimEnd() + "\n\n" + anchor);
+  } else if (relative === "manifest.py") {
+    const anchor = "    ])\n    return ops";
+    if (content.split(anchor).length !== 2) throw new Error("manifest.py overlay anchor changed");
+    content = content.replace(anchor, overlays["manifest.py"].trimEnd() + "\n" + anchor);
+  } else if (relative === "permissions.py") {
+    const anchor = '    "settings.layout.reset": "write",\n}';
+    if (content.split(anchor).length !== 2) throw new Error("permissions.py overlay anchor changed");
+    content = content.replace(anchor, '    "settings.layout.reset": "write",\n' + overlays["permissions.py"].trimEnd() + "\n}");
+  }
+  await write(path.join("core", relative), Buffer.from(content, "utf8"));
+}
+
+const actualCore = (await walkFiles(path.join(outputRoot, "core"))).filter((file) => file.endsWith(".py"));
+const expectedCore = new Set([...coreFiles, ...pluginOnly]);
+const unexpectedCore = actualCore.filter((file) => !expectedCore.has(file));
+if (unexpectedCore.length) throw new Error("Unexpected unclassified plugin core files: " + unexpectedCore.join(", "));
+
+for (const name of ["app.py", "run.py"]) {
+  await write(name, await fs.readFile(path.join(sourceRoot, name)));
+}
+
+const sourceWeb = path.join(sourceRoot, "web");
+const webFiles = await walkFiles(sourceWeb);
+const decoded = new Set();
+for (const relative of webFiles) {
+  if (relative.endsWith(".b64")) {
+    const outputRelative = relative.slice(0, -4);
+    const encoded = (await fs.readFile(path.join(sourceWeb, relative), "utf8")).trim();
+    const bytes = Buffer.from(encoded, "base64");
+    if (!bytes.length || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
+      throw new Error("Invalid base64 web asset: " + relative);
+    }
+    const existing = webFiles.includes(outputRelative)
+      ? await fs.readFile(path.join(sourceWeb, outputRelative))
+      : null;
+    if (existing && !existing.equals(bytes)) throw new Error("Base64 and binary web assets disagree: " + relative);
+    await write(path.join("web", outputRelative), bytes);
+    decoded.add(outputRelative);
+  } else if (!decoded.has(relative)) {
+    await write(path.join("web", relative), await fs.readFile(path.join(sourceWeb, relative)));
+  }
+}
+
+for (const relative of [
+  "assets/cloud-gpu-workbench-logo.png",
+  "assets/forge.png",
+  "assets/forge.ico",
+]) {
+  await write(relative, await fs.readFile(path.join(sourceRoot, relative)));
+}
+
+const manifest = {
+  schema_version: 1,
+  source_repository: lock.repository,
+  source_branch: lock.branch,
+  source_commit: commit,
+  files: Object.fromEntries([...generated.entries()].sort(([a], [b]) => a.localeCompare(b))),
+};
+const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8");
+const manifestPath = path.join(outputRoot, ".source-manifest.json");
+const manifestTemp = manifestPath + ".sync-tmp";
+await fs.writeFile(manifestTemp, manifestBytes);
+await fs.rename(manifestTemp, manifestPath);
+
+console.log("Synchronized " + generated.size + " Workbench runtime files from " + commit);
+console.log("Plugin-only modules preserved: " + [...pluginOnly].join(", "));
+console.log("DSH overlays applied: " + Object.keys(overlays).join(", "));
