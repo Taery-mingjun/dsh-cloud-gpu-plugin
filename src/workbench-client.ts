@@ -113,7 +113,11 @@ export class WorkbenchClient {
     const paths = ['/api/health', '/api/home/status', '/api/projects', '/api/batches', '/api/backup/status'] as const
     const values = await Promise.all(paths.map(async path => {
       try { return { status: 'READY', data: await this.getJson(path) } }
-      catch (error) { return { status: 'UNKNOWN', error: error instanceof Error ? error.message : String(error) } }
+      catch (error) {
+        const known = error instanceof WorkbenchClientError
+        const status = known && error.code === 'UNAUTHORIZED' ? 'LOGIN_REQUIRED' : known && error.code === 'NOT_READY' ? 'NOT_READY' : known && error.code === 'UPSTREAM_TIMEOUT' ? 'TIMEOUT' : known && error.code === 'FORBIDDEN' ? 'FORBIDDEN' : 'UNKNOWN'
+        return { status, error: known ? error.message : 'Workbench request failed', remediation: known ? error.remediation : 'Check local service readiness and retry.' }
+      }
     }))
     return {
       health: values[0],
