@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloud-gpu-workbench.invalid/contracts/workspace-config.schema.v1.json",
+  "title": "User Workspace Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "version",
+    "components",
+    "navigation",
+    "grid",
+    "action_bindings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "inherits": {
+      "type": "string"
+    },
+    "theme": {
+      "enum": [
+        "system",
+        "light",
+        "dark"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "visible",
+          "order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "size": {
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "full"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "navigation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "visible",
+          "order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "grid": {
+      "type": "object",
+      "required": [
+        "desktop_slots",
+        "mobile_slots",
+        "page_size",
+        "density"
+      ],
+      "properties": {
+        "desktop_slots": {
+          "enum": [
+            6,
+            9,
+            12,
+            16,
+            24
+          ]
+        },
+        "mobile_slots": {
+          "enum": [
+            4,
+            6,
+            9,
+            12
+          ]
+        },
+        "page_size": {
+          "enum": [
+            6,
+            9,
+            12,
+            16,
+            24
+          ]
+        },
+        "density": {
+          "enum": [
+            "comfortable",
+            "compact"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "action_bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "https://cloud-gpu-workbench.invalid/contracts/action-binding.schema.v1.json"
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

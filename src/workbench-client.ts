@@ -1,0 +1,157 @@
+export interface WorkbenchOperation { id?: string; op?: string; name?: string; description?: string; risk?: string; [key: string]: unknown }
+export interface WorkbenchManifest { schema_version?: string; harness_agnostic?: boolean; capabilities?: string[]; ops?: WorkbenchOperation[]; [key: string]: unknown }
+
+const READ_PATHS = new Set([
+  '/api/health',
+  '/api/home/status',
+  '/api/projects',
+  '/api/portfolio/tree',
+  '/api/gallery/assets',
+  '/api/gallery/asset',
+  '/api/batches',
+  '/api/backup/status',
+  '/api/data-updates/status',
+  '/api/experience',
+  '/api/experience/search',
+  '/api/capability-packages',
+  '/api/capability-package',
+  '/api/flywheel/rates',
+  '/api/recipes',
+  '/api/workflows',
+  '/api/public-defaults/workflows',
+  '/api/public-defaults/workflow',
+  '/api/methodology',
+  '/api/agent_conformance/spec',
+  '/api/matrix',
+  '/api/matrix/query',
+  '/api/leaderboard',
+])
+
+export class WorkbenchClient {
+  private readonly baseUrl: string
+  constructor(baseUrl: string, private readonly timeoutMs: number) {
+    const parsed = new URL(baseUrl)
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Workbench URL must use HTTP(S)')
+    if (!['127.0.0.1', 'localhost', '::1'].includes(parsed.hostname.toLowerCase())) throw new Error('Only loopback Workbench URLs are allowed')
+    if (!Number.isFinite(timeoutMs) || timeoutMs < 500 || timeoutMs > 30000) throw new Error('Invalid Workbench timeout')
+    this.baseUrl = parsed.href.endsWith('/') ? parsed.href.slice(0, -1) : parsed.href
+  }
+  async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
+    const target = new URL(path, this.baseUrl)
+    const base = new URL(this.baseUrl)
+    if (target.origin !== base.origin) throw new Error('Workbench request escaped the configured origin')
+    if (!READ_PATHS.has(target.pathname) && target.pathname !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(target.pathname)) throw new Error('Workbench endpoint is not in the read-only allowlist')
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs)
+    try {
+      const response = await fetch(target.toString(), { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
+      if (!response.ok) throw new Error(`Workbench returned HTTP ${response.status} for ${path}`)
+      const body: unknown = await response.json()
+      if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(`Invalid JSON object from ${path}`)
+      return body as T
+    } finally { clearTimeout(timer) }
+  }
+  async getManifest(): Promise<WorkbenchManifest> {
+    return this.getJson<WorkbenchManifest>('/api/agent_spec')
+  }
+  async getOverview(): Promise<Record<string, unknown>> {
+    const paths = ['/api/health', '/api/home/status', '/api/projects', '/api/batches', '/api/backup/status'] as const
+    const values = await Promise.all(paths.map(async path => {
+      try { return { status: 'READY', data: await this.getJson(path) } }
+      catch (error) { return { status: 'UNKNOWN', error: error instanceof Error ? error.message : String(error) } }
+    }))
+    return {
+      health: values[0],
+      home: values[1],
+      projects: values[2],
+      batches: values[3],
+      backup: values[4],
+      source: 'local-cloud-gpu-workbench',
+    }
+  }
+  async listProjects(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/projects')
+  }
+  async listBatches(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/batches')
+  }
+  async getMatrix(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/matrix')
+  }
+  async queryMatrix(filters: { gpu_id?: string; precision_tier?: string; task_type?: string; quality_tier?: string }): Promise<Record<string, unknown>> {
+    const params = new URLSearchParams()
+    for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
+    const query = params.toString()
+    return this.getJson('/api/matrix/query' + (query ? '?' + query : ''))
+  }
+  async getBackupStatus(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/backup/status')
+  }
+  async getDataUpdateStatus(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/data-updates/status')
+  }
+  async getPortfolioTree(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/portfolio/tree')
+  }
+  async listGalleryAssets(filters: { kind?: 'image' | 'video'; q?: string; limit?: number } = {}): Promise<Record<string, unknown>> {
+    const params = new URLSearchParams()
+    if (filters.kind) params.set('kind', filters.kind)
+    if (filters.q) params.set('q', filters.q)
+    if (filters.limit) params.set('limit', String(filters.limit))
+    const query = params.toString()
+    return this.getJson('/api/gallery/assets' + (query ? '?' + query : ''))
+  }
+  async getGalleryAsset(assetId: string): Promise<Record<string, unknown>> {
+    if (!/^lib-[0-9a-f]{24}$/.test(assetId)) throw new Error('Invalid gallery asset id')
+    return this.getJson('/api/gallery/asset?asset_id=' + encodeURIComponent(assetId))
+  }
+  async listExperience(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/experience')
+  }
+  async searchExperience(query: string): Promise<Record<string, unknown>> {
+    return this.getJson('/api/experience/search?q=' + encodeURIComponent(query))
+  }
+  async getFlywheelRates(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/flywheel/rates')
+  }
+  async listCapabilityPackages(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/capability-packages')
+  }
+  async getCapabilityPackage(packageId: string, version: string): Promise<Record<string, unknown>> {
+    if (!/^[a-z0-9][a-z0-9._-]{2,127}$/.test(packageId)) throw new Error('Invalid capability package id')
+    if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Invalid capability package version')
+    return this.getJson('/api/capability-package?package_id=' + encodeURIComponent(packageId) + '&version=' + encodeURIComponent(version))
+  }
+  async listRecipes(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/recipes')
+  }
+  async getMethodology(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/methodology')
+  }
+  async getConformanceSpec(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/agent_conformance/spec')
+  }
+  async listPublicWorkflowTemplates(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/public-defaults/workflows')
+  }
+  async getPublicWorkflowTemplate(recipeId: string): Promise<Record<string, unknown>> {
+    if (!/^[a-z0-9][a-z0-9._-]{2,127}$/.test(recipeId)) throw new Error('Invalid public recipe id')
+    return this.getJson('/api/public-defaults/workflow?recipe_id=' + encodeURIComponent(recipeId))
+  }
+  async listWorkflows(): Promise<Record<string, unknown>> {
+    return this.getJson('/api/workflows')
+  }
+  async getWorkflow(id: string): Promise<Record<string, unknown>> {
+    if (!/^[A-Za-z0-9._-]{1,128}$/.test(id)) throw new Error('Invalid workflow id')
+    return this.getJson('/api/workflow/' + encodeURIComponent(id))
+  }
+  async getLeaderboardStatus(): Promise<Record<string, unknown>> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs)
+    try {
+      const response = await fetch(this.baseUrl + '/api/leaderboard', { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
+      const body: unknown = await response.json()
+      return { http_status: response.status, status: response.ok ? 'READY' : 'UNKNOWN', data: body }
+    } finally { clearTimeout(timer) }
+  }
+}

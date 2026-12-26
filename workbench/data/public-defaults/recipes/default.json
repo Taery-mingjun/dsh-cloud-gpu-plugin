@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "recipes": [
+    {
+      "id": "public-text-to-image-basic",
+      "title": "基础文生图",
+      "description": "使用通用 ComfyUI 节点的空白文生图模板。模型、提示词和生成参数由用户在工作台中提供。",
+      "workflow": "workflows/t2i.json",
+      "task_type": "image",
+      "parameters": ["model", "prompt", "negative_prompt", "seed", "steps", "cfg", "width", "height"]
+    },
+    {
+      "id": "public-image-to-video-basic",
+      "title": "基础图生视频",
+      "description": "使用通用图生视频节点的空白模板。模型、输入图片、提示词和生成参数由用户在工作台中提供。",
+      "workflow": "workflows/i2v.json",
+      "task_type": "video",
+      "parameters": ["model", "image", "prompt", "negative_prompt", "seed", "steps", "cfg", "width", "height", "length", "fps"]
+    }
+  ]
+}

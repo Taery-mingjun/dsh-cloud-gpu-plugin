@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloud-gpu-workbench.local/schemas/user-matrix-submission.schema.json",
+  "title": "GPU-only User Matrix Contribution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "measurement"
+  ],
+  "properties": {
+    "measurement": {
+      "$ref": "gpu-measurement-payload.schema.json"
+    }
+  }
+}

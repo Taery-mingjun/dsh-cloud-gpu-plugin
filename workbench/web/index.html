@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>云GPU开发工作台 · 工作台</title>
+  <meta name="description" content="云GPU开发工作台：集中管理项目、批次、经验、配方、工作流与复利指标。">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="icons.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <!-- 可配置变量：页面内可覆盖 API 地址与 token；拉不到 /api/config 时回退到这里的默认值 -->
+  <script>
+    window.FORGE_API_BASE = window.FORGE_API_BASE || '';
+    // The backend injects the runtime token into same-origin HTML; never ship a fallback credential.
+  </script>
+
+  <div class="app" id="app">
+    <div class="logo-watermark" aria-hidden="true"><img src="/brand/cloud-gpu-workbench-logo.png" alt=""></div>
+    <!-- 左侧栏：窄屏变抽屉 -->
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="brand">
+        <span class="brand-mark brand-logo" aria-hidden="true"><img src="/brand/cloud-gpu-workbench-logo.png" alt="云GPU开发工作台"></span>
+        <button type="button" class="icon-btn sidebar-close" id="sidebarClose" data-icon="close" aria-label="收起侧栏" title="收起侧栏"></button>
+      </div>
+      <div class="brand-sub">云端 AI 创作工作台</div>
+      <nav class="nav" id="nav" aria-label="功能键"></nav>
+      <div class="sidebar-foot">
+        <span class="health-dot" id="healthDot" aria-hidden="true"></span>
+        <span id="healthText">服务状态：检测中…</span>
+        <button type="button" class="tool-btn device-toggle" id="deviceToggle" data-icon="device" aria-label="手机/电脑布局切换" title="手机/电脑布局切换"></button>
+        <button type="button" class="tool-btn settings-gear" id="settingsGear" data-view="settings" data-icon="settings" aria-label="设置" title="设置"></button>
+      </div>
+    </aside>
+
+    <!-- 遮罩：窄屏抽屉打开时点击关闭 -->
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- 主区 -->
+    <div class="main" id="main" tabindex="-1">
+      <header class="toolbar">
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" data-icon="menu" aria-label="展开侧栏" aria-controls="sidebar" aria-expanded="false" title="展开侧栏"></button>
+        <h1 class="toolbar-title" id="viewTitle">作品</h1>
+        <div class="toolbar-spacer"></div>
+        <div class="search-wrap" id="searchWrap">
+          <label class="sr-only" for="searchInput">搜索作品</label>
+          <span class="search-icon" data-icon="search" aria-hidden="true"></span>
+          <input type="search" id="searchInput" class="search-input" placeholder="搜索作品…" aria-label="搜索作品" autocomplete="off">
+        </div>
+        <button type="button" class="tool-btn" id="langToggle" aria-label="切换语言" title="切换语言">中文</button>
+        <button type="button" class="tool-btn" id="themeToggle" data-icon="sun" aria-label="切换主题" title="切换主题"></button>
+        <button type="button" class="tool-btn" id="refreshBtn" data-icon="refresh" aria-label="刷新当前页" title="刷新当前页"></button>
+        <button type="button" class="tool-btn" id="aboutBtn" aria-label="关于与帮助" title="关于与帮助">关于</button>
+      </header>
+
+      <div class="workspace" id="workspace">
+        <section class="list-pane" id="listPane" aria-label="列表区" aria-live="polite">
+          <!-- 列表内容由 app.js 渲染 -->
+        </section>
+        <section class="detail-pane" id="detailPane" aria-label="详情区" aria-live="polite">
+          <div class="detail-empty">选择左侧列表中的一项查看详情</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 灯箱：图库放大预览，支持 wheel + touch(pinch/pan) -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="图片预览">
+    <div class="lb-bar">
+      <span class="lb-title" id="lbTitle">图片预览</span>
+      <button type="button" class="lb-btn lb-close" id="lbClose" data-icon="close" aria-label="关闭预览" title="关闭预览"></button>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <img class="lb-img" id="lbImg" alt="预览图" draggable="false">
+      <video class="lb-video" id="lbVideo" controls playsinline preload="metadata" hidden></video>
+    </div>
+    <div class="lb-foot">
+      <button type="button" class="lb-btn lb-nav" id="lbPrev" aria-label="上一张" title="上一张（左方向键）"><span data-icon="chevron-left"></span>上一张</button>
+      <span class="lb-info" id="lbInfo"></span>
+      <button type="button" class="lb-btn lb-nav" id="lbNext" aria-label="下一张" title="下一张（右方向键）">下一张<span data-icon="chevron-right"></span></button>
+    </div>
+    <div class="lb-actions">
+      <div class="lb-primary-actions" role="group" aria-label="作品审核操作">
+        <button type="button" class="lb-btn lb-key" id="lbCopyPrompt" disabled>复制提示词</button>
+        <button type="button" class="lb-btn lb-key lb-review" id="lbApprove" disabled><span data-icon="check"></span>合格</button>
+        <button type="button" class="lb-btn lb-key lb-review" id="lbReject" disabled><span data-icon="alert"></span>不合格</button>
+        <button type="button" class="lb-btn lb-key lb-danger" id="lbDelete" disabled><span data-icon="trash"></span>删除</button>
+      </div>
+      <div class="lb-secondary-actions" aria-label="其他操作">
+        <a class="lb-btn lb-key" id="lbDownload" href="#" download><span data-icon="download"></span>下载</a>
+        <span class="lb-group" role="group" aria-label="标记作品">
+          <button type="button" class="lb-btn" id="lbFav" aria-pressed="false" disabled><span data-icon="plus"></span><span class="lb-btn-label">收藏</span></button>
+          <button type="button" class="lb-btn" id="lbSelected" aria-pressed="false" disabled><span data-icon="check"></span><span class="lb-btn-label">选定</span></button>
+        </span>
+        <span class="lb-group" role="group" aria-label="执行操作">
+          <label class="lb-count-label" for="lbVariantsCount" disabled>数量</label>
+          <input class="lb-count-input" id="lbVariantsCount" type="number" min="1" max="20" value="4" inputmode="numeric" aria-label="再生成数量" disabled>
+          <button type="button" class="lb-btn" id="lbGenerateVariants" disabled>再生成几张</button>
+          <input class="lb-adjust-input" id="lbAdjustText" type="text" maxlength="500" placeholder="想怎么微调？用大白话描述" aria-label="作品微调要求" disabled>
+          <button type="button" class="lb-btn" id="lbAdjust" disabled>按要求微调</button>
+          <button type="button" class="lb-btn" id="lbRecycle" disabled><span data-icon="trash"></span>移入回收站</button>
+          <button type="button" class="lb-btn" id="lbRestore" hidden disabled><span data-icon="restore"></span>恢复</button>
+        </span>
+      </div>
+      <span class="lb-action-status" id="lbActionStatus" role="status" aria-live="polite"></span>
+      <button type="button" class="lb-btn lb-status-retry" id="lbStatusRetry" hidden>再试一次</button>
+      <span class="lb-meta" id="lbMeta"></span>
+    </div>
+    <details class="lb-prompt-details">
+      <summary>作品提示词</summary>
+      <pre id="lbPrompt" class="lb-prompt"></pre>
+    </details>
+    <div class="lb-hint">滚轮缩放 · 触屏双指捏合 / 单指拖动 · 左右方向键切换 · Esc 关闭</div>
+  </div>
+
+  <script src="function-keys.js"></script>
+  <script src="app.js"></script>
+  <script src="capability-packages.js"></script>
+  <script src="director-canvas.js"></script>
+  <script src="portfolio-tree.js"></script>
+  <script src="workspace-layouts.js"></script>
+  <script src="plugin-views.js"></script>
+  <script src="/cgw-about.js"></script>
+</body>
+</html>

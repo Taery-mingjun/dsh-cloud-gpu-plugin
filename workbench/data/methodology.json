@@ -1,0 +1,221 @@
+[
+  {
+    "id": "EB-001",
+    "title": "先定义可验收的完成标准",
+    "symptom": "任务反复修改，完成时仍无法判断是否真正交付",
+    "root_cause": "目标只有方向性描述，没有可观察的完成条件和失败边界",
+    "probe": "逐项检查目标、输入、输出、验收条件、失败条件是否可验证",
+    "fix": "开始执行前写明验收清单；每项绑定可复现证据，未满足项保持未完成",
+    "tags": [
+      "任务拆解",
+      "验收标准",
+      "交付管理"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-002",
+    "title": "证据状态必须区分通过失败和未知",
+    "symptom": "系统把未验证的外部状态显示为成功，或把暂时不可测当作失败",
+    "root_cause": "缺少统一证据状态，推测、用户声明和实际回读混在一起",
+    "probe": "检查结果是否有来源、时间、判据和可复现回读",
+    "fix": "统一使用 PASS、FAIL、UNKNOWN；只有独立验证满足判据才记 PASS，缺证据记 UNKNOWN",
+    "tags": [
+      "证据管理",
+      "状态机",
+      "质量门禁"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-003",
+    "title": "按单一职责拆分可替换功能",
+    "symptom": "修改一个平台或功能时牵连多个模块，回归范围不断扩大",
+    "root_cause": "模块职责混杂，平台差异、业务规则和界面状态耦合",
+    "probe": "检查模块是否有单一输入输出契约，替换实现是否需要改调用方",
+    "fix": "按单一职责拆分模块；通过稳定接口注入实现，默认实现缺失时返回明确 UNKNOWN",
+    "tags": [
+      "模块化",
+      "低耦合",
+      "可插拔"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-004",
+    "title": "先定接口契约再并行实现",
+    "symptom": "前后端或多个模块各自完成后无法对接",
+    "root_cause": "字段、错误语义、权限和版本兼容规则没有共同定义",
+    "probe": "逐项比对请求响应 schema、必填字段、错误码、权限和版本",
+    "fix": "先定义并测试契约，再分别实现生产者和消费者；契约变更必须升级版本并保留兼容策略",
+    "tags": [
+      "接口协议",
+      "前后端协作",
+      "版本管理"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-005",
+    "title": "关键状态只保留一个可信来源",
+    "symptom": "界面、缓存、配置文件和后端对同一状态给出不同结果",
+    "root_cause": "同一业务状态被多处独立写入，缺少单一事实来源",
+    "probe": "追踪状态的读取与写入路径，确认是否存在多个可写副本",
+    "fix": "指定唯一权威存储；其他位置只缓存或投影，并定义失效和回读规则",
+    "tags": [
+      "单一事实来源",
+      "状态一致性",
+      "数据管理"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-006",
+    "title": "小批量变更并保留可回滚点",
+    "symptom": "一次改动范围过大，出现故障后无法定位或安全撤销",
+    "root_cause": "多个无关变更混在同一提交，缺少阶段性验证",
+    "probe": "检查提交是否包含多个独立目标，是否有变更前基线和回滚路径",
+    "fix": "每批只处理一个明确问题；先跑针对性测试，再跑回归，失败即回滚，不把未验证改动带入下一批",
+    "tags": [
+      "变更控制",
+      "回滚",
+      "工程效率"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-007",
+    "title": "每个缺陷都配正反回归夹具",
+    "symptom": "修复后原问题消失，却引入相邻功能回归",
+    "root_cause": "测试只覆盖成功路径，无法证明拒绝条件和失败边界",
+    "probe": "检查缺陷是否同时具备有效输入、无效输入、边界输入和回归断言",
+    "fix": "为每个缺陷增加能通过的正夹具和必须失败的反夹具；再运行相关模块及全量回归",
+    "tags": [
+      "测试驱动",
+      "正反夹具",
+      "回归测试"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-008",
+    "title": "用看板管理依赖风险和在制品",
+    "symptom": "任务很多但交付停滞，阻塞项被新任务掩盖",
+    "root_cause": "没有明确负责人、依赖关系、验收条件和在制品上限",
+    "probe": "检查每项任务是否有状态、优先级、依赖、阻塞原因和完成证据",
+    "fix": "维护待办、进行中、阻塞、验收、完成状态；限制并行在制品，先解除阻塞和高风险依赖",
+    "tags": [
+      "项目管理",
+      "看板",
+      "依赖管理",
+      "风险管理"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-009",
+    "title": "复利只沉淀经过验证的可复用经验",
+    "symptom": "经验库持续膨胀，却无法提高后续任务成功率",
+    "root_cause": "未经验证的猜测、重复记录和一次性上下文被直接当成知识",
+    "probe": "检查经验是否有明确症状、根因、探针、修法、证据等级和去重指纹",
+    "fix": "真实任务产生候选经验；隔离暂存、去重、验证和回归后再批准入库；按复用效果持续修订",
+    "tags": [
+      "复利机制",
+      "知识沉淀",
+      "经验验证",
+      "去重"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-010",
+    "title": "AI 自动执行与人工决策明确分权",
+    "symptom": "自动化越权执行，或需要自动化的步骤频繁要求用户手工处理",
+    "root_cause": "没有按风险、授权和不可逆程度定义自动执行边界",
+    "probe": "检查动作是否涉及付费、授权、删除、发布或最终质量裁决",
+    "fix": "低风险可逆步骤由 AI 自动执行；高风险和不可逆动作要求明确授权；作品合格与否由用户最终决定",
+    "tags": [
+      "AI自动化",
+      "人工介入",
+      "权限边界"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-011",
+    "title": "默认只收集完成任务所需的最少数据",
+    "symptom": "功能只需要少量指标，却保存了项目正文、凭据或无关用户数据",
+    "root_cause": "采集字段没有白名单，隐私数据和业务指标没有隔离",
+    "probe": "逐字段确认用途、必要性、保存位置、授权和删除方式",
+    "fix": "采用严格字段白名单和默认拒绝；用户贡献逐项授权；敏感内容本地隔离，上传前预览和脱敏",
+    "tags": [
+      "数据最小化",
+      "隐私保护",
+      "明确授权"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  },
+  {
+    "id": "EB-012",
+    "title": "发布前执行干净环境端到端验收",
+    "symptom": "开发环境运行正常，用户首次安装却无法启动或完成核心流程",
+    "root_cause": "只验证开发者环境和单元测试，没有验证真实安装、启动、更新和卸载路径",
+    "probe": "在干净系统检查安装依赖、数据目录、启动、核心流程、日志、更新和卸载",
+    "fix": "从干净环境安装正式构建产物；完成核心流程并检查数据持久化、错误恢复和卸载残留后再发布",
+    "tags": [
+      "发布验收",
+      "干净环境",
+      "端到端测试",
+      "安装包"
+    ],
+    "source": "PRODUCT_DEFAULT",
+    "origin": "workbench-core-methods",
+    "evidence_grade": "B",
+    "evidence_status": "GENERAL_METHOD",
+    "knowledge_type": "methodology"
+  }
+]

@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloud-gpu-workbench.invalid/contracts/gpu-ranking-entry.schema.v1.json",
+  "title": "Moderated GPU Ranking Entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ranking_id",
+    "task_type",
+    "quality_tier",
+    "gpu_id",
+    "model_ref",
+    "workflow_ref",
+    "quality_gate",
+    "usable_outputs",
+    "total_cost",
+    "currency",
+    "cost_per_usable_output",
+    "evidence_status",
+    "moderation_status",
+    "ranking_eligible"
+  ],
+  "properties": {
+    "ranking_id": {
+      "type": "string"
+    },
+    "task_type": {
+      "enum": [
+        "image",
+        "video",
+        "audio",
+        "3d",
+        "other"
+      ]
+    },
+    "quality_tier": {
+      "enum": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ]
+    },
+    "gpu_id": {
+      "type": "string"
+    },
+    "model_ref": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "workflow_ref": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "quality_gate": {
+      "type": "object",
+      "required": [
+        "passed",
+        "profile"
+      ],
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "profile": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "usable_outputs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_cost": {
+      "type": "number",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "cost_per_usable_output": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "evidence_status": {
+      "enum": [
+        "MEASURED",
+        "PUBLIC_COLLECTED"
+      ]
+    },
+    "moderation_status": {
+      "enum": [
+        "PENDING_REVIEW",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "ranking_eligible": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "quality_gate": {
+            "properties": {
+              "passed": {
+                "const": true
+              }
+            },
+            "required": [
+              "passed"
+            ]
+          },
+          "usable_outputs": {
+            "minimum": 1
+          },
+          "moderation_status": {
+            "const": "APPROVED"
+          }
+        },
+        "required": [
+          "quality_gate",
+          "usable_outputs",
+          "moderation_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "ranking_eligible": {
+            "const": true
+          },
+          "cost_per_usable_output": {
+            "type": "number"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "ranking_eligible": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

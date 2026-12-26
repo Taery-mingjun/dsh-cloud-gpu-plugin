@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloud-gpu-workbench.invalid/contracts/package.schema.v0.1.json",
+  "title": "Cloud GPU Workbench Unified Package Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "package_id",
+    "package_type",
+    "version",
+    "compatibility",
+    "publisher",
+    "permissions",
+    "integrity",
+    "payload"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "0.1"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "package_type": {
+      "enum": [
+        "plugin",
+        "capability",
+        "creative_asset",
+        "data"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compatibility": {
+      "type": "object",
+      "required": [
+        "contract_api"
+      ],
+      "properties": {
+        "contract_api": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workbench": {
+          "type": "string"
+        },
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "publisher": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "display_name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.:-]{1,127}$"
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "files"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "algorithm",
+        "key_id",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "plugin"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "entry",
+              "files"
+            ],
+            "properties": {
+              "runtime": {
+                "enum": [
+                  "node",
+                  "python",
+                  "wasm"
+                ]
+              },
+              "entry": {
+                "type": "string",
+                "minLength": 1
+              },
+              "files": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "package_id",
+                    "version"
+                  ],
+                  "properties": {
+                    "package_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "capability"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "anyOf": [
+              {
+                "required": [
+                  "capabilities"
+                ],
+                "properties": {
+                  "capabilities": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "title"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "inputs": {
+                          "type": "array"
+                        },
+                        "outputs": {
+                          "type": "array"
+                        },
+                        "workflow": {
+                          "type": "array"
+                        },
+                        "acceptance": {
+                          "type": "array"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              },
+              {
+                "required": [
+                  "schema_version",
+                  "workflow",
+                  "parameter_template",
+                  "quality_acceptance",
+                  "privacy"
+                ],
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "workflow": {
+                    "type": "array",
+                    "minItems": 1
+                  },
+                  "parameter_template": {
+                    "type": "object",
+                    "minProperties": 1
+                  },
+                  "quality_acceptance": {
+                    "type": "array",
+                    "minItems": 1
+                  },
+                  "privacy": {
+                    "type": "object"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "capabilities": {
+                "type": "array"
+              },
+              "templates": {
+                "type": "array"
+              },
+              "constraints": {
+                "type": "array"
+              },
+              "schema_version": {
+                "type": "integer"
+              },
+              "workflow": {
+                "type": "array"
+              },
+              "parameter_template": {
+                "type": "object"
+              },
+              "quality_acceptance": {
+                "type": "array"
+              },
+              "privacy": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "creative_asset"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "assets"
+            ],
+            "properties": {
+              "assets": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "https://cloud-gpu-workbench.invalid/contracts/creative-asset.schema.v1.json"
+                }
+              },
+              "project_ref": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "models": {
+                "type": "array"
+              },
+              "workflow": {
+                "type": "object"
+              },
+              "execution": {
+                "type": "object"
+              },
+              "evidence": {
+                "type": "array"
+              },
+              "authorization": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "package_type": {
+            "const": "data"
+          }
+        },
+        "required": [
+          "package_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "oneOf": [
+              {
+                "required": [
+                  "dataset_id",
+                  "schema_version",
+                  "records"
+                ],
+                "properties": {
+                  "dataset_id": {
+                    "type": "string"
+                  },
+                  "schema_version": {
+                    "type": "string"
+                  },
+                  "source_status": {
+                    "enum": [
+                      "measured",
+                      "public_collected",
+                      "mixed",
+                      "unknown"
+                    ]
+                  },
+                  "records": {
+                    "type": "array"
+                  },
+                  "source": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "array"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "measurement"
+                ],
+                "properties": {
+                  "measurement": {
+                    "type": "object"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "measurements"
+                ],
+                "properties": {
+                  "measurements": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "$ref": "https://cloud-gpu-workbench.invalid/contracts/model-matrix.schema.v2.json"
+              },
+              {
+                "required": [
+                  "ranking_dataset_id",
+                  "schema_version",
+                  "rankings"
+                ],
+                "properties": {
+                  "ranking_dataset_id": {
+                    "type": "string"
+                  },
+                  "schema_version": {
+                    "const": "1.0"
+                  },
+                  "rankings": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "https://cloud-gpu-workbench.invalid/contracts/gpu-ranking-entry.schema.v1.json"
+                    }
+                  }
+                }
+              }
+            ],
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  ]
+}
