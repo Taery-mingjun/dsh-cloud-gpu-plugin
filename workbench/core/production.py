@@ -143,7 +143,7 @@ def _positive_finite_number(value):
         return False
 
 
-def _gate(stage_id, artifact, evidence):
+def _gate(stage_id, artifact, evidence, human_verified_by_server=False):
     missing = []
     if not isinstance(artifact, dict):
         return {"status": "FAIL", "missing": ["artifact must be an object"]}
@@ -191,8 +191,8 @@ def _gate(stage_id, artifact, evidence):
     elif stage_id == "07":
         need("character_cards")
         need("scene_grids")
-        if evidence.get("human_verified") is not True:
-            missing.append("human_verified identity check")
+        if human_verified_by_server is not True:
+            missing.append("authenticated human identity verification required")
     elif stage_id == "08":
         need("performance_cards")
         need("voice_locks")
@@ -235,7 +235,7 @@ def get_workflow(project_id):
     return project["workflow"]
 
 
-def submit_stage(project_id, stage_id, artifact, evidence=None):
+def submit_stage(project_id, stage_id, artifact, evidence=None, _trusted_human=False):
     evidence = evidence or {}
     if not isinstance(evidence, dict):
         raise ProductionError("evidence must be an object")
@@ -249,12 +249,17 @@ def submit_stage(project_id, stage_id, artifact, evidence=None):
             raise ProductionError("stage is locked")
         effective_artifact = copy.deepcopy(artifact)
         effective_evidence = copy.deepcopy(evidence)
+        # Never trust a caller-supplied human_verified flag. This value is
+        # overwritten from the server-authenticated caller context.
+        if str(stage_id) == "07":
+            effective_evidence["human_verified"] = (_trusted_human is True)
         if str(stage_id) == "09" and isinstance(effective_artifact, dict):
             episode_id = effective_artifact.get("episode_id")
             episode = project.get("episodes", {}).get(str(episode_id))
             effective_artifact["shots"] = copy.deepcopy((episode or {}).get("shots") or [])
             effective_evidence["continuity_status"] = _continuity_check_project(project, episode_id)["status"]
-        gate = _gate(str(stage_id), effective_artifact, effective_evidence)
+        gate = _gate(str(stage_id), effective_artifact, effective_evidence,
+                     human_verified_by_server=(_trusted_human is True))
         version = {"version": len(stage["versions"]) + 1, "artifact": copy.deepcopy(effective_artifact),
                    "evidence": copy.deepcopy(effective_evidence), "gate": gate, "submitted_at": _now()}
         stage["versions"] = (stage.get("versions") or [])[-(MAX_VERSIONS - 1):] + [version]
@@ -289,7 +294,27 @@ def _advance_workflow(workflow):
 def advance_stage(project_id):
     def change(state):
         project = _project(state, project_id)
-        result = _advance_workflow(project["workflow"])
+        workflow = project["workflow"]
+        current_id = workflow.get("current")
+        if current_id == "09":
+            # Recompute mutable continuity evidence immediately before advance.
+            stage = _stage(workflow, current_id)
+            artifact = copy.deepcopy(stage.get("artifact") or {})
+            episode_id = artifact.get("episode_id") if isinstance(artifact, dict) else None
+            episode = project.get("episodes", {}).get(str(episode_id))
+            artifact["shots"] = copy.deepcopy((episode or {}).get("shots") or [])
+            evidence = copy.deepcopy(stage.get("evidence") or {})
+            continuity = _continuity_check_project(project, episode_id)
+            evidence["continuity_status"] = continuity["status"]
+            evidence["continuity_checked_at"] = _now()
+            gate = _gate("09", artifact, evidence)
+            stage["artifact"] = artifact
+            stage["evidence"] = evidence
+            stage["gate"] = gate
+            stage["status"] = "ready" if gate["status"] == "PASS" else "blocked"
+            if gate["status"] != "PASS":
+                raise ProductionError("continuity evidence is no longer PASS; resubmit stage 09")
+        result = _advance_workflow(workflow)
         project["updated_at"] = _now()
         _audit(state, "workflow.stage.advanced", project_id, result)
         return {"workflow": copy.deepcopy(project["workflow"]), **result}
@@ -810,7 +835,7 @@ def execute_stitch(project_id, episode_id, fps=24):
                                  "render_key": render_key, "plan": plan}, "error": ""}
 
 
-def dispatch(cmd, args):
+def dispatch(cmd, args, _caller="agent"):
     if cmd == "production.project.create":
         return {"ok": True, "data": create_project(args.get("project_id"), args.get("name")), "error": ""}
     if cmd == "production.project.get":
@@ -819,7 +844,8 @@ def dispatch(cmd, args):
         return {"ok": True, "data": {"workflow": get_workflow(args.get("project_id"))}, "error": ""}
     if cmd == "production.workflow.submit":
         result = submit_stage(args.get("project_id"), args.get("stage_id"),
-                              args.get("artifact"), args.get("evidence"))
+                              args.get("artifact"), args.get("evidence"),
+                              _trusted_human=(_caller == "webui"))
         return {"ok": True, "data": result, "error": ""}
     if cmd == "production.workflow.advance":
         return {"ok": True, "data": advance_stage(args.get("project_id")), "error": ""}
