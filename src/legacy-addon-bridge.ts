@@ -37,7 +37,7 @@ export function convertLegacyAddonToEnvelope(input: LegacyAddonInput, options: L
     if (!item || typeof item.name !== 'string' || !['skill','prompt','recipe'].includes(item.kind)) throw new Error('Unsupported legacy asset entry')
     const paths = Array.isArray(item.files) ? item.files.map(safePath) : []
     if (!paths.length || paths.some((path:string) => !declared.has(path))) throw new Error('Legacy asset references undeclared files: ' + item.name)
-    return { entry_id:item.name, kind:item.kind, entry:item.entry ? safePath(item.entry) : paths[0], files:paths }
+    return { asset_id:(String(manifest.name ?? 'legacy.addon') + '.' + item.kind + '.' + item.name).toLowerCase().replace(/[^a-z0-9._-]+/g,'-'), entry_id:item.name, kind:item.kind, asset_kind:item.kind === 'prompt' ? 'prompt' : item.kind === 'recipe' ? 'workflow' : 'capability', entry:item.entry ? safePath(item.entry) : paths[0], files:paths, content_sha256:Object.fromEntries(paths.map((path:string) => [path, declared.get(path)])), visibility:'private', authorization_status:'OWNER_REVIEW_REQUIRED' }
   })
   const seen = new Set<string>()
   const workflow = pipeline.stages.map((stage:any,index:number) => {
