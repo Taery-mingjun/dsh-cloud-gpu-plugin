@@ -19,7 +19,7 @@ export const Config = Schema.object({
   pythonExecutable: Schema.string().default(''),
 })
 
-type AgentToolEnvelope<T> = { ok: true; data: T; error: ''; code: 'OK'; request_id: string; protocol_version: 1 } | { ok: false; data: { status: 'UNKNOWN'; retryable: boolean; remediation: string }; error: string; code: string; request_id: string; protocol_version: 1 }
+type AgentToolEnvelope<T> = { ok: true; data: T; error: ''; code: 'OK'; request_id: string; protocol_version: 1 } | { ok: false; data: { status: 'UNKNOWN' | 'NOT_READY' | 'TIMEOUT' | 'FORBIDDEN'; retryable: boolean; remediation: string }; error: string; code: string; request_id: string; protocol_version: 1 }
 
 async function safeAgentCall<T>(operation: () => Promise<T>): Promise<AgentToolEnvelope<T>> {
   const request_id = randomUUID()
@@ -31,7 +31,7 @@ async function safeAgentCall<T>(operation: () => Promise<T>): Promise<AgentToolE
     return {
       ok: false,
       data: {
-        status: 'UNKNOWN',
+        status: known && error.code === 'NOT_READY' ? 'NOT_READY' : known && error.code === 'UPSTREAM_TIMEOUT' ? 'TIMEOUT' : known && error.code === 'FORBIDDEN' ? 'FORBIDDEN' : 'UNKNOWN',
         retryable: known ? error.retryable : true,
         remediation: known ? error.remediation : 'Confirm the local Workbench service is ready and retry; do not expose environment details or stack traces.'
       },
