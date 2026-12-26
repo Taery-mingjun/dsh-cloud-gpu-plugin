@@ -1,5 +1,5 @@
 export class WorkbenchClientError extends Error {
-  readonly status: 'UNKNOWN' | 'NOT_READY' | 'TIMEOUT' | 'FORBIDDEN' = 'UNKNOWN'
+  readonly status: 'UNKNOWN' | 'NOT_READY' | 'TIMEOUT' | 'FORBIDDEN' | 'LOGIN_REQUIRED' = 'UNKNOWN'
   constructor(readonly code: string, message: string, readonly remediation: string, readonly retryable: boolean, readonly httpStatus?: number) {
     super(message)
     this.name = 'WorkbenchClientError'
@@ -10,6 +10,7 @@ const SENSITIVE_RESPONSE_KEY = /(?:password|passwd|secret|token|authorization|ap
 
 function redactSensitiveResponse(value: unknown, depth = 0): unknown {
   if (depth > 32) throw new WorkbenchClientError('RESPONSE_SHAPE_INVALID', 'Workbench response nesting limit exceeded', 'Reduce the response depth and retry the read-only request.', false)
+  if (typeof value === 'string') return value.replace(/(?:[A-Za-z]:\\\\[^\\s"']+|\\\\\\\\[^\\s"']+|\\/(?:home|Users|mnt|var|tmp|opt)\\/[^\\s"']+)/g, '[LOCAL_PATH_REDACTED]')
   if (Array.isArray(value)) return value.map(item => redactSensitiveResponse(item, depth + 1))
   if (value && typeof value === 'object') {
     const result: Record<string, unknown> = {}
@@ -91,7 +92,7 @@ export class WorkbenchClient {
     const timer = setTimeout(() => controller.abort(), this.timeoutMs)
     try {
       const response = await fetch(target.toString(), { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
-      if (!response.ok) throw new WorkbenchClientError(response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : response.status === 413 ? 'PAYLOAD_TOO_LARGE' : response.status === 503 ? 'SERVICE_UNAVAILABLE' : response.status === 404 ? 'NOT_READY' : 'HTTP_ERROR', `Workbench returned HTTP ${response.status} for ${path}`, 'Check local service state, optional subsystem configuration and request parameters.', response.status >= 500, response.status)
+      if (!response.ok) throw new WorkbenchClientError(response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : response.status === 413 ? 'PAYLOAD_TOO_LARGE' : response.status === 503 ? 'SERVICE_UNAVAILABLE' : response.status === 404 ? 'NOT_READY' : 'HTTP_ERROR', `Workbench returned HTTP ${response.status} for ${path}`, response.status === 401 ? 'The local Workbench login session has expired. Sign in once, then retry; no other confirmation is required.' : 'Check local service state, optional subsystem configuration and request parameters.', response.status >= 500, response.status)
       const body: unknown = await response.json()
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(`Invalid JSON object from ${path}`)
       return redactSensitiveResponse(body) as T
