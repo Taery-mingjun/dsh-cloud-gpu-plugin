@@ -1268,6 +1268,7 @@
                   "NOT_READY",
                   "TIMEOUT",
                   "FORBIDDEN",
+                  "LOGIN_REQUIRED",
                   "UNKNOWN"
                 ]
               },
