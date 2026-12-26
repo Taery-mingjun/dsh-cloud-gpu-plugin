@@ -72,7 +72,7 @@ for (const relative of coreFiles) {
   } else if (relative === "manifest.py") {
     const anchor = "    ])\n    return ops";
     if (content.split(anchor).length !== 2) throw new Error("manifest.py overlay anchor changed");
-    content = content.replace(anchor, overlays["manifest.py"].trimEnd() + "\n" + anchor);
+    content = content.replace(anchor, "\n" + overlays["manifest.py"].trimEnd() + "\n" + anchor);
   } else if (relative === "permissions.py") {
     const anchor = '    "settings.layout.reset": "write",\n}';
     if (content.split(anchor).length !== 2) throw new Error("permissions.py overlay anchor changed");
