@@ -61,14 +61,18 @@ const READ_PATHS = new Set([
 ])
 
 export class WorkbenchClient {
-  private readonly baseUrl: string
+  private baseUrl: string
   constructor(baseUrl: string, private readonly timeoutMs: number) {
+    this.baseUrl = WorkbenchClient.normalizeBaseUrl(baseUrl)
+    if (!Number.isFinite(timeoutMs) || timeoutMs < 500 || timeoutMs > 30000) throw new Error('Invalid Workbench timeout')
+  }
+  private static normalizeBaseUrl(baseUrl: string): string {
     const parsed = new URL(baseUrl)
     if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Workbench URL must use HTTP(S)')
     if (!['127.0.0.1', 'localhost', '::1'].includes(parsed.hostname.toLowerCase())) throw new Error('Only loopback Workbench URLs are allowed')
-    if (!Number.isFinite(timeoutMs) || timeoutMs < 500 || timeoutMs > 30000) throw new Error('Invalid Workbench timeout')
-    this.baseUrl = parsed.href.endsWith('/') ? parsed.href.slice(0, -1) : parsed.href
+    return parsed.href.endsWith('/') ? parsed.href.slice(0, -1) : parsed.href
   }
+  setBaseUrl(baseUrl: string): void { this.baseUrl = WorkbenchClient.normalizeBaseUrl(baseUrl) }
   async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
     if (!path.startsWith('/api/') || path.startsWith('//') || path.includes('\\') || /%(?:2e|2f|5c)/i.test(path) || path.split(/[/?#]/).some(part => part === '.' || part === '..')) {
       throw new WorkbenchClientError('BAD_REQUEST', 'Workbench path rejected before URL normalization', 'Use only a registered fixed API path; encoded separators and traversal segments are forbidden.', false)
