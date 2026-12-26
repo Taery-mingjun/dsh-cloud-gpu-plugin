@@ -95,6 +95,6 @@ assert.match(loader, /MAX_PACKAGE_FILES/)
 assert.match(loader, /MAX_PACKAGE_FILE_BYTES/)
 assert.match(loader, /MAX_PACKAGE_TOTAL_BYTES/)
 assert.match(loader, /safeRelativePath/)
-assert.doesNotMatch(pkg.dependencies ?? {}, /adm-zip/)
+assert.equal(Object.hasOwn(pkg.dependencies ?? {}, 'adm-zip'), false, 'ZIP extraction is not part of the JSON envelope loader')
 
 console.log('PASS: Workbench plugin package contract and safety invariants')
