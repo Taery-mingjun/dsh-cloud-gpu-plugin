@@ -1,0 +1,37 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { WorkbenchClient } from '../lib/index.js'
+
+test('redacts credential-like response fields recursively', async () => {
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'content-type': 'application/json' })
+    response.end(JSON.stringify({ ok: true, data: { project: 'demo', access_token: 'private', nested: { api_key: 'private', count: 2 } } }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const address = server.address()
+    const client = new WorkbenchClient('http://127.0.0.1:' + address.port, 2000)
+    const value = await client.getJson('/api/health')
+    assert.equal(value.data.access_token, '[REDACTED]')
+    assert.equal(value.data.nested.api_key, '[REDACTED]')
+    assert.equal(value.data.nested.count, 2)
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+})
+
+test('rejects non-loopback targets and non-allowlisted paths', async () => {
+  assert.throws(() => new WorkbenchClient('http://192.0.2.1:8199', 2000), /Only loopback/)
+  const client = new WorkbenchClient('http://127.0.0.1:8199', 2000)
+  await assert.rejects(client.getJson('/api/op'), error => error.code === 'FORBIDDEN')
+})
+
+test('classifies an unavailable local service as NOT_READY', async () => {
+  const probe = createServer()
+  await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve))
+  const port = probe.address().port
+  await new Promise(resolve => probe.close(resolve))
+  const client = new WorkbenchClient('http://127.0.0.1:' + port, 1000)
+  await assert.rejects(client.getJson('/api/health'), error => error.code === 'NOT_READY')
+})
