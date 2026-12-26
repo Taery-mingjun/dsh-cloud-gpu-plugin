@@ -45,20 +45,21 @@ class ProductionInvariantTests(unittest.TestCase):
                 self.assertEqual(result["status"], "FAIL")
                 self.assertIn("target_duration_seconds", result["missing"])
 
-    def test_stage_seven_human_gate_cannot_be_satisfied_by_truthy_non_boolean(self):
-        for value in [1, "true", "PASS", None, False]:
+    def test_stage_seven_ignores_all_client_supplied_human_verified_values(self):
+        for value in [True, 1, "true", "PASS", None, False]:
             with self.subTest(human_verified=value):
                 result = _gate("07", {
                     "character_cards": ["character-1"],
                     "scene_grids": ["scene-1"],
                 }, {"human_verified": value})
                 self.assertEqual(result["status"], "FAIL")
-                self.assertIn("human_verified identity check", result["missing"])
+                self.assertIn("authenticated human identity verification required", result["missing"])
 
+    def test_stage_seven_accepts_only_server_authenticated_human_verification(self):
         accepted = _gate("07", {
             "character_cards": ["character-1"],
             "scene_grids": ["scene-1"],
-        }, {"human_verified": True})
+        }, {"human_verified": True}, human_verified_by_server=True)
         self.assertEqual(accepted["status"], "PASS")
 
 
