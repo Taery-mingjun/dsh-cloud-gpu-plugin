@@ -5,7 +5,7 @@ from core.production import _gate
 
 class ProductionInvariantTests(unittest.TestCase):
     def test_stage_four_rejects_boolean_and_non_finite_durations(self):
-        invalid_values = [True, False, float("nan"), float("inf"), float("-inf"), 0, -1]
+        invalid_values = [True, False, float("nan"), float("inf"), float("-inf"), 10 ** 10000, 0, -1]
         for value in invalid_values:
             with self.subTest(duration=value):
                 result = _gate("04", {
