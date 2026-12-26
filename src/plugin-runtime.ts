@@ -33,6 +33,10 @@ function buildPluginEnvironment(pluginId:string, declared:Record<string,string> 
  env.PYTHONIOENCODING='utf-8'
  return env
 }
+function resolvePluginExecutable(command:string):string {
+ if(!['python','python3','python.exe','python3.exe'].includes(command.toLowerCase())) return command
+ return process.env.CGW_PYTHON?.trim() || (process.platform==='win32'?'python':'python3')
+}
 function terminateProcessTree(child:ChildProcessWithoutNullStreams):void {
  if(!child.pid) { child.kill(); return }
  if(process.platform==='win32') {
@@ -62,7 +66,7 @@ export class PluginProcessHost {
   if(!same){if(!await this.options.requestApproval({pluginId,name:mf.name,command:mf.command,permissions:mf.permissions,manifestHash:digest}))throw new Error('Plugin execution was not approved');await this.options.approvalStore.approve(pluginId,{manifestHash:digest,permissions:[...mf.permissions],approvedAt:new Date().toISOString()})}
   const local=mf.command.startsWith('.')||mf.command.includes('/')||mf.command.includes('\\'),exe=resolve(folder,mf.command)
   if(local&&(!inside(folder,exe)||!inside(folder,await realpath(exe))))throw new Error('Plugin executable escaped its directory')
-  const child=spawn(local?exe:mf.command,mf.args??[],{cwd:folder,env:buildPluginEnvironment(pluginId,mf.env),stdio:['pipe','pipe','pipe'],windowsHide:true,detached:process.platform!=='win32'})
+  const child=spawn(local?exe:resolvePluginExecutable(mf.command),mf.args??[],{cwd:folder,env:buildPluginEnvironment(pluginId,mf.env),stdio:['pipe','pipe','pipe'],windowsHide:true,detached:process.platform!=='win32'})
   return this.invoke(child,pluginId,commandId,params)
  }
  private invoke(child:ChildProcessWithoutNullStreams,pluginId:string,commandId:string,params:unknown):Promise<unknown>{
