@@ -5,7 +5,8 @@ import { WorkbenchClient, type WorkbenchManifest } from './workbench-client.js'
 export { importPackage, listPackages } from './package-loader.js'
 export { validateWorkspaceConfig, validateActionBinding } from './workspace-config.js'
 export { PluginProcessHost, type PluginHostOptions, type PluginManifest, type PluginApproval } from './plugin-runtime.js'
-import { ensureWorkbench } from './runtime-manager.js'
+import { ensureWorkbench, stopWorkbench } from './runtime-manager.js'
+export { stopWorkbench } from './runtime-manager.js'
 
 export const name = 'dsh-cloud-gpu-plugin'
 export const inject = ['tools']
