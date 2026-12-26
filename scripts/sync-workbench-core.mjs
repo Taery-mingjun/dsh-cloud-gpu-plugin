@@ -97,6 +97,7 @@ for (const relative of webFiles) {
   if (relative.endsWith(".b64")) {
     const outputRelative = relative.slice(0, -4);
     const encoded = (await fs.readFile(path.join(sourceWeb, relative), "utf8")).replace(/\\s+/g, "");
+    const encodedBytes = Buffer.from(encoded, "utf8");
     const bytes = Buffer.from(encoded, "base64");
     if (!bytes.length || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
       throw new Error("Invalid base64 web asset: " + relative);
@@ -104,6 +105,10 @@ for (const relative of webFiles) {
     const existing = webFiles.includes(outputRelative)
       ? await fs.readFile(path.join(sourceWeb, outputRelative))
       : null;
+    // Some legacy .webp/.b64 pairs are byte-identical base64 text aliases;
+    // preserve their existing served file. Decode only when no binary alias
+    // exists (the bundled example PNG is the current case).
+    if (existing && existing.equals(encodedBytes)) continue;
     if (existing && !existing.equals(bytes)) throw new Error("Base64 and binary web assets disagree: " + relative);
     await write(path.join("web", outputRelative), bytes);
     decoded.add(outputRelative);
