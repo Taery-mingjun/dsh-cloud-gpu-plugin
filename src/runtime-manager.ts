@@ -114,6 +114,8 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
   }
   const occupied = await isPortOccupied(options.workbenchUrl)
   if (occupied) options.logger?.warn?.('[cloud-gpu-workbench] configured port is occupied; starting backend auto-port recovery')
+  const configured = new URL(options.workbenchUrl)
+  const initialPort = Number(configured.port || (configured.protocol === 'https:' ? 443 : 8199))
   const executable = options.pythonExecutable?.trim()
     || process.env.CGW_PYTHON
     || (process.platform === 'win32' ? 'python' : 'python3')
@@ -123,7 +125,7 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
-      env: runtimeEnvironment(Number(new URL(options.workbenchUrl).port || 8199)),
+      env: runtimeEnvironment(initialPort),
     })
     if (child.pid) startedWorkbenches.set(options.workbenchUrl, child.pid)
     child.once('error', error => {
@@ -136,12 +138,12 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
     options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + String(error))
     return 'UNKNOWN'
   }
-  const configured = new URL(options.workbenchUrl)
-  const initialPort = Number(configured.port || (configured.protocol === 'https:' ? 443 : 80))
   for (let attempt = 0; attempt < 101; attempt++) {
+    const candidatePort = initialPort + attempt
+    if (candidatePort > 65535) break
     await new Promise(resolveDelay => setTimeout(resolveDelay, 500))
     const candidate = new URL(options.workbenchUrl)
-    candidate.port = String(initialPort + attempt)
+    candidate.port = String(candidatePort)
     if (await isWorkbenchReady(candidate.href)) {
       options.onUrlResolved?.(candidate.href)
       options.logger?.info?.('[cloud-gpu-workbench] local service started and endpoint synchronized')
