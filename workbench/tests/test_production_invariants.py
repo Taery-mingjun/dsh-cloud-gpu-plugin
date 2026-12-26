@@ -1,4 +1,3 @@
-import math
 import unittest
 
 from core.production import _gate
