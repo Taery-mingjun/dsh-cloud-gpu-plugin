@@ -12,6 +12,42 @@ export interface RuntimeOptions {
 }
 
 const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../workbench')
+const startedWorkbenches = new Map<string, number>()
+const RUNTIME_ENV_KEYS = ['PATH','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','SYSTEMROOT','WINDIR','TEMP','TMP','TMPDIR','LANG','LC_ALL'] as const
+
+function runtimeEnvironment(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {}
+  for (const key of RUNTIME_ENV_KEYS) if (typeof process.env[key] === 'string') env[key] = process.env[key]
+  env.FORGE_USER_DIR = process.env.FORGE_USER_DIR?.trim() || resolveUserDataRoot()
+  env.FORGE_DATA_DIR = process.env.FORGE_DATA_DIR?.trim() ? resolve(process.env.FORGE_DATA_DIR) : join(resolveUserDataRoot(), 'data')
+  env.PYTHONUNBUFFERED = '1'
+  env.PYTHONIOENCODING = 'utf-8'
+  env.PYTHONUTF8 = '1'
+  return env
+}
+
+/** Stop only the process group started by this plugin instance. */
+export async function stopWorkbench(baseUrl: string): Promise<'STOPPED' | 'NOT_STARTED' | 'UNKNOWN'> {
+  const pid = startedWorkbenches.get(baseUrl)
+  if (!pid) return 'NOT_STARTED'
+  try {
+    if (process.platform === 'win32') {
+      await new Promise<void>((resolveDone, reject) => {
+        const killer = spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
+        killer.once('error', reject)
+        killer.once('exit', code => code === 0 ? resolveDone() : reject(new Error('taskkill failed')))
+      })
+    } else {
+      process.kill(-pid, 'SIGTERM')
+      await new Promise(resolveDelay => setTimeout(resolveDelay, 250))
+      try { process.kill(-pid, 'SIGKILL') } catch { /* process group already exited */ }
+    }
+    startedWorkbenches.delete(baseUrl)
+    return 'STOPPED'
+  } catch {
+    return 'UNKNOWN'
+  }
+}
 
 export function resolveUserDataRoot(platform = process.platform, env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
   if (env.FORGE_USER_DIR?.trim()) return resolve(env.FORGE_USER_DIR)
@@ -87,13 +123,14 @@ export async function ensureWorkbench(options: RuntimeOptions): Promise<'ALREADY
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
-      env: {
-        ...process.env,
-        FORGE_USER_DIR: process.env.FORGE_USER_DIR?.trim() || resolveUserDataRoot(),
-        FORGE_DATA_DIR: process.env.FORGE_DATA_DIR?.trim() ? resolve(process.env.FORGE_DATA_DIR) : join(resolveUserDataRoot(), 'data'),
-      },
+      env: runtimeEnvironment(),
     })
-    child.once('error', error => options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + error.message))
+    if (child.pid) startedWorkbenches.set(options.workbenchUrl, child.pid)
+    child.once('error', error => {
+      startedWorkbenches.delete(options.workbenchUrl)
+      options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + error.message)
+    })
+    child.once('exit', () => startedWorkbenches.delete(options.workbenchUrl))
     child.unref()
   } catch (error) {
     options.logger?.warn?.('[cloud-gpu-workbench] Python runtime start failed: ' + String(error))
