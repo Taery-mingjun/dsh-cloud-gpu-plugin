@@ -156,7 +156,6 @@ export async function importPackage(envelope: PackageEnvelope, options: ImportOp
     publisher: manifest.publisher.id,
     signature_verified: verification.signatureVerified,
     activation: manifest.package_type === 'plugin' ? 'QUARANTINED_MANUAL_REVIEW' : 'IMPORTED_AS_DATA',
-    path: target,
   }
 }
 
