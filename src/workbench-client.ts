@@ -55,7 +55,7 @@ export class WorkbenchClient {
     this.baseUrl = parsed.href.endsWith('/') ? parsed.href.slice(0, -1) : parsed.href
   }
   async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
-    if (!path.startsWith('/api/') || path.startsWith('//') || path.includes('\\\\') || /%(?:2e|2f|5c)/i.test(path) || path.split(/[/?#]/).some(part => part === '.' || part === '..')) {
+    if (!path.startsWith('/api/') || path.startsWith('//') || path.includes('\\') || /%(?:2e|2f|5c)/i.test(path) || path.split(/[/?#]/).some(part => part === '.' || part === '..')) {
       throw new WorkbenchClientError('BAD_REQUEST', 'Workbench path rejected before URL normalization', 'Use only a registered fixed API path; encoded separators and traversal segments are forbidden.', false)
     }
     const target = new URL(path, this.baseUrl)
