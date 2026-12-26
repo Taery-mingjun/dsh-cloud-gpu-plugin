@@ -120,6 +120,10 @@ const actualWeb = (await walkFiles(path.join(outputRoot, "web"))).map((file) => 
 const unexpectedWeb = actualWeb.filter((file) => !expectedWeb.has(file));
 if (unexpectedWeb.length) throw new Error("Unexpected unclassified plugin WebUI files: " + unexpectedWeb.join(", "));
 
+for (const relative of lock.approvedData) {
+  await write(path.join("data", relative.slice("data/".length)), await fs.readFile(path.join(sourceRoot, relative)));
+}
+
 for (const relative of [
   "assets/cloud-gpu-workbench-logo.png",
   "assets/forge.png",
