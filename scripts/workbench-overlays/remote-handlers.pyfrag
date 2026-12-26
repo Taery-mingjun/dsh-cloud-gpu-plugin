@@ -1,0 +1,36 @@
+# ---- Elio-inspired SSH/SFTP connector; identity and mutations require WebUI approval ----
+        if cmd.startswith("remote."):
+            try:
+                from core import remote as R
+                if cmd == "remote.target.list":
+                    return _ok(R.list_targets(include_connection_details=(trusted_caller == "webui")))
+                if cmd == "remote.target.register":
+                    return _ok(R.register_target(args.get("target"), human_approved=(trusted_caller == "webui")))
+                if cmd == "remote.command.execute":
+                    return _ok(R.execute_readonly(args.get("target_id"), args.get("command_id"),
+                                                   agent_call=(trusted_caller != "webui"),
+                                                   human_confirmed=(trusted_caller == "webui"),
+                                                   timeout=args.get("timeout", 20)))
+                if cmd == "remote.sftp.transfer":
+                    return _ok(R.sftp_transfer(args.get("target_id"), args.get("direction"),
+                                               args.get("remote_path"), args.get("local_path"),
+                                               human_confirmed=(trusted_caller == "webui"),
+                                               timeout=args.get("timeout", 120)))
+                if cmd == "remote.credential.status":
+                    from core import credential_vault as V
+                    return _ok(V.status())
+                if cmd == "remote.credential.store":
+                    from core import credential_vault as V
+                    return _ok(V.store(args.get("account_id"), args.get("project_id"),
+                                       args.get("target_id"), args.get("secret"),
+                                       human_confirmed=(trusted_caller == "webui")))
+                if cmd == "remote.credential.delete":
+                    from core import credential_vault as V
+                    return _ok(V.delete(args.get("account_id"), args.get("project_id"),
+                                        args.get("target_id"),
+                                        human_confirmed=(trusted_caller == "webui")))
+                return _err("unknown remote operation")
+            except (TypeError, ValueError, PermissionError) as exc:
+                return _err("remote operation rejected: %s" % str(exc))
+            except Exception as exc:
+                return _err("remote operation failed (%s)" % type(exc).__name__)
