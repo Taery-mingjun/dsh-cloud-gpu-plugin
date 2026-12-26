@@ -71,3 +71,51 @@ _SPEC = {
 def get_spec():
     """Return a defensive copy of the public conformance protocol."""
     return copy.deepcopy(_SPEC)
+
+# Host tool registry contract. Paths are fixed server routes; tools never accept a URL/path.
+_READ_ONLY_TOOLS = [
+    {"name":"cloud_gpu_workbench_overview","method":"GET","path":["/api/health","/api/home/status","/api/projects","/api/batches","/api/backup/status"],"parameters":{},"returns":"object: health/home/projects/batches/backup status; each section READY or UNKNOWN"},
+    {"name":"cloud_gpu_workbench_manifest","method":"GET","path":["/api/agent_spec"],"parameters":{},"returns":"agent manifest object"},
+    {"name":"cloud_gpu_workbench_list_projects","method":"GET","path":["/api/projects"],"parameters":{},"returns":"{items: Project[]}"},
+    {"name":"cloud_gpu_workbench_list_batches","method":"GET","path":["/api/batches"],"parameters":{},"returns":"{items: Batch[]}"},
+    {"name":"cloud_gpu_workbench_get_matrix","method":"GET","path":["/api/matrix"],"parameters":{},"returns":"matrix status; absent/unverified entries remain UNKNOWN"},
+    {"name":"cloud_gpu_workbench_query_matrix","method":"GET","path":["/api/matrix/query"],"parameters":{"gpu_id":"string?","precision_tier":"string?","task_type":"string?","quality_tier":"Q1|Q2|Q3|Q4|Q5?"},"returns":"matching verified matrix entries or UNKNOWN"},
+    {"name":"cloud_gpu_workbench_list_public_workflow_templates","method":"GET","path":["/api/public-defaults/workflows"],"parameters":{},"returns":"sanitized PRODUCT_DEFAULT templates"},
+    {"name":"cloud_gpu_workbench_get_public_workflow_template","method":"GET","path":["/api/public-defaults/workflow"],"parameters":{"recipe_id":"string, 3..128"},"returns":"one sanitized template; data only"},
+    {"name":"cloud_gpu_workbench_list_workflows","method":"GET","path":["/api/workflows"],"parameters":{},"returns":"local workflow list"},
+    {"name":"cloud_gpu_workbench_get_leaderboard_status","method":"GET","path":["/api/leaderboard"],"parameters":{},"returns":"leaderboard status; unconfigured service is UNKNOWN/SERVER_NOT_CONFIGURED"},
+    {"name":"cloud_gpu_workbench_get_conformance_spec","method":"GET","path":["/api/agent_conformance/spec"],"parameters":{},"returns":"this conformance protocol object"},
+    {"name":"cloud_gpu_workbench_get_methodology","method":"GET","path":["/api/methodology"],"parameters":{},"returns":"product-owned public methodology"},
+    {"name":"cloud_gpu_workbench_list_recipes","method":"GET","path":["/api/recipes"],"parameters":{},"returns":"local recipe list"},
+    {"name":"cloud_gpu_workbench_get_workflow","method":"GET","path":["/api/workflow/{workflow_id}"],"parameters":{"workflow_id":"^[A-Za-z0-9._-]{1,128}$"},"returns":"one workflow object"},
+    {"name":"cloud_gpu_workbench_get_backup_status","method":"GET","path":["/api/backup/status"],"parameters":{},"returns":"local backup status"},
+    {"name":"cloud_gpu_workbench_get_data_update_status","method":"GET","path":["/api/data-updates/status"],"parameters":{},"returns":"signed public-data update status"},
+    {"name":"cloud_gpu_workbench_get_portfolio_tree","method":"GET","path":["/api/portfolio/tree"],"parameters":{},"returns":"local portfolio hierarchy"},
+    {"name":"cloud_gpu_workbench_list_gallery_assets","method":"GET","path":["/api/gallery/assets"],"parameters":{"kind":"image|video?","q":"string <=128?","limit":"integer 1..5000?"},"returns":"local asset metadata list"},
+    {"name":"cloud_gpu_workbench_get_gallery_asset","method":"GET","path":["/api/gallery/asset"],"parameters":{"asset_id":"^lib-[0-9a-f]{24}$"},"returns":"{ok:true,item:asset metadata,sha256,size_bytes,media_type}"},
+    {"name":"cloud_gpu_workbench_list_experience","method":"GET","path":["/api/experience"],"parameters":{},"returns":"current user-local experience list"},
+    {"name":"cloud_gpu_workbench_search_experience","method":"GET","path":["/api/experience/search"],"parameters":{"query":"string 1..256"},"returns":"matching user-local experience records"},
+    {"name":"cloud_gpu_workbench_get_flywheel_rates","method":"GET","path":["/api/flywheel/rates"],"parameters":{},"returns":"local flywheel contribution rates"},
+    {"name":"cloud_gpu_workbench_list_capability_packages","method":"GET","path":["/api/capability-packages"],"parameters":{},"returns":"installed package metadata and verification status"},
+    {"name":"cloud_gpu_workbench_get_capability_package","method":"GET","path":["/api/capability-package"],"parameters":{"package_id":"^[a-z0-9][a-z0-9._-]{2,127}$","version":"semantic version"},"returns":"one installed package metadata/document"},
+]
+
+
+def get_agent_tools_manifest():
+    """Return a defensive copy of the DSH Host read-only tool contract."""
+    return copy.deepcopy({
+        "manifest_version": "1.0",
+        "host": "DSH Cordis tools registry",
+        "transport": {"method": "GET only", "base_url": "http://127.0.0.1:8199", "loopback_only": True,
+                      "arbitrary_url": False, "arbitrary_api_op": False},
+        "tools": _READ_ONLY_TOOLS,
+        "error_envelope": {"ok": "boolean", "data": "object|null", "error": "string",
+                           "code": "stable string", "request_id": "string", "protocol_version": 1},
+        "important_codes": ["SERVER_NOT_CONFIGURED", "UNKNOWN", "UNAUTHORIZED", "FORBIDDEN",
+                            "PAYLOAD_TOO_LARGE", "BAD_REQUEST", "SERVICE_UNAVAILABLE", "UPSTREAM_TIMEOUT"],
+        "writes": {"available_through_read_tools": False, "requires_preflight": True,
+                   "requires_explicit_user_authorization": True, "write_token_exposed_to_agent": False},
+        "untrusted_content": {"executable_plugins": "isolated_pending_review",
+                              "asset_scripts": "data_only_never_auto_execute"},
+    })
+
