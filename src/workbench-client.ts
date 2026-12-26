@@ -1,3 +1,11 @@
+export class WorkbenchClientError extends Error {
+  readonly status = 'UNKNOWN'
+  constructor(readonly code: string, message: string, readonly remediation: string, readonly retryable: boolean, readonly httpStatus?: number) {
+    super(message)
+    this.name = 'WorkbenchClientError'
+  }
+}
+
 export interface WorkbenchOperation { id?: string; op?: string; name?: string; description?: string; risk?: string; [key: string]: unknown }
 export interface WorkbenchManifest { schema_version?: string; harness_agnostic?: boolean; capabilities?: string[]; ops?: WorkbenchOperation[]; [key: string]: unknown }
 
@@ -47,24 +55,31 @@ export class WorkbenchClient {
     this.baseUrl = parsed.href.endsWith('/') ? parsed.href.slice(0, -1) : parsed.href
   }
   async getJson<T = Record<string, unknown>>(path: string): Promise<T> {
+    if (!path.startsWith('/api/') || path.startsWith('//') || path.includes('\\\\') || /%(?:2e|2f|5c)/i.test(path) || path.split(/[/?#]/).some(part => part === '.' || part === '..')) {
+      throw new WorkbenchClientError('BAD_REQUEST', 'Workbench path rejected before URL normalization', 'Use only a registered fixed API path; encoded separators and traversal segments are forbidden.', false)
+    }
     const target = new URL(path, this.baseUrl)
     const base = new URL(this.baseUrl)
-    if (target.origin !== base.origin || target.username || target.password || target.hash) throw new Error('Workbench request escaped the configured origin')
-    if (!READ_PATHS.has(target.pathname) && target.pathname !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(target.pathname)) throw new Error('Workbench endpoint is not in the read-only allowlist')
+    if (target.origin !== base.origin || target.username || target.password || target.hash) throw new WorkbenchClientError('FORBIDDEN', 'Workbench request escaped the configured origin', 'Use the configured loopback Workbench origin only.', false)
+    if (!READ_PATHS.has(target.pathname) && target.pathname !== '/api/agent_spec' && !/^\/api\/workflow\/[A-Za-z0-9._-]+$/.test(target.pathname)) throw new WorkbenchClientError('FORBIDDEN', 'Workbench endpoint is not in the read-only allowlist', 'Use a registered read-only GET tool; arbitrary routes and /api/op are forbidden.', false)
     const allowedQuery = QUERY_ALLOWLIST[target.pathname] ?? new Set<string>()
     const seenQuery = new Set<string>()
     for (const [key, value] of target.searchParams) {
-      if (!allowedQuery.has(key) || seenQuery.has(key) || value.length > 256 || /[\u0000-\u001f\u007f]/.test(value)) throw new Error('Workbench query parameter is not allowed: ' + key)
+      if (!allowedQuery.has(key) || seenQuery.has(key) || value.length > 256 || /[\u0000-\u001f\u007f]/.test(value)) throw new WorkbenchClientError('BAD_REQUEST', 'Workbench query parameter is not allowed: ' + key, 'Use only documented parameters once each, with values no longer than 256 characters.', false)
       seenQuery.add(key)
     }
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), this.timeoutMs)
     try {
       const response = await fetch(target.toString(), { method: 'GET', headers: { accept: 'application/json' }, signal: controller.signal })
-      if (!response.ok) throw new Error(`Workbench returned HTTP ${response.status} for ${path}`)
+      if (!response.ok) throw new WorkbenchClientError(response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : response.status === 413 ? 'PAYLOAD_TOO_LARGE' : response.status === 503 ? 'SERVICE_UNAVAILABLE' : 'HTTP_ERROR', `Workbench returned HTTP ${response.status} for ${path}`, 'Check local service state, optional subsystem configuration and request parameters.', response.status >= 500, response.status)
       const body: unknown = await response.json()
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(`Invalid JSON object from ${path}`)
       return body as T
+    } catch (error) {
+      if (error instanceof WorkbenchClientError) throw error
+      if (error instanceof Error && error.name === 'AbortError') throw new WorkbenchClientError('UPSTREAM_TIMEOUT', 'Workbench request timed out', 'Check Python 3.10+, backend dependencies, service startup and configured port; then retry this read-only request.', true)
+      throw new WorkbenchClientError('UNKNOWN', 'Workbench request failed', 'Check that the local Workbench service is running and its Python dependencies are installed.', true)
     } finally { clearTimeout(timer) }
   }
   async getManifest(): Promise<WorkbenchManifest> {
