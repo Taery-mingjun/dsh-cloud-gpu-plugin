@@ -570,7 +570,7 @@ def dispatch(cmd, args=None, _caller="agent", caller=None):
         if cmd.startswith("production."):
             try:
                 from core import production as P
-                return P.dispatch(cmd, args)
+                return P.dispatch(cmd, args, _caller=trusted_caller)
             except (TypeError, ValueError) as exc:
                 return _err("production input invalid: %s" % str(exc))
             except Exception as exc:
