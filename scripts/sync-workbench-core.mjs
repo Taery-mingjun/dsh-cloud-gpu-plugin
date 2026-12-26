@@ -131,7 +131,7 @@ for (const relative of lock.approvedData) {
 }
 
 for (const [sourceRelative, targetRelative] of Object.entries(lock.canonicalTestFiles)) {
-  await write(path.join("tests", targetRelative), await fs.readFile(path.join(sourceRoot, sourceRelative)));
+  await write(targetRelative, await fs.readFile(path.join(sourceRoot, sourceRelative)));
 }
 
 const actualData = await walkFiles(path.join(outputRoot, "data"));
