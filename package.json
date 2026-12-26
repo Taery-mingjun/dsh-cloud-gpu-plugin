@@ -26,7 +26,7 @@
     "check:contract": "node scripts/check-contract.mjs",
     "test": "npm run build && node --test",
     "test:python": "npm run verify:offline && cd workbench && python -m pytest -q tests",
-    "test:all": "npm run verify:offline && npm run build && node --test && cd workbench && python -m pytest -q tests",
+    "test:all": "npm run verify:offline && npm run build && node --test && npm run test:python",
     "benchmark": "npm run build && node scripts/benchmark-package-registry.mjs",
     "sync:workbench": "node scripts/sync-workbench-core.mjs",
     "build:plugin": "npm run build:offline",
