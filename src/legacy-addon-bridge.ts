@@ -2,7 +2,7 @@ import { createHash, sign } from 'node:crypto'
 
 export interface LegacyAddonInput { manifest: Record<string, any>; pipeline: Record<string, any>; files: Record<string, string> }
 export interface LegacyBridgeOptions { publisherId: string; displayName?: string; keyId: string; signingPrivateKeyPem: string; workbenchRange?: string }
-const runtimeStageIds = ['1_classify','2_shot','3_prompt','4_semantics','5_recipe','6_generate','7_precheck','8_onfail','9_postprocess','10_closeout']
+const runtimeStageIds: Record<string,string> = { S01:'1_classify', S02:'2_shot', S03:'3_prompt', S04:'4_semantics', S05:'5_recipe', S06:'6_generate', S07:'7_precheck', S08:'8_onfail', S09:'9_postprocess', S10:'10_closeout' }
 const sha256 = (value: Buffer | string) => createHash('sha256').update(value).digest('hex')
 const canonical = (value: unknown): string => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']' : value && typeof value === 'object' ? '{' + Object.entries(value as Record<string, unknown>).sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => JSON.stringify(k) + ':' + canonical(v)).join(',') + '}' : JSON.stringify(value)
 const safePath = (value: string) => { if (!value || value.startsWith('/') || value.includes('\\') || value.split('/').some(p => !p || p === '.' || p === '..')) throw new Error('Unsafe legacy package path: ' + value); return value }
@@ -44,7 +44,7 @@ export function convertLegacyAddonToEnvelope(input: LegacyAddonInput, options: L
     if (!stage || typeof stage.id !== 'string' || seen.has(stage.id)) throw new Error('Missing or duplicate legacy pipeline stage id')
     seen.add(stage.id)
     if (typeof stage.need_human !== 'boolean') throw new Error('Legacy stage need_human must be an explicit boolean: ' + stage.id)
-    return { id:stage.id, runtime_stage_id:runtimeStageIds[index] ?? null, title:String(stage.title ?? stage.id), input:stage.input ?? null, action:stage.action ?? null, judge:stage.judge ?? null, on_fail:stage.on_fail ?? null, op:stage.op ?? null, need_human:stage.need_human, execution_policy:'DECLARATION_ONLY' }
+    return { id:stage.id, runtime_stage_id:runtimeStageIds[stage.id] ?? null, title:String(stage.title ?? stage.id), input:stage.input ?? null, action:stage.action ?? null, judge:stage.judge ?? null, on_fail:stage.on_fail ?? null, op:stage.op ?? null, need_human:stage.need_human, execution_policy:'DECLARATION_ONLY' }
   })
   const payload = {
     capabilities:[{ id:String(manifest.name ?? manifest.kind ?? 'legacy.addon'), title:String(manifest.display_name ?? manifest.name ?? 'Legacy capability bundle'), description:'Imported legacy bundle; original files are preserved as data and declared operations are not executed by the package loader.', workflow, acceptance:[] }],
