@@ -65,11 +65,11 @@ DSH Host 注册只读工具：工作台总览、manifest、项目、批次、矩
 
 1. 安装到 DSH Web 插件目录并应用 `cordis.patch.yml`。
 2. Python 3.10+，运行依赖：`python -m pip install -r workbench/requirements.txt`。
-3. 开发/测试环境额外安装：`python -m pip install -r workbench/requirements-dev.txt`；`npm run test:python` 使用 pytest 完整发现 Python 测试（不再只跑 unittest 子集）。
+3. 开发/测试环境额外安装：`python -m pip install -r workbench/requirements-dev.txt`；`npm run test:python` 会先从锁定的主库提交重新生成运行快照，再使用 pytest 运行插件与主库共享的关键反例测试。
 4. 启动 DSH Web；Host 插件检测并启动本地 Workbench 服务。
 5. 打开设置中的“云 GPU 工作台”。
 
-本仓库仍为私有开发仓库，暂不开放；PR 状态以 GitHub 当前记录为准。构建、Python 测试和 DSH 实机验收未执行前均为 UNKNOWN。完整本地测试入口为 `npm run test:all`（构建 + Node 测试 + pytest 完整 Python 测试）；单独 Python 测试可运行 `npm run test:python`。
+本仓库仍为私有开发仓库，暂不开放；PR 状态以 GitHub 当前记录为准。构建、Python 测试和 DSH 实机验收未执行前均为 UNKNOWN。完整本地测试入口为 `npm run test:all`（同步主库运行快照 + 构建 + Node 测试 + pytest）；单独 Python 测试可运行 `npm run test:python`。
 
 
 ## 工程质量治理
