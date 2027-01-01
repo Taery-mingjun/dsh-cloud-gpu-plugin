@@ -22,7 +22,8 @@
 - DSH 浏览器 Client 会先探测 8199，再并行发现 8200–8299 的 loopback health endpoint，并用发现的 URL 加载 iframe；健康检查有超时。此修复只完成代码审查，尚未在 DSH 实机验证。
 - Workbench CORS 当前只允许 `http://127.0.0.1:3081` 与 `http://localhost:3081`。DSH 实际 Web 页面 Origin 是否匹配，必须在真实宿主确认。
 - Host Runtime 已实现插件启动的子进程登记，以及 Cordis dispose 时的进程树/进程组停止逻辑（Windows 使用 taskkill /T，POSIX 使用进程组信号）；正常停用、宿主崩溃和系统重启后的行为仍需跨平台实测。
-- `cordis.patch.yml` 仅注入插件 ID/name/config；准确兼容的 DSH Web 版本范围尚未钉死，Settings Slot 生命周期仍需实机验证。
+- `src/client/index.ts` 使用 `settings.section` + `ctx.slots.inject()`；当前上游 DSH 官方文档确认这是 Settings 页面扩展点及正确生命周期模式。准确兼容的 DSH Web 版本范围尚未钉死，真实宿主渲染仍需实机验证。
+- `cordis.patch.yml` 仅注入插件 ID/name/config；补丁解析、Host 注入与工具注册仍需在目标 DSH 版本实测。
 
 ## 包加载边界
 
