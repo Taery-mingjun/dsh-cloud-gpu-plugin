@@ -11,6 +11,36 @@ export const inject = ['slots']
 const WORKBENCH_URL = 'http://127.0.0.1:8199'
 const HEALTH_URL = WORKBENCH_URL + '/api/health'
 
+async function findWorkbenchEndpoint(): Promise<string | undefined> {
+  const probe = async (url: string, signal?: AbortSignal): Promise<string> => {
+    const response = await fetch(url + '/api/health', {
+      method: 'GET', cache: 'no-store', credentials: 'omit',
+      headers: { accept: 'application/json' }, signal,
+    })
+    const body = await response.json() as { ok?: boolean }
+    if (!response.ok || body?.ok !== true) throw new Error('Workbench health check failed')
+    return url
+  }
+  try { return await probe(WORKBENCH_URL) } catch { /* the configured port may be occupied */ }
+
+  // The Host may negotiate the next free port (8199..8299). The Agent knows
+  // the resolved port, but the browser client runs separately, so discover it
+  // through the loopback health endpoint before mounting the iframe.
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 1800)
+  try {
+    return await Promise.any(Array.from({ length: 100 }, (_, index) => {
+      const url = 'http://127.0.0.1:' + (8200 + index)
+      return probe(url, controller.signal)
+    }))
+  } catch {
+    return undefined
+  } finally {
+    window.clearTimeout(timeout)
+    controller.abort()
+  }
+}
+
 const shellStyle: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -58,6 +88,7 @@ function WorkbenchPage() {
   const [service, setService] = useState<ServiceState>('checking')
   const [retry, setRetry] = useState(0)
   const [frameVersion, setFrameVersion] = useState(0)
+  const [workbenchUrl, setWorkbenchUrl] = useState(WORKBENCH_URL)
 
   useEffect(() => {
     let active = true
@@ -65,15 +96,12 @@ function WorkbenchPage() {
     let attempts = 0
     const probe = async (): Promise<void> => {
       try {
-        const response = await fetch(HEALTH_URL, {
-          method: 'GET',
-          cache: 'no-store',
-          credentials: 'omit',
-          headers: { accept: 'application/json' },
-        })
-        const body = await response.json() as { ok?: boolean }
-        if (!response.ok || body?.ok !== true) throw new Error('Workbench health check failed')
-        if (active) setService('ready')
+        const endpoint = await findWorkbenchEndpoint()
+        if (!endpoint) throw new Error('Workbench health check failed')
+        if (active) {
+          setWorkbenchUrl(endpoint)
+          setService('ready')
+        }
       } catch {
         if (!active) return
         setService('starting')
@@ -113,7 +141,7 @@ function WorkbenchPage() {
         createElement('button', { type: 'button', style: buttonStyle, onClick: retryService }, '重新连接'),
         createElement('button', { type: 'button', style: buttonStyle, onClick: refreshFrame, disabled: service !== 'ready' }, '刷新界面'),
         createElement('a', {
-          href: WORKBENCH_URL + '/',
+          href: workbenchUrl + '/',
           target: '_blank',
           rel: 'noopener noreferrer',
           style: buttonStyle,
@@ -124,7 +152,7 @@ function WorkbenchPage() {
       ? createElement('iframe', {
           key: frameVersion,
           title: '云 GPU 工作台 WebUI',
-          src: WORKBENCH_URL + '/',
+          src: workbenchUrl + '/',
           style: frameStyle,
           referrerPolicy: 'no-referrer',
           sandbox: 'allow-scripts allow-same-origin allow-forms allow-downloads allow-popups',
@@ -136,7 +164,7 @@ function WorkbenchPage() {
               ? 'DSH 插件已提供工作台入口，但本机服务没有通过健康检查。请确认 Python 3.10+ 和 workbench/requirements.txt 运行依赖已安装，然后点击“重新连接”。'
               : '首次启动可能需要一些时间。页面会自动重试，不需要反复重启 DSH。'
           ),
-          createElement('p', null, '本地地址：', createElement('code', null, WORKBENCH_URL)),
+          createElement('p', null, '本地地址：', createElement('code', null, workbenchUrl)),
           createElement('p', null,
             '也可以尝试：',
             createElement('a', { href: WORKBENCH_URL + '/', target: '_blank', rel: 'noopener noreferrer' }, '直接在浏览器打开工作台')
