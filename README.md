@@ -19,7 +19,7 @@
 
 **方式一 · 独立使用（不依赖 DSH）**：只要 Python 3.10+；解压离线包 → `python -m pip install -r workbench/requirements.txt` → `cd workbench && python run.py` → 浏览器打开 `http://127.0.0.1:8199`。
 
-**方式二 · 接入 DSH Web 宿主**：解压离线包 → 把 `package/` 放到 DSH Web 插件目录并应用 `cordis.patch.yml` → `python -m pip install -r workbench/requirements.txt` → 启动 DSH Web 并在设置中打开“云 GPU 工作台”。Host 默认检查并启动 loopback Workbench 服务；端口被其他服务占用时拒绝静默切换。
+**方式二 · 接入 DSH Web 宿主**：解压离线包 → 把 `package/` 放到 DSH Web 插件目录并应用 `cordis.patch.yml` → `python -m pip install -r workbench/requirements.txt` → 启动 DSH Web 并在设置中打开“云 GPU 工作台”。Host 默认检查并启动 loopback Workbench 服务；端口被其他服务占用时，后端会在 8199–8299 的 loopback 端口范围内自动协商可用端口，并同步 Agent 与浏览器界面；不会绑定到公网地址。
 
 开发依赖：`python -m pip install -r workbench/requirements-dev.txt`。
 
