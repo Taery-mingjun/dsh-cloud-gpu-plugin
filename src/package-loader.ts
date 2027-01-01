@@ -1,7 +1,7 @@
 import { createHash, randomUUID, verify as verifySignature } from 'node:crypto'
 import { lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
-import { Ajv2020 } from 'ajv/dist/2020.js'
+import Ajv2020 from 'ajv/dist/2020.js'
 import schema from './contract/package.schema.json' with { type: 'json' }
 import creativeAssetSchema from './contract/creative-asset.schema.json' with { type: 'json' }
 import modelMatrixSchema from './contract/model-matrix.schema.json' with { type: 'json' }
@@ -156,7 +156,6 @@ export async function importPackage(envelope: PackageEnvelope, options: ImportOp
     publisher: manifest.publisher.id,
     signature_verified: verification.signatureVerified,
     activation: manifest.package_type === 'plugin' ? 'QUARANTINED_MANUAL_REVIEW' : 'IMPORTED_AS_DATA',
-    path: target,
   }
 }
 
