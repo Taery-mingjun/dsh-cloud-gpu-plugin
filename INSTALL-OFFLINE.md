@@ -31,6 +31,11 @@
 
 ## 2. 方式二：接入 DSH Web 宿主（插件模式）
 
+### 从 Git 源码安装时的构建要求
+
+仓库不提交 `lib/` 构建目录（它由 `.gitignore` 排除）。因此，不能把 GitHub 源码 ZIP 直接当作已经编译好的插件目录使用。当前版本提供 npm `prepare` 生命周期：通过 npm/Git 依赖安装时自动执行 `npm run build`，生成 Host 入口 `lib/index.js` 与浏览器入口 `lib/client.js`。若采用手工复制源码目录，必须先在该目录执行 `npm install` 并确认两个文件都生成，再把目录交给 DSH；缺少 `lib/client.js` 时，DSH 的 Web Client 无法加载工作台页面。
+
+
 需要 **Node.js 22+ / npm**（运行时 peerDependencies 由 DSH 宿主注入：`@deepseek-ai/cordis`、`@deepseek-ai/dsh-tools`、`@deepseek-ai/schemastery`、`react`；包内唯一运行依赖 `ajv@^8.17.1`）。
 
 1. 解压包，把 `package/` 整个目录放到 DSH Web 的插件目录（例如 `~/.dsh/plugins/dsh-cloud-gpu-plugin/`）。
@@ -47,7 +52,7 @@
    ```
    `pythonExecutable` 留空表示由宿主按当前 `PATH` 选 Python 3.10+。
 3. 安装 Python 依赖：`python3 -m pip install -r workbench/requirements.txt`。
-4. 启动 DSH Web，在设置中打开「云 GPU 工作台」。Host 默认检查并拉起 loopback 工作台；端口被占用时拒绝静默切换。
+4. 启动 DSH Web，在设置中打开「云 GPU 工作台」。Host 默认检查并拉起 loopback 工作台；端口被占用时，后端会在 8199–8299 的 loopback 端口范围内自动协商可用端口，并同步 Agent 与浏览器界面；不会绑定到公网地址。
 5. 插件包默认 `QUARANTINED_MANUAL_REVIEW`；资产脚本仅作数据，不因导入自动执行；插件签名/哈希不是 OS 沙箱。DSH 宿主兼容的准确版本区间尚未钉死，每次宿主升级后复验 `cordis.patch.yml`。
 6. 停用/回滚：从插件目录移除 `dsh-cloud-gpu-plugin/` 并删除补丁条目即可；工作台本体的 `data/` 不动。
 

@@ -245,9 +245,15 @@ def ensure_config(config_path, probe=None):
     # (2) 端口：从「用户请求的基准端口」探测，被占则顺延，释放后回退（M3）。
     # 旧版从 config.port（已被写回的避让值）起探测，占用释放后永久停在顺延端口，
     # 且每次启动都把新端口写回 config。port_requested 记用户原始意图，作为恒定基准。
-    start_port = config.get("port_requested")
+    requested_env_port = os.environ.get("FORGE_PORT", "").strip()
+    start_port = requested_env_port or config.get("port_requested")
     if start_port is None:
         start_port = config.get("port", store.DEFAULT_CONFIG["port"])
+    try:
+        start_port = int(start_port)
+    except (TypeError, ValueError):
+        start_port = store.DEFAULT_CONFIG["port"]
+    if config.get("port_requested") != start_port:
         config["port_requested"] = start_port
         changed_fields["port_requested"] = start_port
     new_port, moved, ok = _free_port(start_port, probe)
@@ -478,6 +484,26 @@ def selftest():
               c["port"] == 8201 and c["wb_bind"] == "127.0.0.1:8201",
               "port=%s wb_bind=%s" % (c["port"], c["wb_bind"]))
     finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+    # ⑧ Agent 指定端口优先于历史配置，供宿主端口协商后同步监听地址
+    d, p = mkcase({"port": 8199, "port_requested": 8199, "token": "KEEP-ME-123",
+                   "wb_bind": "127.0.0.1:8199"})
+    old_port = os.environ.get("FORGE_PORT")
+    try:
+        os.environ["FORGE_PORT"] = "8321"
+        r = ensure_config(p, ShiftProbe())
+        c = r["config"]
+        check("⑧尊重Agent请求端口",
+              c["port"] == 8321 and c["port_requested"] == 8321
+              and c["wb_bind"] == "127.0.0.1:8321",
+              "port=%s requested=%s wb_bind=%s"
+              % (c["port"], c["port_requested"], c["wb_bind"]))
+    finally:
+        if old_port is None:
+            os.environ.pop("FORGE_PORT", None)
+        else:
+            os.environ["FORGE_PORT"] = old_port
         shutil.rmtree(d, ignore_errors=True)
 
     return passed, total, lines

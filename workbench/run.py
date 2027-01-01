@@ -186,10 +186,12 @@ def main():
         display_host = host
     else:
         display_host = "127.0.0.1"
-    if host in ("0.0.0.0", "::") and cfg.get("allow_public_bind") is not True:
-        die(3, "默认不对外暴露",
-            "当前监听地址 %s 会对外网开放。" % host,
-            "确需对外：先加反向代理 + HTTPS + 强认证，再在 data/config.json 设 allow_public_bind: true。")
+    if host not in ("127.0.0.1", "localhost", "::1", ""):
+        if cfg.get("allow_public_bind") is not True or os.environ.get("FORGE_CONFIRM_PUBLIC_BIND") != "I_UNDERSTAND_PUBLIC_EXPOSURE":
+            die(3, "非回环监听需要双重显式确认",
+                "当前监听地址 %s 可能对局域网或公网开放。" % host,
+                "先配置反向代理、HTTPS、强认证和防火墙，再设置 allow_public_bind=true 与环境变量 FORGE_CONFIRM_PUBLIC_BIND=I_UNDERSTAND_PUBLIC_EXPOSURE。")
+        display("[安全警告] 已启用非回环监听；请确认反向代理、HTTPS、强认证和防火墙均已配置。")
 
     # ensure_config 已自动避让端口；这里兜底再查一次（异常情况下才报）
     if not check_port(port, host):

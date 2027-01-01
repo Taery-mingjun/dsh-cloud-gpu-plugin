@@ -44,8 +44,12 @@ def _read_web_asset(filename):
 # Reject oversized request bodies before reading them into memory.
 MAX_REQUEST_BODY_BYTES = 1024 * 1024
 
-# 允许 CORS 的来源（契约：放行 3081）
-CORS_ORIGINS = ("http://127.0.0.1:3081", "http://localhost:3081")
+# DSH Web defaults to loopback port 3080; retain 3081 for existing configured deployments.
+# Keep the allowlist exact: do not permit arbitrary localhost ports or non-loopback origins.
+CORS_ORIGINS = (
+    "http://127.0.0.1:3080", "http://localhost:3080",
+    "http://127.0.0.1:3081", "http://localhost:3081",
+)
 
 # 静态文件白名单与 MIME
 # 根目录入口（/ 与 /wizard.html）用相对路径引用 style.css/app.js/wizard.js，
@@ -380,8 +384,11 @@ def is_loopback(host):
 
 
 def public_bind_allowed(cfg):
-    """非回环监听必须显式 allow_public_bind: true（docs/architecture/security-boundary.md）。"""
-    return bool((cfg or {}).get("allow_public_bind") is True)
+    """公网监听需要配置开关与独立环境确认双重闸门。"""
+    return (
+        bool((cfg or {}).get("allow_public_bind") is True)
+        and os.environ.get("FORGE_CONFIRM_PUBLIC_BIND") == "I_UNDERSTAND_PUBLIC_EXPOSURE"
+    )
 
 
 def main():
@@ -395,9 +402,11 @@ def main():
         except (ValueError, TypeError):
             pass
     if not is_loopback(host) and not public_bind_allowed(cfg):
-        print("[forge] 默认不对外暴露：监听地址 %s 不是回环地址。" % host, file=sys.stderr)
-        print("[forge] 确需对外请先加反向代理+HTTPS+强认证，并在 data/config.json 设置 allow_public_bind=true。", file=sys.stderr)
+        print("[forge] 已阻止非回环监听：需要 allow_public_bind=true 且显式设置 FORGE_CONFIRM_PUBLIC_BIND。", file=sys.stderr)
+        print("[forge] 确需对外时，先配置反向代理、HTTPS 与强认证，再设置环境变量 FORGE_CONFIRM_PUBLIC_BIND=I_UNDERSTAND_PUBLIC_EXPOSURE。", file=sys.stderr)
         return 3
+    if not is_loopback(host):
+        print("[forge][SECURITY WARNING] 公网监听已显式确认；请确认反向代理、HTTPS、强认证和防火墙均已配置。", file=sys.stderr)
     api.START_TIME = time.time()
     try:
         httpd = ThreadingHTTPServer((host, port), ForgeHTTPRequestHandler)

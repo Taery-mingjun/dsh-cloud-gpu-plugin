@@ -141,3 +141,30 @@ test('imports Q1-Q5 GPU model matrix as a data package', async () => {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('rejects binary ZIP input because the public loader accepts JSON envelopes only', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cgw-package-zip-boundary-'))
+  try {
+    await assert.rejects(
+      importPackage(Buffer.from([0x50, 0x4b, 0x03, 0x04]), { root, trustedPublishers: {} }),
+      /Invalid package envelope/,
+    )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('rejects traversal paths before package extraction', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cgw-package-traversal-'))
+  try {
+    const { envelope, publicPem } = signedEnvelope()
+    envelope.manifest.integrity.files['../outside.txt'] = '0'.repeat(64)
+    envelope.files['../outside.txt'] = ''
+    await assert.rejects(
+      importPackage(envelope, { root, trustedPublishers: { 'test-key': publicPem } }),
+      /Unsafe package file path/,
+    )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

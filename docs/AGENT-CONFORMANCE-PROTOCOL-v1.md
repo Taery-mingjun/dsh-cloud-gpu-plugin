@@ -1,6 +1,6 @@
 # 用户 AI 助手工作流对齐与自检协议 v1（实施草案）
 
-状态：协议草案。它定义 Agent 如何检查自己与工作台、用户现有工作流的对齐情况；不授予 Agent 新权限，也不替用户批准操作。
+状态：v1.0.0 稳定契约。它定义 Agent 如何检查自己与工作台、用户现有工作流的对齐情况；不授予 Agent 新权限，也不替用户批准操作。
 
 ## 1. 目标
 
@@ -105,12 +105,13 @@ Agent 对每个任务阶段输出：
 
 ## 11. Host 工具与错误约定
 
-Host 只读工具的机器清单由 `GET /api/agent_tools/manifest` 提供，工具名以 `src/index.ts` 实际注册为准。所有工具只接受自身声明的参数，不接受任意 URL、任意 API 路径或 `/api/op` 命令。HTTP 统一响应 envelope：
+Host 只读工具的机器清单由 `GET /api/agent_tools/manifest` 提供，工具名以 `src/index.ts` 实际注册为准。当前 DSH 适配器注册 **25 个只读工具**；该数字属于宿主适配器清单，不是通用 Agent 协议的能力上限。其他 Agent 可直接实现本协议并调用其有权访问的只读 HTTP 契约，不需要模拟 DSH/Cordis 插件接口。所有工具只接受自身声明的参数，不接受任意 URL、任意 API 路径或 `/api/op` 命令。HTTP 统一响应 envelope：
 
 - 成功：`{ok:true,data:object|null,error:"",code:"OK",request_id:string,protocol_version:1}`；业务兼容字段可能同时保留在顶层。
 - 失败：`{ok:false,data:object,error:string,code:string,request_id:string,protocol_version:1}`。
-- 常见码：`SERVER_NOT_CONFIGURED`（服务端功能未配置）、`UNKNOWN`（数据/证据/环境无法确认）、`UNAUTHORIZED`（401）、`FORBIDDEN`（403）、`BAD_REQUEST`（400）、`PAYLOAD_TOO_LARGE`（413）、`SERVICE_UNAVAILABLE`（503）、`UPSTREAM_TIMEOUT`（504）。具体业务状态优先读取 `data.status`；不得将 HTTP 200 推断为实测可用。
-- 当前 DSH 工具层对传输失败可能返回宿主工具错误，而非上述 HTTP envelope；Agent 应将其归类为 `UNKNOWN`，记录工具名和错误摘要，不得把堆栈或环境变量写入证据。
+- 登录态规则：仅 HTTP 401 归一化为 `LOGIN_REQUIRED`，提示用户完成一次本地登录后重试；403 是权限不足，不得误报为登录失效。其他只读巡检不得要求重复确认。
+- 常见码：`SERVER_NOT_CONFIGURED`（服务端功能未配置）、`UNKNOWN`（数据/证据/环境无法确认）、`UNAUTHORIZED`（401）、`FORBIDDEN`（403）、`BAD_REQUEST`（400）、`PAYLOAD_TOO_LARGE`（413）、`SERVICE_UNAVAILABLE`（503）、`NOT_READY`（本地服务未启动/连接被拒绝）、`UPSTREAM_TIMEOUT`（超时）和 `UNKNOWN`（无法分类的传输错误）。工具层统一返回 `ok/data/error/code/request_id/protocol_version`；`data.status` 区分 `NOT_READY`、`TIMEOUT`、`FORBIDDEN`、`LOGIN_REQUIRED` 和 `UNKNOWN`。具体业务状态优先读取 `data.status`；不得将 HTTP 200 推断为实测可用。
+- DSH 适配器的 25 个工具均通过统一包装返回上述 envelope；未就绪、超时、越权分别使用 `NOT_READY`、`UPSTREAM_TIMEOUT`、`FORBIDDEN`。其他 Agent 若使用不同传输层，必须在适配层把异常归一化为相同 envelope；不得把堆栈、环境变量或凭据写入证据。
 
 ## 12. 安全边界
 

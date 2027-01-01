@@ -17,17 +17,21 @@
   },
   "scripts": {
     "build": "tsdown",
-    "build:offline": "npm run build",
+    "verify:offline": "node scripts/verify-workbench-snapshot.mjs",
+    "snapshot:manifest": "node scripts/verify-workbench-snapshot.mjs --write",
+    "build:offline": "npm run verify:offline && npm run build",
+    "pack:offline": "npm run build:offline && npm pack --ignore-scripts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "node scripts/check-contract.mjs",
+    "check:contract": "node scripts/check-contract.mjs",
     "test": "npm run build && node --test",
-    "test:python": "npm run sync:workbench && cd workbench && python -m pytest -q tests",
-    "test:all": "npm run sync:workbench && npm run build && node --test && cd workbench && python -m pytest -q tests",
+    "test:python": "npm run verify:offline && cd workbench && python -m pytest -q tests",
+    "test:all": "npm run verify:offline && npm run build && node --test && npm run test:python",
     "benchmark": "npm run build && node scripts/benchmark-package-registry.mjs",
     "sync:workbench": "node scripts/sync-workbench-core.mjs",
-    "build:plugin": "npm run sync:workbench && npm run build",
-    "prepack": "npm run sync:workbench",
-    "pack:offline": "node scripts/build-offline.mjs"
+    "build:plugin": "npm run build:offline",
+    "prepack": "npm run verify:offline",
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
@@ -36,17 +40,17 @@
     "react": "*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/cordis": "0.1.1-rc.2",
+    "@deepseek-ai/dsh-tools": "0.1.1-rc.2",
+    "@deepseek-ai/schemastery": "0.1.1-rc.2",
+    "typescript": "^5.8.0",
+    "tsdown": "^0.19.0",
     "@deepseek-ai/dsh-client-runtime": "0.1.1-rc.2",
     "@deepseek-ai/dsh-client-ui-settings": "0.1.1-rc.2",
     "@deepseek-ai/dsh-client-ui-slots": "0.1.1-rc.2",
-    "@deepseek-ai/dsh-tools": "0.1.1-rc.2",
-    "@deepseek-ai/schemastery": "^3.18.1",
-    "@types/node": "^22.15.0",
-    "@types/react": "^19.0.0",
     "react": "^19.0.0",
-    "tsdown": "^0.19.0",
-    "typescript": "^5.9.3"
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.0.0"
   },
   "dsh": {
     "client": {
