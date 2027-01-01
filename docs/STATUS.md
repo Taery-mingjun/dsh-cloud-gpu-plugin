@@ -20,7 +20,7 @@
 - Python Workbench 默认绑定 `127.0.0.1`；`app.py` 对非回环绑定要求显式 `allow_public_bind=true` 与额外环境变量确认。用户主动启用公网绑定时风险由其配置承担。
 - Host Runtime 会在启动前检查健康接口；端口被占用时通过 `FORGE_PORT` 让后端在初始端口起最多 100 个候选端口，并在健康检查成功后更新 Agent endpoint。
 - DSH 浏览器 Client 会先探测 8199，再并行发现 8200–8299 的 loopback health endpoint，并用发现的 URL 加载 iframe；健康检查有超时。此修复只完成代码审查，尚未在 DSH 实机验证。
-- Workbench CORS 当前只允许 `http://127.0.0.1:3081` 与 `http://localhost:3081`。DSH 实际 Web 页面 Origin 是否匹配，必须在真实宿主确认。
+- Workbench CORS 精确允许 DSH 默认 Web loopback Origin（`127.0.0.1:3080` / `localhost:3080`），并保留 `3081` 两个 loopback 来源兼容旧部署；不放行任意 localhost 端口。真实宿主 Origin 与浏览器 CORS 行为仍需实机确认。
 - Host Runtime 已实现插件启动的子进程登记，以及 Cordis dispose 时的进程树/进程组停止逻辑（Windows 使用 taskkill /T，POSIX 使用进程组信号）；正常停用、宿主崩溃和系统重启后的行为仍需跨平台实测。
 - `src/client/index.ts` 使用 `settings.section` + `ctx.slots.inject()`；当前上游 DSH 官方文档确认这是 Settings 页面扩展点及正确生命周期模式。准确兼容的 DSH Web 版本范围尚未钉死，真实宿主渲染仍需实机验证。
 - `cordis.patch.yml` 仅注入插件 ID/name/config；补丁解析、Host 注入与工具注册仍需在目标 DSH 版本实测。
