@@ -20,7 +20,11 @@ async function findWorkbenchEndpoint(): Promise<string | undefined> {
     if (!response.ok || body?.ok !== true) throw new Error('Workbench health check failed')
     return url
   }
-  try { return await probe(WORKBENCH_URL) } catch { /* the configured port may be occupied */ }
+  const directController = new AbortController()
+  const directTimeout = window.setTimeout(() => directController.abort(), 700)
+  try { return await probe(WORKBENCH_URL, directController.signal) }
+  catch { /* the configured port may be occupied or unresponsive */ }
+  finally { window.clearTimeout(directTimeout) }
 
   // The Host may negotiate the next free port (8199..8299). The Agent knows
   // the resolved port, but the browser client runs separately, so discover it
