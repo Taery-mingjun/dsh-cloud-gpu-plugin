@@ -3,7 +3,7 @@
   "algorithm": "sha256",
   "files": {
     "README.md": "4d869a7668aaf3467605cb03115e85f255069ecf90651b15eb233234d6130d9f",
-    "app.py": "41b9dacc8562e28342c39a50ced4bb883bdc6071f582425a878216ee2f5457c0",
+    "app.py": "dac03f9918e7675880ae7b4ca2321f6863dea9f043dfe9e94fc8cecf03e48345",
     "assets/cloud-gpu-workbench-logo.png": "f909d770b84c5923db03750af093de2a7551f314153854ad8de7de09e1e14ead",
     "assets/forge.ico": "ba819734b561177c5a4dd77c056a9959cf348621a36b240dae3d6f3266ce12ce",
     "assets/forge.png": "48c3eb6155fcbdce486a09459319bb6b9a95553c9e94a95e907a47bf979b5253",
