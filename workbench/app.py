@@ -44,8 +44,12 @@ def _read_web_asset(filename):
 # Reject oversized request bodies before reading them into memory.
 MAX_REQUEST_BODY_BYTES = 1024 * 1024
 
-# 允许 CORS 的来源（契约：放行 3081）
-CORS_ORIGINS = ("http://127.0.0.1:3081", "http://localhost:3081")
+# DSH Web defaults to loopback port 3080; retain 3081 for existing configured deployments.
+# Keep the allowlist exact: do not permit arbitrary localhost ports or non-loopback origins.
+CORS_ORIGINS = (
+    "http://127.0.0.1:3080", "http://localhost:3080",
+    "http://127.0.0.1:3081", "http://localhost:3081",
+)
 
 # 静态文件白名单与 MIME
 # 根目录入口（/ 与 /wizard.html）用相对路径引用 style.css/app.js/wizard.js，
