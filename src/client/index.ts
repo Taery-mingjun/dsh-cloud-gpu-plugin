@@ -9,7 +9,6 @@ export const inject = ['slots']
 // This is the product's documented loopback endpoint. The Host runtime starts
 // the service; the browser half waits for its health check before mounting UI.
 const WORKBENCH_URL = 'http://127.0.0.1:8199'
-const HEALTH_URL = WORKBENCH_URL + '/api/health'
 
 async function findWorkbenchEndpoint(): Promise<string | undefined> {
   const probe = async (url: string, signal?: AbortSignal): Promise<string> => {
@@ -167,7 +166,7 @@ function WorkbenchPage() {
           createElement('p', null, '本地地址：', createElement('code', null, workbenchUrl)),
           createElement('p', null,
             '也可以尝试：',
-            createElement('a', { href: WORKBENCH_URL + '/', target: '_blank', rel: 'noopener noreferrer' }, '直接在浏览器打开工作台')
+            createElement('a', { href: workbenchUrl + '/', target: '_blank', rel: 'noopener noreferrer' }, '直接在浏览器打开工作台')
           )
         )
   )
