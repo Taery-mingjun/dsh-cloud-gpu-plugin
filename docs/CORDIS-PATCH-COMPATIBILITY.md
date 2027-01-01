@@ -9,6 +9,15 @@
 - Keep the Workbench endpoint loopback-only. Do not change the default URL to a wildcard bind.
 - After every DSH/Cordis upgrade, verify patch parsing, plugin injection, configuration defaults, all registered read-only tools, and disposal behavior in a disposable host profile.
 
+## Upstream client-slot contract cross-check
+
+The current upstream DeepSeek Harness documentation describes `settings.section` as the extension point for a feature's own Settings page and requires cross-package contributions to use `ctx.slots.inject(key, callback)` so registration follows the owner's declaration lifetime:
+
+- https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-settings/README.md
+- https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/slots.md
+
+This confirms the API shape used by `src/client/index.ts`; it does **not** establish the exact compatible DSH release range or replace a real-host render test.
+
 ## Rollback
 
 1. Disable or remove the `dsh-cloud-gpu-plugin` entry from the DSH Web plugin configuration.
