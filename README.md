@@ -7,11 +7,11 @@
 本仓库是 **Public 插件仓库**；共享业务源码的唯一权威仍是私有主库 `Taery-mingjun/cloud-gpu-workbench:main`。公开插件仓库不意味着主库开放。
 
 - 直接克隆本仓库即可阅读插件适配层、契约和已提交的 `workbench/` 快照。
-- 重新生成快照/发行构建需要主库读取权限、Git、Node.js，以及本机主库干净检出目录。
-- 未配置 `WORKBENCH_SOURCE_DIR` 时，同步命令以非零状态退出并提示设置变量；路径不存在、不是 Git 仓库、remote 不匹配、锁定 SHA 不一致或工作区不干净时均拒绝同步。
-- 不具备私有主库权限的使用者不能执行同步型 `build:plugin`、`test:python`、`test:all` 或默认 `npm pack`。请使用发布者提供的构建产物，不得跳过校验伪造可复现发行。
-- `npm run build:offline` 只构建当前检出的 TypeScript 插件源码，不同步或覆盖 `workbench/`；它不等于重新生成/验证完整发行包。
-- 基于已提交快照离线打包：先完成离线构建，再显式使用 `npm pack --ignore-scripts`。这会跳过 `prepack` 同步钩子，调用者必须自行确认快照来源与完整性。
+- 公共仓库不再从私有主库自动拉取或同步源码；`scripts/sync-workbench-core.mjs` 会明确拒绝同步。只有获授权的开发环境可以准备经过审查的快照，再将快照与 SHA-256 清单提交到本仓库。
+- `npm run verify:offline` 校验已提交的 Workbench 快照与清单；快照不匹配、文件缺失或出现符号链接时失败。
+- `npm run build:offline` / `npm run build:plugin` 只构建当前检出的 TypeScript 插件源码，不覆盖 `workbench/`。
+- `npm run test:python` 与 `npm run test:all` 在已提交快照上运行 Python/Node 测试；它们不需要访问私有主库，但需要安装对应开发测试依赖。
+- `npm run pack:offline` 先校验快照并构建，再用 `npm pack --ignore-scripts` 生成离线包；默认 `prepack` 只做快照校验，不执行私有源同步。
 
 ## 最小运行步骤（两种安装方式）
 
@@ -52,8 +52,9 @@
 - `npm run build:offline`：不触碰快照的离线插件构建。
 - `npm run check`：契约静态检查。
 - `npm test`：构建并运行 Node 测试。
-- `WORKBENCH_SOURCE_DIR=/path/to/cloud-gpu-workbench npm run test:python`：同步锁定主库快照后运行 Python 测试。
-- `WORKBENCH_SOURCE_DIR=/path/to/cloud-gpu-workbench npm run test:all`：完整同步、构建及测试。
-- `npm pack` 默认执行同步；离线打包需显式使用 `npm pack --ignore-scripts`。
+- `npm run verify:offline`：校验已提交快照 SHA-256 清单。
+- `npm run test:python`：在已提交快照上运行 Python 测试（需安装 `workbench/requirements-dev.txt`）。
+- `npm run test:all`：校验快照、构建插件并运行 Node/Python 测试。
+- `npm run pack:offline`：校验快照、构建并生成离线 npm tarball。
 
 本仓库当前为公开插件仓库，核心业务主库仍为私有仓库。测试和 DSH 实机验收状态以 [状态总账](docs/STATUS.md) 为准。
