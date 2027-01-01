@@ -68,7 +68,6 @@
     "lib/**/*.d.ts",
     "lib/**/*.js",
     "lib/**/*.map",
-    "reference",
     "src",
     "workbench"
   ],
