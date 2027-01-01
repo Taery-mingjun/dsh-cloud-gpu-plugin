@@ -52,7 +52,7 @@
    ```
    `pythonExecutable` 留空表示由宿主按当前 `PATH` 选 Python 3.10+。
 3. 安装 Python 依赖：`python3 -m pip install -r workbench/requirements.txt`。
-4. 启动 DSH Web，在设置中打开「云 GPU 工作台」。Host 默认检查并拉起 loopback 工作台；端口被占用时拒绝静默切换。
+4. 启动 DSH Web，在设置中打开「云 GPU 工作台」。Host 默认检查并拉起 loopback 工作台；端口被占用时，后端会在 8199–8299 的 loopback 端口范围内自动协商可用端口，并同步 Agent 与浏览器界面；不会绑定到公网地址。
 5. 插件包默认 `QUARANTINED_MANUAL_REVIEW`；资产脚本仅作数据，不因导入自动执行；插件签名/哈希不是 OS 沙箱。DSH 宿主兼容的准确版本区间尚未钉死，每次宿主升级后复验 `cordis.patch.yml`。
 6. 停用/回滚：从插件目录移除 `dsh-cloud-gpu-plugin/` 并删除补丁条目即可；工作台本体的 `data/` 不动。
 
