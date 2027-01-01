@@ -16,7 +16,9 @@ The current upstream DeepSeek Harness documentation describes `settings.section`
 - https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-settings/README.md
 - https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/slots.md
 
-This confirms the API shape used by `src/client/index.ts`; it does **not** establish the exact compatible DSH release range or replace a real-host render test.
+The upstream Harness README currently documents `http://127.0.0.1:3080` as the default Web UI address: https://github.com/deepseek-ai/deepseek-harness#run. The Workbench CORS allowlist therefore explicitly includes both `127.0.0.1:3080` and `localhost:3080`, while retaining 3081 for existing configured deployments.
+
+These documents confirm the API shape used by `src/client/index.ts` and the default port used for CORS; they do **not** establish the exact compatible DSH release range or replace a real-host render test.
 
 ## Rollback
 
