@@ -118,7 +118,7 @@ def get_agent_tools_manifest():
         "error_envelope": {"ok": "boolean", "data": "object|null", "error": "string",
                            "code": "stable string", "request_id": "string", "protocol_version": 1},
         "important_codes": ["SERVER_NOT_CONFIGURED", "UNKNOWN", "UNAUTHORIZED", "FORBIDDEN",
-                            "PAYLOAD_TOO_LARGE", "BAD_REQUEST", "SERVICE_UNAVAILABLE", "UPSTREAM_TIMEOUT"],
+                            "PAYLOAD_TOO_LARGE", "BAD_REQUEST", "SERVICE_UNAVAILABLE", "NOT_READY", "UPSTREAM_TIMEOUT"],
         "writes": {"available_through_read_tools": False, "requires_preflight": True,
                    "requires_explicit_user_authorization": True, "write_token_exposed_to_agent": False},
         "untrusted_content": {"executable_plugins": "isolated_pending_review",
